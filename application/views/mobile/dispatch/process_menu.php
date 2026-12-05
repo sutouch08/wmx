@@ -2,15 +2,15 @@
 	<div class="pg-footer-inner">
 		<div class="pg-footer-content text-right">
 			<div class="footer-menu">
-				<span class="pg-icon" onclick="goTo('mobile/main')">
-					<i class="fa fa-home fa-2x"></i><span>หน้าหลัก</span>
+				<span class="pg-icon" onclick="goBack()">
+					<i class="fa fa-arrow-left fa-2x"></i><span>กลับ</span>
 				</span>
 			</div>
 			<div class="footer-menu">
 				<span class="pg-icon" onclick="refresh()">
 					<i class="fa fa-refresh fa-2x"></i><span>รีเฟรซ</span>
 				</span>
-			</div>
+			</div>			
 			<div class="footer-menu">
 				<span class="pg-icon" onclick="showAddOrder()">
 					<i class="fa fa-plus fa-2x"></i><span>เพิ่มออเดอร์</span>
@@ -27,5 +27,5 @@
 				</span>
 			</div>
 		</div>
- </div>
+	</div>
 </div>

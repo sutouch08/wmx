@@ -513,8 +513,7 @@ class Pick_list extends PS_Controller
     $id = $this->input->post('row_id');
     $warehouse_code = $this->input->post('warehouse_code');
 
-    $ds = [];
-    $stock_in_zone = "";
+    $ds = [];    
     $row = $this->pick_list_model->get_row($id);
 
     if( ! empty($row))

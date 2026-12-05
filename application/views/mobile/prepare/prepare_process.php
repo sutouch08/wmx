@@ -1,9 +1,9 @@
 <?php $this->load->view('include/header_mobile'); ?>
 <?php $this->load->view('mobile/prepare/process_style'); ?>
 <div class="nav-title nav-title-center">
-	<a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
-	<div class="font-size-18 text-center"><?php echo $order->code; ?></div>
-	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
+  <a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
+  <div class="font-size-18 text-center"><?php echo $order->code; ?></div>
+  <div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
 </div>
 <?php $this->load->view('mobile/prepare/header_panel'); ?>
 <?php $this->load->view('mobile/prepare/prepare_control'); ?>
@@ -22,12 +22,15 @@
       <div class="margin-bottom-3 pre-wrap b-click " id="b-click-{{id}}">{{barcode}}</div>
       <div class="margin-bottom-3 pre-wrap">{{product_code}}</div>
       <div class="margin-bottom-3 pre-wrap hide-text">{{product_name}}</div>
-      <div class="margin-bottom-3 pre-wrap">
-        <div class="width-33 float-left">จำนวน : <span class="width-30" id="order-qty-{{id}}">{{qty}}</span></div>
-        <div class="width-33 float-left">จัดแล้ว : <span class="width-30" id="prepared-qty-{{id}}">{{prepared}}</span></div>
-        <div class="width-33 float-left">คงเหลือ : <span class="width-30" id="balance-qty-{{id}}">{{balance}}</span></div>
-      </div>
-      <div class="margin-bottom-3 pre-wrap">Location : {{stock_in_zone}}</div>
+      <div class="display-inline-block width-100">
+        <span class="float-left font-size-11 width-15">จำนวน : </span>
+        <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="order-qty-{{id}}" value="{{qty}}" readonly />
+        <span class="float-left font-size-11 width-15">จัดแล้ว : </span>
+        <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="prepared-qty-{{id}}" value="{{prepared}}" readonly />
+        <span class="float-left font-size-11 width-15">คงเหลือ : </span>
+        <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="balance-qty-{{id}}" value="{{balance}}" readonly />
+      </div>   
+      <div class="margin-bottom-3 pre-wrap" style="padding-bottom:10px; padding-right:25px;">Location : {{stock_in_zone}}</div>
     </div>
     <span class="badge-qty" id="badge-qty-{{id}}">{{balance}}</span>
   </div>
@@ -39,12 +42,15 @@
       <div class="margin-bottom-3 pre-wrap">{{barcode}}</div>
       <div class="margin-bottom-3 pre-wrap">{{product_code}}</div>
       <div class="margin-bottom-3 pre-wrap hide-text">{{product_name}}</div>
-      <div class="margin-bottom-3 pre-wrap">
-        <div class="width-33 float-left">จำนวน : <span class="width-30" id="order-qty-{{id}}">{{qty}}</span></div>
-        <div class="width-33 float-left">จัดแล้ว : <span class="width-30" id="prepared-qty-{{id}}">{{prepared}}</span></div>
-        <div class="width-33 float-left">คงเหลือ : <span class="width-30" id="balance-qty-{{id}}">{{balance}}</span></div>
-      </div>
-      <div class="margin-bottom-3 pre-wrap">Location : {{{from_zone}}}</div>
+      <div class="display-inline-block width-100">
+        <span class="float-left font-size-11 width-15">จำนวน : </span>
+        <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="order-qty-{{id}}" value="{{qty}}" readonly />
+        <span class="float-left font-size-11 width-15">จัดแล้ว : </span>
+        <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="prepared-qty-{{id}}" value="{{prepared}}" readonly />
+        <span class="float-left font-size-11 width-15">คงเหลือ : </span>
+        <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="balance-qty-{{id}}" value="{{balance}}" readonly />
+      </div> 
+      <div class="margin-bottom-3 pre-wrap" style="padding-bottom:10px; padding-right:25px;">Location : {{{from_zone}}}</div>
     </div>
     <button type="button" class="btn btn-mini btn-danger"
       style="position:absolute; top:5px; right:5px; border-radius:4px !important;"

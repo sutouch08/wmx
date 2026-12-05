@@ -327,8 +327,8 @@ function doPicking() {
   let id = el.data('id');
   let product_code = el.data('code');
   let product_name = el.data('name');
-  let releaseQty = parseDefault(parseInt(removeCommas($('#release-qty-'+id).text())), 0);
-  let pickQty = parseDefault(parseInt(removeCommas($('#pick-qty-'+id).text())), 0);
+  let releaseQty = parseDefault(parseInt(removeCommas($('#release-qty-'+id).val())), 0);
+  let pickQty = parseDefault(parseInt(removeCommas($('#pick-qty-'+id).val())), 0);
   let sumQty = pickQty + qty;
 
   if(sumQty > releaseQty) {
@@ -372,8 +372,8 @@ function doPicking() {
 
           $('.incomplete-item').removeClass('highlight');
 
-          $('#pick-qty-'+id).text(pickQtty);
-          $('#balance-qty-'+id).text(balance);
+          $('#pick-qty-'+id).val(pickQtty);
+          $('#balance-qty-'+id).val(balance);
           $('#badge-qty-'+id).text(balance);
 
           if(balance == 0) {
@@ -450,8 +450,8 @@ function reloadPickRow(id) {
         let ds = JSON.parse(rs);
 
         if(ds.status === 'success') {
-          $('#pick-qty-'+id).text(ds.data.pick_qty);
-          $('#balance-qty-'+id).text(ds.data.balance_qty);
+          $('#pick-qty-'+id).val(ds.data.pick_qty);
+          $('#balance-qty-'+id).val(ds.data.balance_qty);
           $('#badge-qty-'+id).text(ds.data.balance_qty);
           $('#stock-in-zone-'+id).html(ds.data.stock_in_zone);
 
@@ -476,15 +476,15 @@ function reloadPickRow(id) {
 
 
 function recalTotalPicked() {
+  let release = parseDefaultInt($('#total-release').val());
   let picked = 0;
 
   $('.picked-qty').each(function() {
-    let qty = parseDefault(parseInt(removeCommas($(this).text())), 0);
-
+    let qty = parseDefaultInt(removeCommas($(this).val()), 0);
     picked += qty;
   });
 
-  $('#total-picked').text(addCommas(picked));
+  $('#summary-text').text(addCommas(picked) + ' / ' + addCommas(release));
 }
 
 

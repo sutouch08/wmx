@@ -1592,6 +1592,21 @@ class Orders_model extends CI_Model
     return $count > 0 ? TRUE : FALSE;
   }
 
+  public function shop_name($shop_id = NULL)
+  {
+    if (! empty($shop_id))
+    {
+      $rs = $this->db->select('shop_name')->where('shop_id', $shop_id)->get('market_place_shop');
+
+      if ($rs->num_rows() === 1)
+      {
+        return $rs->row()->shop_name;
+      }
+    }
+
+    return NULL;
+  }
+
 
   public function getUnsendTrackingList($id_sender, $limit = 100)
   {

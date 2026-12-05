@@ -1,14 +1,14 @@
 <div class="row">
   <div class="col-lg-2-harf col-md-3 col-sm-3-harf col-xs-6 padding-5">
     <label>ช่องทางขาย</label>
-    <select class="width-100" id="channels-code" <?php echo empty($doc->channels_code) ? "" : "disabled"; ?>>
+    <select class="form-control input-sm" id="channels-code" <?php echo empty($doc->channels_code) ? "" : "disabled"; ?>>
       <option value="all">เลือกช่องทางขาย</option>
       <?php echo select_channels($doc->channels_code); ?>
     </select>
   </div>
   <div class="col-lg-2-harf col-md-3 col-sm-3-harf col-xs-12 padding-5">
 		<label>การจัดส่ง</label>
-		<select class="width-100 e" id="sender-id">
+		<select class="form-control input-sm e" id="sender-id">
 			<option value="">เลือกการจัดส่ง</option>
 			<?php echo select_sender($doc->sender_id); ?>
 		</select>
@@ -54,19 +54,19 @@
 
   <div class="col-lg-2 col-md-3-harf col-sm-3-harf col-xs-6 padding-5">
     <label>ลูกค้า</label>
-    <input type="text" class="width-100" id="customer" />
+    <input type="text" class="form-control input-sm" id="customer" />
   </div>
   <div class="col-lg-1-harf col-md-4 col-sm-4 col-xs-6 padding-5">
     <label>เลขที่ออเดอร์</label>
-    <input type="text" class="width-100 text-center" id="order-code" />
+    <input type="text" class="form-control input-sm text-center" id="order-code" />
   </div>
   <div class="col-lg-2-harf col-md-3 col-sm-3 col-xs-6 padding-5">
     <label>รหัสสินค้า</label>
-    <input type="text" class="width-100 text-center" id="item-code" />
+    <input type="text" class="form-control input-sm text-center" id="item-code" />
   </div>
   <div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-6 padding-5">
     <label>Pick List</label>
-    <select class="width-100" id="is-pick-list">
+    <select class="form-control input-sm" id="is-pick-list">
       <option value="0">ยังไม่เคยเปิด</option>
       <option value="1">เคยเปิดแล้ว</option>
       <option value="all">ทั้งหมด</option>
@@ -81,7 +81,7 @@
   </div>
   <div class="col-lg-1 col-md-2 col-sm-2 col-xs-6 padding-5">
     <label>จำนวน</label>
-    <select class="width-100" id="limit">
+    <select class="form-control input-sm" id="limit">
       <option value="20">20</option>
       <option value="30">30</option>
       <option value="50">50</option>

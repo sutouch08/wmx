@@ -26,5 +26,21 @@
     max-width: 600px;
   }
 
+  .summary-text {
+    display:flex;
+    float: left;
+    text-align: left;
+  }
+  
+  .float-left {
+    float: left;
+  }
 
+  .font-size-11 {
+    font-size: 11px !important;
+  }
+
+  .font-size-16 {
+    font-size: 16px !important;
+  }
 </style>

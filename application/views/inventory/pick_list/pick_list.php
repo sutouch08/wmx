@@ -14,12 +14,12 @@
 <div class="row">
   <div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-6 padding-5">
     <label>เลขที่เอกสาร</label>
-    <input type="text" class="width-100 search" name="code"  value="<?php echo $code; ?>" />
+    <input type="text" class="form-control input-sm search" name="code"  value="<?php echo $code; ?>" />
   </div>
 
   <div class="col-lg-3 col-md-4 col-sm-4 col-xs-6 padding-5">
     <label>คลัง</label>
-		<select class="width-100 filter" name="warehouse" id="warehouse">
+		<select class="form-control input-sm filter" name="warehouse" id="warehouse">
 			<option value="all">ทั้งหมด</option>
 			<?php echo select_common_warehouse($warehouse); ?>
 		</select>
@@ -27,7 +27,7 @@
 
 	<div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 padding-5">
     <label>โซน</label>
-		<select class="width-100 filter" name="zone" id="zone">
+		<select class="form-control input-sm filter" name="zone" id="zone">
 			<option value="all">ทั้งหมด</option>
 			<?php echo select_pickface_zone($zone); ?>
 		</select>
@@ -35,7 +35,7 @@
 
 	<div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 padding-5">
     <label>ช่องทางขาย</label>
-    <select class="width-100 filter" name="channels" id="channels">
+    <select class="form-control input-sm filter" name="channels" id="channels">
 			<option value="all">ทั้งหมด</option>
 			<?php echo select_channels($channels); ?>
 		</select>
@@ -43,7 +43,7 @@
 
 	<div class="col-lg-2-harf col-md-3-harf col-sm-3 col-xs-6 padding-5">
     <label>พนักงาน</label>
-    <select class="width-100 filter" name="user" id="user">
+    <select class="form-control input-sm filter" name="user" id="user">
 			<option value="all">ทั้งหมด</option>
 			<?php echo select_user($user); ?>
 		</select>
@@ -51,7 +51,7 @@
 
 	<div class="col-lg-2-harf col-md-3-harf col-sm-3 col-xs-6 padding-5">
     <label>การจัดส่ง</label>
-    <select class="width-100 filter" name="sender_id" id="sender">
+    <select class="form-control input-sm filter" name="sender_id" id="sender">
 			<option value="all">ทั้งหมด</option>
 			<?php echo select_sender($sender_id); ?>
 		</select>
@@ -92,19 +92,20 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped table-hover border-1" style="min-width:1150px;">
+		<table class="table table-striped table-hover table-medium border-1" style="min-width:1150px;">
 			<thead>
 				<tr>
-					<th class="fix-width-150 middle"></th>
+					<th class="fix-width-100 middle"></th>
 					<th class="fix-width-40 middle">สถานะ</th>
 					<th class="fix-width-40 middle text-center">ลำดับ</th>
 					<th class="fix-width-100 middle text-center">วันที่</th>
 					<th class="fix-width-120 middle">เลขที่เอกสาร</th>
-					<th class="fix-width-150 middle">ช่องทางขาย</th>
+					<th class="min-width-150 middle">ช่องทางขาย</th>
 					<th class="fix-width-150 middle">การจัดส่ง</th>
 					<th class="fix-width-150 middle">โซนปลายทาง</th>
 					<th class="fix-width-100 middle">คลัง</th>
-					<th class="min-width-100 middle">พนักงาน</th>
+					<th class="fix-width-100 middle">สร้างโดย</th>
+					<th class="fix-width-100 middle">แก้ไขโดย</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -117,15 +118,15 @@
 					<?php $senderName = empty($rs->sender_id) ? NULL : (empty($sdn[$rs->sender_id]) ? NULL : $sdn[$rs->sender_id]['name']); ?>
             <tr id="row-<?php echo $rs->code; ?>">
 							<td class="middle">
-								<button type="button" class="btn btn-minier btn-info" onclick="viewDetail('<?php echo $rs->code; ?>')"><i class="fa fa-eye"></i></button>
+								<button type="button" class="btn btn-minier btn-info" title="ดูรายละเอียด" onclick="viewDetail('<?php echo $rs->code; ?>')"><i class="fa fa-eye"></i></button>
 								<?php if($rs->status == 'P' && $this->pm->can_edit) : ?>
-									<button type="button" class="btn btn-minier btn-warning" onclick="goEdit('<?php echo $rs->code; ?>')"><i class="fa fa-pencil"></i></button>
+									<button type="button" class="btn btn-minier btn-warning" title="แก้ไข" onclick="goEdit('<?php echo $rs->code; ?>')"><i class="fa fa-pencil"></i></button>
 								<?php endif; ?>
 								<?php if($rs->status == 'P' && $this->pm->can_delete) : ?>
-									<button type="button" class="btn btn-minier btn-danger" onclick="goCancel('<?php echo $rs->code; ?>')"><i class="fa fa-trash"></i></button>
+									<button type="button" class="btn btn-minier btn-danger" title="ยกเลิก" onclick="goCancel('<?php echo $rs->code; ?>')"><i class="fa fa-trash"></i></button>
 								<?php endif; ?>
 								<?php if($rs->status == 'R' OR $rs->status == 'Y') : ?>
-									<button type="button" class="btn btn-minier btn-purple" onclick="goProcess('<?php echo $rs->code; ?>')">จัดสินค้า</button>
+									<button type="button" class="btn btn-minier btn-purple" title="จัดสินค้า" onclick="goProcess('<?php echo $rs->code; ?>')"><i class="fa fa-tags"></i></button>
 								<?php endif; ?>
 							</td>
 							<td class="middle text-center">
@@ -149,6 +150,7 @@
 							<td class="middle"><?php echo $this->zone_model->get_name($rs->zone_code); ?></td>
               <td class="middle"><?php echo $rs->warehouse_code; ?></td>
               <td class="middle"><?php echo $rs->user; ?></td>
+							<td class="middle"><?php echo $rs->update_user; ?></td>
             </tr>
             <?php $no++; ?>
           <?php endforeach; ?>

@@ -28,6 +28,8 @@
         </div>
         <?php $no++; ?>
       <?php endforeach; ?>
+    <?php else : ?>
+      <div class="text-center">-- No Data --</div>
     <?php endif; ?>
   </div>
 </div>
@@ -38,7 +40,6 @@
 </div>
 
 <?php $this->load->view('mobile/dispatch/list_menu'); ?>
-
 <script src="<?php echo base_url(); ?>scripts/mobile/dispatch/dispatch.js?v=<?php echo date('YmdH'); ?>"></script>
 
 <?php $this->load->view('include/footer_mobile'); ?>

@@ -88,7 +88,7 @@ function add() {
   }
 
   $.ajax({
-    url:HOME + 'add',
+    url:`${HOME}add`,
     type:'POST',
     cache:false,
     data:{
@@ -153,7 +153,7 @@ function update() {
   }
 
   $.ajax({
-    url:HOME + 'update',
+    url:`${HOME}update`,
     type:'POST',
     cache:false,
     data:{
@@ -195,7 +195,7 @@ function save() {
   load_in();
 
   $.ajax({
-    url:HOME + 'save',
+    url:`${HOME}save`,
     type:'POST',
     cache:false,
     data:{
@@ -242,7 +242,7 @@ function closeDispatch(code) {
 
     setTimeout(() => {
       $.ajax({
-        url:HOME + 'close_dispatch',
+        url:`${HOME}close_dispatch`,
         type:'POST',
         cache:false,
         data:{
@@ -296,7 +296,7 @@ function addToDispatch() {
     load_in();
 
     $.ajax({
-      url:HOME + 'add_to_dispatch',
+      url:`${HOME}add_to_dispatch`,
       type:'POST',
       cache:false,
       data:{
@@ -369,7 +369,7 @@ function reloadDispatch() {
   load_in();
 
   $.ajax({
-    url:HOME + 'get_dispatch_table',
+    url:`${HOME}get_dispatch_table`,
     type:'POST',
     cache:false,
     data:{
@@ -423,7 +423,8 @@ function recalBox() {
 
 function viewPending() {
   let code = $('#code').val();
-  window.location.href = HOME + 'view_pending_order/'+code;
+  let url = `${HOME}view_pending_order/${code}`;
+  window.open(url, '_blank');
 }
 
 
@@ -437,7 +438,7 @@ function removeOrder() {
     load_in();
 
     $.ajax({
-      url:HOME + 'remove_detail',
+      url:`${HOME}remove_detail`,
       type:'POST',
       cache:false,
       data:{
@@ -494,11 +495,6 @@ function removeOrder() {
 }
 
 
-function printDispatch(code) {
-
-}
-
-
 $('#order-no').keyup(function(e) {
   if(e.keyCode === 13) {
     addToDispatch();
@@ -514,7 +510,7 @@ $('#del-order-no').keyup(function(e) {
 
 
 $('#plate-no').autocomplete({
-  source:BASE_URL + 'auto_complete/get_carplate/',
+  source:`${BASE_URL}auto_complete/get_carplate/`,
   autoFocus:true,
   close:function() {
     let arr = $(this).val().split(' | ');
@@ -539,7 +535,7 @@ $('#plate-no').autocomplete({
 
 
 $('#driver-name').autocomplete({
-  source:BASE_URL + 'auto_complete/get_driver_name/',
+  source:`${BASE_URL}auto_complete/get_driver_name/`,
   autoFocus:true,
   close:function() {
     let name = $(this).val().trim();
@@ -557,7 +553,7 @@ $('#driver-name').autocomplete({
 
 
 $('#province').autocomplete({
-  source:BASE_URL + 'auto_complete/plate_province',
+  source:`${BASE_URL}auto_complete/plate_province`,
   autoFocus:true,
   close:function() {
     let province = $(this).val().trim();

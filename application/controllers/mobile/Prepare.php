@@ -270,11 +270,12 @@ class Prepare extends PS_Controller
         {
           foreach($uncomplete as $rs)
           {
-            $orderQty += $rs->qty;
             $rs->barcode = $this->get_barcode($rs->product_code);
             $rs->prepared = $this->prepare_model->get_prepared($rs->order_code, $rs->product_code, $rs->id);
             $rs->stock_in_zone = $this->get_stock_in_zone($rs->product_code, get_null($order->warehouse_code));
             $rs->balance = $rs->qty - $rs->prepared;
+            $orderQty += $rs->qty;
+            $pickedQty += $rs->prepared;
           }
         }
 

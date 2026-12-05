@@ -123,20 +123,21 @@ function doPrepare() {
     success: function(rs) {
       if( isJson(rs)){
         let ds = JSON.parse(rs);
-        let order_qty = parseDefault(parseInt(removeCommas($("#order-qty-" + ds.id).text())), 0);
-        let prepared = parseDefault(parseInt(removeCommas($("#prepared-qty-" + ds.id).text())), 0);
-        let balance = parseDefault(parseInt(removeCommas($("#balance-qty-" + ds.id).text())), 0);
+        let order_qty = parseDefaultInt(removeCommas($("#order-qty-" + ds.id).val()), 0);
+        let prepared = parseDefaultInt(removeCommas($("#prepared-qty-" + ds.id).val()), 0);
+        let balance = parseDefaultInt(removeCommas($("#balance-qty-" + ds.id).val()), 0);
         let prepare_qty = parseInt(ds.qty);
-        let picked = parseDefault(parseInt(removeCommas($('#pick-qty').text())), 0);
+        let picked = parseDefaultInt($('#pick-qty').val(), 0);        
 
         prepared = prepared + prepare_qty;
         balance = order_qty - prepared;
 
-        $("#prepared-qty-" + ds.id).text(addCommas(prepared));
-        $("#balance-qty-" + ds.id).text(addCommas(balance));
+        $("#prepared-qty-" + ds.id).val(addCommas(prepared));
+        $("#balance-qty-" + ds.id).val(addCommas(balance));
         $('#badge-qty-'+ ds.id).text(addCommas(balance));
-
-        $('#pick-qty').text(addCommas(picked + qty));
+        $('#pick-qty').val(picked + qty);
+        
+        recalSummary();
 
         $("#qty").val(1);
         $("#barcode-item").val('');
@@ -159,6 +160,13 @@ function doPrepare() {
       }
     }
   });
+}
+
+function recalSummary() {
+  let picked = parseDefaultInt($('#pick-qty').val(), 0);
+  let total = parseDefaultInt($('#order-qty').val(), 0);
+
+  $('#summary-text').html(addCommas(picked) + '&nbsp; / &nbsp; ' + addCommas(total));  
 }
 
 

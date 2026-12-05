@@ -2,7 +2,7 @@
 <?php $this->load->view('mobile/dispatch/process_style'); ?>
 <div class="nav-title nav-title-center">
 	<a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
-	<div class="font-size-18 text-center"><?php echo $doc->code; ?>&nbsp; [ <?php echo status_text($doc->status); ?> ]</div>
+	<div class="font-size-14 text-center">Dispatch<br/><?php echo $doc->code; ?>&nbsp;|&nbsp;<?php echo $doc->channels_code; ?></div>
 	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
 </div>
 <?php $this->load->view('mobile/dispatch/header_panel'); ?>

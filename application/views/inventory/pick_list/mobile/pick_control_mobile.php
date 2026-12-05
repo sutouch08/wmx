@@ -1,9 +1,11 @@
 <div class="width-100 header-info hide-text">
-  <div class="col-xs-12 font-size-24 text-center" style="padding:4px;">
-    <span id="total-picked"><?php echo number($totalPickQty); ?></span>
+  <div class="col-xs-12 font-size-24 text-center" id="summary-label" style="padding:4px;">
+    <?php echo number($totalPickQty); ?>
     &nbsp;/&nbsp;
-    <span id="total-release"><?php echo number($totalReleaseQty); ?></span>
+    <?php echo number($totalReleaseQty); ?>
   </div>
+  <input type="hidden" id="total-picked" value="<?php echo $totalPickQty; ?>">
+  <input type="hidden" id="total-release" value="<?php echo $totalReleaseQty; ?>">
 </div>
 
 <div class="control-box" id="control-box">

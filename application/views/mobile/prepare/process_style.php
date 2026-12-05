@@ -90,6 +90,7 @@
   #close-bar {
     position: fixed;
     bottom: 250px;
+    left: 0px;
     width: 100vw;
     z-index: 7;
   }

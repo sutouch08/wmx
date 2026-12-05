@@ -1,17 +1,10 @@
 <div class="pg-summary pg-top">
   <div class="pg-summary-inner">
     <div class="pg-summary-content">
-      <div class="summary-text width-100">
-        <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-45 text-right"
-        style="color:white !important;"
-        id="pick-qty" value="<?php echo number($pickedQty); ?>" readonly />
-        <span class="float-left font-size-16 text-center width-10">/</span>
-        <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-45 text-left"
-        style="color:white !important;"
-        id="order-qty" value="<?php echo number($orderQty); ?>" readonly />
+      <div class="summary-text width-100" id="summary-text"><?php echo number($pickedQty); ?> &nbsp; / &nbsp; <?php echo number($orderQty); ?>
       </div>
+      <input type="hidden" id="pick-qty" value="<?php echo $pickedQty; ?>" />
+      <input type="hidden" id="order-qty" value="<?php echo $orderQty; ?>" />
     </div>
   </div>
 </div>

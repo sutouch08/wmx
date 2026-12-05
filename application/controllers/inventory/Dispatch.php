@@ -78,13 +78,13 @@ class Dispatch extends PS_Controller
           'code' => $code,
           'channels_code' => get_null($ds->channels_code),
           'channels_name' => get_null($ds->channels_name),
-          'sender_code' => $ds->sender_code,
-          'sender_name' => $ds->sender_name,
-          'plate_no' => $ds->plate_no,
-          'plate_province' => $ds->province,
-          'driver_name' => $ds->driver_name,
+          'sender_code' => get_null($ds->sender_code),
+          'sender_name' => get_null($ds->sender_name),
+          'plate_no' => get_null($ds->plate_no),
+          'plate_province' => get_null($ds->province),
+          'driver_name' => get_null($ds->driver_name),
           'date_add' => $date_add,
-          'remark' => get_null(trim($ds->remark)),
+          'remark' => get_null(trim($ds->remark ?? '')),
           'user' => $this->_user->uname
         );
 
@@ -147,12 +147,12 @@ class Dispatch extends PS_Controller
         $arr = array(
           'channels_code' => get_null($ds->channels_code),
           'channels_name' => get_null($ds->channels_name),
-          'sender_code' => $ds->sender_code,
-          'sender_name' => $ds->sender_name,
-          'plate_no' => $ds->plate_no,
-          'plate_province' => $ds->province,
-          'driver_name' => $ds->driver_name,
-          'remark' => get_null(trim($ds->remark)),
+          'sender_code' => get_null($ds->sender_code),
+          'sender_name' => get_null($ds->sender_name),
+          'plate_no' => get_null($ds->plate_no),
+          'plate_province' => get_null($ds->province),
+          'driver_name' => get_null($ds->driver_name),
+          'remark' => get_null(trim($ds->remark ?? '')),
           'date_upd' => now(),
           'update_user' => $this->_user->uname
         );

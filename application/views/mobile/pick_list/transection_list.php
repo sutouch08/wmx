@@ -43,7 +43,7 @@
             <input type="text" class="float-left font-size-11 text-label padding-0 width-25" value="{{qty}}" readonly />
             <span class="float-left font-size-11 width-15">โซน:</span>
             <input type="text" class="float-left font-size-11 text-label padding-0 width-45" value="{{zone_code}}" readonly />
-            <span class="float-left font-size-11 width-50">User:  {{user}}</span>
+            <span class="float-left font-size-11 width-50 display-inline-block">User:  {{user}}</span>
             <span class="float-left font-size-11 width-50">วันที่:  {{date_upd}}</span>
           </div>
           <button type="button" class="btn btn-minier btn-danger btn-trans-del"

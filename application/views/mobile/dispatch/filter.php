@@ -45,13 +45,13 @@
 
 			<div class="col-xs-12 fi">
 				<label>ผู้จัดส่ง</label>
-				<select class="form-control" name="sender">
+				<select class="form-control" name="sender" id="sender">
 					<option value="all">ทั้งหมด</option>
 					<?php echo select_sender($sender); ?>
 				</select>
 			</div>
 
-			<div class="col-xs-12 padding-5 fi">
+			<div class="col-xs-12 fi">
 				<label>พนักงาน</label>
 				<select class="form-control" name="user" id="user">
 					<option value="all">ทั้งหมด</option>
@@ -59,7 +59,7 @@
 				</select>
 			</div>
 
-			<div class="col-xs-12 padding-5">
+			<div class="col-xs-12 fi">
 				<label class="not-show">Submit</label>
 				<button type="submit" class="btn btn-xs btn-primary btn-block"><i class="fa fa-search"></i> Search</button>
 			</div>
@@ -70,5 +70,6 @@
 <script>
 	$('#warehouse').select2();
 	$('#channels').select2();
+	$('#sender').select2();
 	$('#user').select2();
 </script>

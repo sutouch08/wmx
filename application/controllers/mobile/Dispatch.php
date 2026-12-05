@@ -80,11 +80,11 @@ class Dispatch extends PS_Controller
           'code' => $code,
           'channels_code' => get_null($channels_code),
           'channels_name' => get_null($channels_name),
-          'sender_code' => $ds->sender_code,
-          'sender_name' => $ds->sender_name,
-          'plate_no' => $ds->plate_no,
-          'plate_province' => $ds->province,
-          'driver_name' => $ds->driver_name,
+          'sender_code' => get_null($ds->sender_code),
+          'sender_name' => get_null($ds->sender_name),
+          'plate_no' => get_null($ds->plate_no),
+          'plate_province' => get_null($ds->province),
+          'driver_name' => get_null($ds->driver_name),
           'date_add' => $date_add,
           'remark' => get_null(trim($ds->remark)),
           'user' => $this->_user->uname
@@ -356,8 +356,7 @@ class Dispatch extends PS_Controller
 
 
   public function is_cancel($reference, $channels, $shop_id)
-  {
-    $is_cancel = FALSE;
+  {    
     $shopee = getConfig('SHOPEE_CHANNELS_CODE');
     $tiktok = getConfig('TIKTOK_CHANNELS_CODE');
     $lazada = getConfig('LAZADA_CHANNELS_CODE');
@@ -372,7 +371,7 @@ class Dispatch extends PS_Controller
 
         if($order_status == '140')
         {
-          $is_cancel = TRUE;
+          return TRUE;
         }
       }
     }
@@ -387,7 +386,7 @@ class Dispatch extends PS_Controller
 
         if($order_status == 'CANCELLED' OR $order_status == 'IN_CANCEL')
         {
-          $is_cancel = TRUE;
+          return TRUE;
         }
       }
     }
@@ -402,12 +401,12 @@ class Dispatch extends PS_Controller
 
         if($order_status == 'canceled' OR $order_status == 'CANCELED' OR $order_status == 'Canceled')
         {
-          $is_cancel = TRUE;
+          return TRUE;
         }
       }
     }
 
-    return $is_cancel;
+    return FALSE;
   }
 
 
@@ -448,7 +447,6 @@ class Dispatch extends PS_Controller
 
           if( ! empty($order))
           {
-
             if( ! empty($doc->sender_code) && ($doc->sender_code != $order->id_sender))
             {
               $sc = FALSE;
@@ -470,14 +468,13 @@ class Dispatch extends PS_Controller
 
                 if(is_true(getConfig('WRX_API')))
                 {
-                  $shopee = getConfig('SHOPEE_CHANNELS_CODE');
-                  $shopee = empty($shopee) ? $shopee : "xxxxxxxxxxxx";
-                  $tiktok = getConfig('TIKTOK_CHANNELS_CODE');
-                  $tiktok = empty($tiktok) ? $tiktok : "xxxxxxxxxxxxx";
-                  $lazada = getConfig('LAZADA_CHANNELS_CODE');
-                  $lazada = empty($lazada) ? $lazada : "xxxxxxxxxxxxx";
+                  $mkp = array(
+                    getConfig('SHOPEE_CHANNELS_CODE') ?? 'xxxxxxxxxx',
+                    getConfig('TIKTOK_CHANNELS_CODE') ?? 'xxxxxxxxxxxxx',
+                    getConfig('LAZADA_CHANNELS_CODE') ?? 'xxxxxxxxxxxxx'
+                  );
 
-                  if( ! empty($order->reference) && ($order->channels_code == $tiktok OR $order->channels_code == $shopee OR $order->channels_code == $lazada))
+                  if( ! empty($order->reference) && in_array($order->channels_code, $mkp))
                   {
                     if($this->is_cancel($order->reference, $order->channels_code, $order->shop_id))
                     {
@@ -494,8 +491,6 @@ class Dispatch extends PS_Controller
                     }
                   }
                 }
-
-
 
                 if($sc === TRUE)
                 {
@@ -648,37 +643,7 @@ class Dispatch extends PS_Controller
     }
   }
 
-
-  public function view_pending_order($code)
-  {
-    $doc = $this->dispatch_model->get($code);
-
-    if( ! empty($doc))
-    {
-      $this->title = "Pending Orders";
-
-      $ds = array(
-        'doc' => $doc,
-        'orders' => $this->dispatch_model->get_peding_order_by_channels($doc->channels_code)
-      );
-
-      if($this->agent->is_mobile())
-      {
-        $ds['title'] = "Pending Orders<br/>{$doc->code} | {$this->channels_model->get_name($doc->channels_code)}";
-        $this->load->view('mobile/dispatch/mobile/view_pending_mobile', $ds);
-      }
-      else
-      {
-        $this->load->view('mobile/dispatch/dispatch_view_pending', $ds);
-      }
-    }
-    else
-    {
-      $this->error_page();
-    }
-  }
-
-
+  
   public function view_detail($code)
   {
     $doc = $this->dispatch_model->get($code);
@@ -1017,31 +982,7 @@ class Dispatch extends PS_Controller
     );
 
     echo json_encode($arr);
-  }
-
-
-  public function print_dispatch($code)
-  {
-    $this->load->model('masters/sender_model');
-    $doc = $this->dispatch_model->get($code);
-
-    if( ! empty($doc))
-    {
-      $this->load->library('xprinter');
-
-      $ds = array(
-        'doc' => $doc,
-        'details' => $this->dispatch_model->get_details($doc->code)
-      );
-
-      $this->load->view('print/print_dispatch', $ds);
-    }
-    else
-    {
-      $this->page_error();
-    }
-  }
-
+  }  
 
 
   private function get_new_code($date = NULL)
@@ -1081,6 +1022,4 @@ class Dispatch extends PS_Controller
 
     return clear_filter($filter);
   }
-
-} //--- end class
-?>
+}
