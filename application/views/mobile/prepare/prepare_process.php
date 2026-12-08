@@ -1,7 +1,7 @@
 <?php $this->load->view('include/header_mobile'); ?>
 <?php $this->load->view('mobile/prepare/process_style'); ?>
 
-<div class="nav-title nav-title-center">
+<div class="nav nav-title nav-title-center">
   <a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
   <div class="font-size-18 text-center"><?php echo $order->code; ?></div>
   <div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
