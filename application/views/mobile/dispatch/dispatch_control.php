@@ -2,31 +2,31 @@
   <div class="pg-summary-inner">
     <div class="pg-summary-content">
       <div class="summary-text width-50">
-        <span class="float-left font-size-16 width-50">Pending</span>
+        <span class="float-left font-size-18 width-50">Pending</span>
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-50"
+        class="float-left font-size-18 text-label padding-0 width-50"
         style="color:white !important;"
         id="order-qty" value="<?php echo number($total_orders); ?>" readonly />
       </div>
       <div class="summary-text width-50">
-        <span class="float-left font-size-16 width-50">Total</span>
+        <span class="float-left font-size-18 width-50">Total</span>
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-50"
+        class="float-left font-size-18 text-label padding-0 width-50"
         style="color:white !important;"
         id="total-qty" value="<?php echo number($total_qty); ?>" readonly />
       </div>
       <div class="summary-text width-50">
-        <span class="float-left font-size-16 width-50">Boxes</span>
+        <span class="float-left font-size-18 width-50">Boxes</span>
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-50"
+        class="float-left font-size-18 text-label padding-0 width-50"
         style="color:white !important;"
         id="total-carton" value="<?php echo number($total_carton); ?>" readonly />
       </div>
 
       <div class="summary-text width-50">
-        <span class="float-left font-size-16 width-50">Shipped</span>
+        <span class="float-left font-size-18 width-50">Shipped</span>
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-50"
+        class="float-left font-size-18 text-label padding-0 width-50"
         style="color:white !important;"
         id="total-shipped" value="<?php echo number($total_shipped); ?>" readonly />
       </div>

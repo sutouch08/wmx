@@ -43,4 +43,8 @@
   .font-size-16 {
     font-size: 16px !important;
   }
+
+  .font-size-18 {
+    font-size: 18px !important;
+  }
 </style>

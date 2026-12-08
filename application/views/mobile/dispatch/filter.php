@@ -1,19 +1,19 @@
 <form id="searchForm" method="post" action="<?php echo current_url(); ?>">
 	<div class="filter-pad move-out" id="filter-pad">
 		<div class="nav-title nav-title-center">
-	    <a onclick="closeFilter()"><i class="fa fa-angle-left fa-2x"></i></a>
-	    <div class="font-size-18 text-center">ตัวกรอง</div>
-	  </div>
+			<div class="text-center">ตัวกรอง</div>
+			<span class="close-nav-btn" onclick="closeFilter()"><i class="fa fa-times"></i></span>
+		</div>
 
 		<div class="page-wrap" style="height:calc(100vh - 120px);">
 			<div class="col-xs-12 fi">
 				<label>เลขที่เอกสาร</label>
-				<input type="text" class="form-control" name="code"  value="<?php echo $code; ?>" />
+				<input type="text" class="form-control input-lg" name="code" value="<?php echo $code; ?>" />
 			</div>
 
 			<div class="col-xs-12 fi">
 				<label>สถานะ</label>
-				<select class="form-control" name="status">
+				<select class="form-control input-lg" name="status">
 					<option value="all">ทั้งหมด</option>
 					<option value="P" <?php echo is_selected('P', $status); ?>>Pending</option>
 					<option value="S" <?php echo is_selected('S', $status); ?>>Shipped</option>
@@ -24,20 +24,20 @@
 
 			<div class="col-xs-12 fi">
 				<label>ทะเบียนรถ</label>
-				<input type="text" class="form-control" name="plate_no"  value="<?php echo $plate_no; ?>" />
+				<input type="text" class="form-control input-lg" name="plate_no" value="<?php echo $plate_no; ?>" />
 			</div>
 
 			<div class="col-xs-12 fi">
 				<label>วันที่</label>
 				<div class="input-group width-100">
-					<input type="text" class="form-control width-50 text-center from-date" name="from_date" id="fromDate" value="<?php echo $from_date; ?>" />
-					<input type="text" class="form-control width-50 text-center" name="from_date" id="toDate" value="<?php echo $to_date; ?>" />
+					<input type="text" class="form-control input-lg width-50 text-center from-date" inputmode="none" name="from_date" id="fromDate" value="<?php echo $from_date; ?>" />
+					<input type="text" class="form-control input-lg width-50 text-center" inputmode="none" name="to_date" id="toDate" value="<?php echo $to_date; ?>" />
 				</div>
 			</div>
 
 			<div class="col-xs-12 fi">
 				<label>ช่องทางขาย</label>
-				<select class="form-control" name="channels" id="channels">
+				<select class="form-control input-lg" name="channels" id="channels">
 					<option value="all">ทั้งหมด</option>
 					<?php echo select_dispatch_channels($channels); ?>
 				</select>
@@ -45,7 +45,7 @@
 
 			<div class="col-xs-12 fi">
 				<label>ผู้จัดส่ง</label>
-				<select class="form-control" name="sender" id="sender">
+				<select class="form-control input-lg" name="sender" id="sender">
 					<option value="all">ทั้งหมด</option>
 					<?php echo select_sender($sender); ?>
 				</select>
@@ -53,23 +53,19 @@
 
 			<div class="col-xs-12 fi">
 				<label>พนักงาน</label>
-				<select class="form-control" name="user" id="user">
+				<select class="form-control input-lg" name="user" id="user">
 					<option value="all">ทั้งหมด</option>
 					<?php echo select_user($user); ?>
 				</select>
 			</div>
-
+			<div class="divider-hidden"></div>
+			<div class="divider-hidden"></div>
+			<div class="divider-hidden"></div>
 			<div class="col-xs-12 fi">
 				<label class="not-show">Submit</label>
-				<button type="submit" class="btn btn-xs btn-primary btn-block"><i class="fa fa-search"></i> Search</button>
+				<button type="submit" class="btn btn-lg btn-primary btn-block"><i class="fa fa-search"></i> Search</button>
 			</div>
 		</div>
 	</div>
 	<input type="hidden" name="search" value="1" />
 </form>
-<script>
-	$('#warehouse').select2();
-	$('#channels').select2();
-	$('#sender').select2();
-	$('#user').select2();
-</script>

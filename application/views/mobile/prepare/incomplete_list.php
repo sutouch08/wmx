@@ -13,12 +13,12 @@
             <div class="margin-bottom-3 pre-wrap"><?php echo $rs->product_code; ?></div>
             <div class="margin-bottom-3 pre-wrap hide-text"><?php echo $rs->product_name; ?></div>
             <div class="display-inline-block width-100">
-              <span class="float-left font-size-11 width-15">จำนวน : </span>
-              <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="order-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->qty); ?>" readonly />
-              <span class="float-left font-size-11 width-15">จัดแล้ว : </span>
-              <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="prepared-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->prepared); ?>" readonly />
-              <span class="float-left font-size-11 width-15">คงเหลือ : </span>
-              <input type="text" class="float-left font-size-11 text-label padding-0 width-15 text-center" id="balance-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->balance); ?>" readonly />
+              <span class="float-left width-15">จำนวน : </span>
+              <input type="text" class="float-left text-label padding-0 width-15 text-center" style="font-size: 16px;" id="order-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->qty); ?>" readonly />
+              <span class="float-left width-15">จัดแล้ว : </span>
+              <input type="text" class="float-left text-label padding-0 width-15 text-center" style="font-size: 16px;" id="prepared-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->prepared); ?>" readonly />
+              <span class="float-left width-15">คงเหลือ : </span>
+              <input type="text" class="float-left text-label padding-0 width-15 text-center" style="font-size: 16px;" id="balance-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->balance); ?>" readonly />
             </div>           
             <div class="divider margin-top-10 margin-bottom-10"></div>
             <span class="btn btn-minier btn-info stock-reload"

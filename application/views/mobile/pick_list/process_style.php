@@ -47,8 +47,10 @@
     top: 45px;
     left: 0px;
     height: calc(100vh - 120px);
+    width:100%;
     padding: 15px;
     overflow: auto;;
+    font-size: 1.5rem;
   }
 
   #trans-list {
@@ -58,6 +60,7 @@
     height: calc(100vh - 120px);
     padding: 15px;
     overflow: auto;;
+    font-size: 1.5rem;
   }
 
   #incomplete-box {
@@ -66,7 +69,7 @@
     left: 0px;
     width: 100vw;
     overflow: auto;
-    font-size:11px;
+    font-size:1.5rem;
   }
 
   #complete-box {

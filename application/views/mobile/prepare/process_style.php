@@ -18,7 +18,7 @@
     width:100vw;
     height: calc(100vh - 245px);
     overflow: auto;
-    font-size: 11px;
+    font-size: 1.5rem;
   }
 
   .incomplete-item {
@@ -84,7 +84,7 @@
     overflow: auto;
     background-color: white;
     z-index: 11;
-    font-size: 11px;
+    font-size: 1.5rem;
   }
 
   #close-bar {

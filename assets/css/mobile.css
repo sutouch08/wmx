@@ -24,7 +24,7 @@
 }
 
 .page-content {
-  max-width: 600px;
+  max-width: 768px;
   height: 100vh;
   overflow: hidden;
   padding-top: 45px;
@@ -66,7 +66,7 @@
   position: relative;
   width: 45%;
   height: 65px;
-  font-size: 12px;
+  font-size: 16px;
   border:solid 1px #d7d7d7;
   border-radius: 10px;
   cursor: pointer;
@@ -84,8 +84,8 @@
 }
 
 .menu-card > .icon-badge {
-  width:38px;
-  height: 38px;
+  width:45px;
+  height: 45px;
   padding:10px;
   background-color: #ededed;
   border-radius: 50%;
@@ -169,7 +169,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 18px;
+  font-size: 24px;
+}
+
+.close-nav-btn {
+  position: absolute;
+  right: 15px;    
+  cursor: pointer;
 }
 
 li {
@@ -279,7 +285,7 @@ li {
   left: 0;
   height: 45px;
   padding:10px 5px;
-  font-size:16px;
+  font-size:24px;
   text-align: center;
   border-bottom: solid 1px #ccc;
   background-color: white;
@@ -513,6 +519,7 @@ li {
 }
 
 .list-block {
+  font-size: 16px;
   width: 100%;
   min-height: 40px;
   background-color: #f5f7fa;
@@ -559,43 +566,40 @@ li {
 
 .list-link-inner {
   display: flex;
-  align-items: center;
+  /* align-items: center; */
 }
 
 .list-link-inner > .no {
   width:35px;
-  height: 30px;
+  min-height: 30px;
   background-color: #ffffff00;
   display: flex;
   justify-content: center;
-  align-items: center;
-  border-radius: 50%;
+  align-items: center;  
 }
 
 .closed {
-  background-color: #8BC34A !important;
+  border-left: solid 10px #8BC34A !important;
 }
 
 .shipped {
-  background-color: #b0d3ff !important;
+  border-left: solid 10px #b0d3ff !important;
 }
 
 .canceled {
-  color: white;
-  background-color: #757575 !important;
+  border-left: solid 10px #757575 !important;
 }
 
 .draft {
-  background-color: #ffffff !important;
-  border: solid 1px #dddddd;
+  border-left: solid 10px #ffffff !important;
 }
 
 .release {
-  background-color: #e0b0ff !important;
+  border-left: solid 10px #e0b0ff !important;
 }
 
 .picking {
-  background-color: #b0d3ff !important;
+  border-left: solid 10px #b0d3ff !important;
 }
 
 .form-control {

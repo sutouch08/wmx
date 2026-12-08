@@ -11,12 +11,12 @@
         <div class="list-link">
           <div class="list-link-inner width-100">
             <div class="display-inline-block width-100">
-              <span class="display-block font-size-12"><?php echo $rs->product_code; ?></span>
-              <span class="display-block font-size-11"><?php echo $rs->product_name; ?></span>
-              <span class="float-left font-size-11 width-15">จำนวน:</span>
-              <input type="text" class="float-left font-size-11 text-label padding-0 width-25" value="<?php echo number($rs->qty); ?>" readonly />
-              <span class="float-left font-size-11 width-15">โซน:</span>
-              <input type="text" class="float-left font-size-11 text-label padding-0 width-45" value="<?php echo $rs->zone_code; ?>" readonly />
+              <span class="display-block font-size-18"><?php echo $rs->product_code; ?></span>
+              <span class="display-block font-size-16"><?php echo $rs->product_name; ?></span>
+              <span class="float-left width-15">จำนวน:</span>
+              <input type="text" class="float-left text-label padding-0 width-25" style="font-size:16px;" value="<?php echo number($rs->qty); ?>" readonly />
+              <span class="float-left width-15">โซน:</span>
+              <input type="text" class="float-left text-label padding-0 width-45" style="font-size:16px;" value="<?php echo $rs->zone_code; ?>" readonly />
             </div>
           </div>
         </div>
@@ -28,7 +28,7 @@
 
   </div>
 </div>
-<script id="trans-template" type="text/x-handlebarsTemplate">
+<script id="trans-template" type="text/x-handlebars-template">
   {{#each this}}
     {{#if nodata}}
 
@@ -37,17 +37,17 @@
       <div class="list-link">
         <div class="list-link-inner width-100">
           <div class="display-inline-block width-100">
-            <span class="display-block font-size-12">{{product_code}}</span>
-            <span class="display-block font-size-11">{{product_name}}</span>
-            <span class="float-left font-size-11 width-15">จำนวน:</span>
-            <input type="text" class="float-left font-size-11 text-label padding-0 width-25" value="{{qty}}" readonly />
-            <span class="float-left font-size-11 width-15">โซน:</span>
-            <input type="text" class="float-left font-size-11 text-label padding-0 width-45" value="{{zone_code}}" readonly />
-            <span class="float-left font-size-11 width-50 display-inline-block">User:  {{user}}</span>
-            <span class="float-left font-size-11 width-50">วันที่:  {{date_upd}}</span>
+            <span class="display-block font-size-18">{{product_code}}</span>
+            <span class="display-block font-size-16">{{product_name}}</span>
+            <span class="float-left width-15">จำนวน:</span>
+            <input type="text" class="float-left text-label padding-0 width-25" style="font-size:16px;" value="{{qty}}" readonly />
+            <span class="float-left width-15">โซน:</span>
+            <input type="text" class="float-left text-label padding-0 width-45" style="font-size:16px;" value="{{zone_code}}" readonly />
+            <span class="float-left width-50 display-inline-block">User:  {{user}}</span>
+            <span class="float-left width-50">วันที่:  {{date_upd}}</span>
           </div>
           <button type="button" class="btn btn-minier btn-danger btn-trans-del"
-            onclick="removeTransection({{id}}, {{qty}}, '{{product_code}}', '{{zone_code}}')">
+            onclick="removeTransection('{{id}}', '{{qty}}', '{{product_code}}', '{{zone_code}}')">
             <i class="fa fa-trash"></i>
           </button>
         </div>

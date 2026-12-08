@@ -16,9 +16,9 @@
             <div class="list-link-inner">
               <div class="margin-right-10 no <?php echo status_color($rs->status); ?>"><?php echo $no; ?></div>
               <div class="display-inline-block">
-                <span class="display-block font-size-14"><?php echo $rs->code; ?> &nbsp;&nbsp; - &nbsp;&nbsp; <?php echo status_text($rs->status); ?></span>
-                <span class="display-block font-size-11">วันที่ : <?php echo thai_date($rs->date_add, FALSE, '/'); ?>&nbsp;&nbsp;&nbsp; ช่องทาง : <?php echo $channels; ?></span>
-                <span class="display-block font-size-11">ต้นทาง : <?php echo $rs->warehouse_code; ?> &nbsp;&nbsp;&nbsp; ปลายทาง : <?php echo $this->zone_model->get_name($rs->zone_code); ?></span>
+                <span class="display-block font-size-16"><?php echo $rs->code; ?> &nbsp;&nbsp; - &nbsp;&nbsp; <?php echo status_text($rs->status); ?></span>
+                <span class="display-block">วันที่ : <?php echo thai_date($rs->date_add, FALSE, '/'); ?>&nbsp;&nbsp;&nbsp; ช่องทาง : <?php echo $channels; ?></span>
+                <span class="display-block">ต้นทาง : <?php echo $rs->warehouse_code; ?> &nbsp;&nbsp;&nbsp; ปลายทาง : <?php echo $this->zone_model->get_name($rs->zone_code); ?></span>
               </div>
             </div>
           </div>

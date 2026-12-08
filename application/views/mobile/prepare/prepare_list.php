@@ -23,25 +23,25 @@
           <div class="list-link">
             <div class="list-link-inner width-100">
               <div class="width-100">
-                <span class="display-block font-size-12">
+                <span class="display-block">
                   <?php echo $rs->code . $cn_text; ?> <?php echo (! empty($rs->reference) ? "&nbsp;&nbsp;&nbsp; [ {$rs->reference} ]" : ""); ?>
                   <?php if ($rs->is_backorder) : ?>
                     <span class="font-size-11 pull-right">[backorder]</span>
                   <?php endif; ?>
                 </span>
-                <span class="display-block font-size-11">วันที่ : <?php echo thai_date($rs->date_add, FALSE, '/'); ?></span>
-                <span class="display-block font-size-11">ลูกค้า : <?php echo $customer_name; ?></span>
+                <span class="display-block">วันที่ : <?php echo thai_date($rs->date_add, FALSE, '/'); ?></span>
+                <span class="display-block">ลูกค้า : <?php echo $customer_name; ?></span>
                 <?php if (! empty($rs->channels_name)) : ?>
-                  <span class="display-block font-size-11">ช่องทางขาย : <?php echo $rs->channels_name; ?></span>
+                  <span class="display-block">ช่องทางขาย : <?php echo $rs->channels_name; ?></span>
                 <?php endif; ?>
                 <?php if (! empty($rs->zone_code)) : ?>
-                  <span class="display-block font-size-11">โซน : <?php echo $zName[$rs->zone_code]; ?></span>
+                  <span class="display-block">โซน : <?php echo $zName[$rs->zone_code]; ?></span>
                 <?php endif; ?>
-                <span class="display-block font-size-11">
+                <span class="display-block">
                   <span class="float-left width-50">SO: <?php echo $rs->so_no; ?></span>
                   <span class="float-left width-50 text-right">Fulfil: <?php echo $rs->fulfillment_code; ?></span>
                 </span>
-                <span class="display-block font-size-11">จำนวน : <?php echo number($rs->qty); ?></span>
+                <span class="display-block">จำนวน : <?php echo number($rs->qty); ?></span>
               </div>
             </div>
           </div>
