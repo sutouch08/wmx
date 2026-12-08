@@ -83,7 +83,7 @@
     padding-top: 55px;
     overflow: auto;
     background-color: white;
-    z-index: 10;
+    z-index: 11;
     font-size: 11px;
   }
 

@@ -1,8 +1,8 @@
 <form id="searchForm" method="post" action="<?php echo current_url(); ?>">
 	<div class="filter-pad move-out" id="filter-pad">
 		<div class="nav-title nav-title-center">
-	    <a onclick="closeFilter()"><i class="fa fa-angle-left fa-2x"></i></a>
 	    <div class="font-size-18 text-center">ตัวกรอง</div>
+	    <span onclick="closeFilter()" style="position: absolute; right: 15px; cursor: pointer;"><i class="fa fa-times fa-lg"></i></span>
 	  </div>
 
 		<div class="page-wrap" style="height:calc(100vh - 120px);">

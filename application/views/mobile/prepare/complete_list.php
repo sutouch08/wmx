@@ -1,8 +1,8 @@
 <div class="row">
   <div class="page-wrap move-out" id="complete-box">
     <div class="nav-title nav-title-center">
-      <a onclick="toggleCompleteBox()"><i class="fa fa-angle-left fa-2x"></i></a>
       <div class="font-size-18 text-center">รายการที่ครบแล้ว</div>
+      <span onclick="toggleCompleteBox()" style="position: absolute; right: 15px; cursor: pointer;"><i class="fa fa-times fa-lg"></i></span>
     </div>
     <div id="complete-list">
       <?php if (! empty($complete)) : ?>
