@@ -1,15 +1,18 @@
 <?php $this->load->view('include/header_mobile'); ?>
 <?php $this->load->view('mobile/prepare/process_style'); ?>
+
 <div class="nav-title nav-title-center">
   <a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
   <div class="font-size-18 text-center"><?php echo $order->code; ?></div>
   <div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
 </div>
+
 <?php $this->load->view('mobile/prepare/header_panel'); ?>
 <?php $this->load->view('mobile/prepare/prepare_control'); ?>
 <?php $this->load->view('mobile/prepare/incomplete_list');  ?>
 <?php $this->load->view('mobile/prepare/complete_list'); ?>
 <?php $this->load->view('mobile/prepare/process_menu'); ?>
+
 
 <input type="hidden" id="order_code" value="<?php echo $order->code; ?>" />
 <input type="hidden" id="warehouse_code" value="<?php echo $order->warehouse_code; ?>" />
