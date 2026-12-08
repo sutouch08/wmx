@@ -272,7 +272,7 @@ li {
 
 
 .nav-title {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   height: 45px;
@@ -282,7 +282,7 @@ li {
   border-bottom: solid 1px #ccc;
   background-color: white;
   width: 100%;
-  z-index: 11;
+  z-index: 10;
   display:flex;
   justify-content: center;
   align-items: center;
@@ -449,6 +449,7 @@ li {
 }
 
 .move-in {
+  position: fixed;
   transition: left 0.4s ease-in-out;
   left:0px;
 }
