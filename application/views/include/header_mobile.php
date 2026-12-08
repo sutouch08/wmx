@@ -45,11 +45,11 @@
 		</div>
 		<div id="loader-backdrop" style="position: fixed; width:100vw; height:100vh; background-color:white; opacity:0.3; display:none; z-index:9;">
 		</div>
-    <div id="navbar" class="navbar navbar-default">
+    <!-- <div id="navbar" class="navbar navbar-default">
 			<div class="navbar-container" id="navbar-container">
 				<div class="navbar-header" id="title"><?php echo $this->title; ?></div>
 			</div>
-		</div>
+		</div> -->
 
 		<div class="main-container" id="main-container">
 			<div class="main-content">

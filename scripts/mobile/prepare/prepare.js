@@ -40,7 +40,7 @@ function toggleOrderScanBox() {
     sb.addClass('slide-in');
     setTimeout(() => {
       $('#barcode-order').focus();
-    }, 200);
+    }, 500);
   }
 }
 

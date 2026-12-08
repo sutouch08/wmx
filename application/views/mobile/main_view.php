@@ -84,7 +84,7 @@
 	<div class="pg-footer-inner">
 		<div class="pg-footer-content text-right">
 			<div class="footer-menu <?php echo $tab == 'home' ? 'active' : ''; ?>">
-				<span class="pg-icon" onclick="goTo('mobile/main)">
+				<span class="pg-icon" onclick="goTo('mobile/main')">
 					<i class="fa fa-home fa-2x"></i><span>Home</span>
 				</span>
 			</div>
