@@ -12,10 +12,10 @@
       <?php foreach ($data as $rs) : ?>
         <?php $channels = empty($rs->channels_code) ?  "ไม่ระบุ" : $this->channels_model->get_name($rs->channels_code); ?>
         <?php $func = $rs->status == 'P' ? "goEdit('{$rs->code}')" : "viewDetail('{$rs->code}')"; ?>
-        <div class="list-block" onclick="<?php echo $func; ?>">
+        <div class="list-block <?php echo status_color($rs->status); ?>" onclick="<?php echo $func; ?>">
           <div class="list-link">
             <div class="list-link-inner width-100">
-              <div class="margin-right-10 no <?php echo status_color($rs->status); ?>"><?php echo $no; ?></div>
+              <div class="margin-right-10 no"><?php echo $no; ?></div>
               <div class="width-100">
                 <span class="display-flex font-size-14"><?php echo $rs->code; ?> &nbsp;&nbsp; - &nbsp;&nbsp; <?php echo status_text($rs->status); ?></span>
                 <span class="display-flex">

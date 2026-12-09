@@ -2,6 +2,10 @@
   z-index: 103;
 }
 
+label {
+  font-size: 16px;
+}
+
 .backdrop {
   position: fixed;
   top: 0;
@@ -194,9 +198,9 @@ li {
   background-color: black;
   color:white;
   width: 100vw;
-  display: flex;
+  /* display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: center; */
   z-index: 2;
 }
 
@@ -230,9 +234,8 @@ li {
   background-color:#607D8B;
 }
 
-.pg-footer-content {
-		/* position: fixed; */
-    max-width: 600px;
+.pg-footer-content {		
+    max-width: 620px;
     margin-left: auto;
     margin-right: auto;
 		line-height: 20px;
@@ -262,7 +265,7 @@ li {
 
 .footer-menu span {
 	display:block;
-	font-size: 11px;
+	font-size: 14px;
 	color:white;
 }
 
@@ -530,13 +533,16 @@ li {
   cursor: pointer;
 }
 
+.list-block.draft {
+  background-color: #fdfcef !important;
+}
 
 .list-block.closed {
   background-color: #f4ffe7 !important;
 }
 
 .list-block.picking {
-  background-color: #b9e8ff !important;
+  background-color: #e1f5ff !important;
 }
 
 .list-block.canceled {
@@ -545,6 +551,10 @@ li {
 
 .list-block.release {
   background-color: #f0d9ff !important;
+}
+
+.list-block.shipped {
+  background-color: #e7f2ff !important;
 }
 
 .list-block.active {
@@ -570,9 +580,9 @@ li {
 }
 
 .list-link-inner > .no {
-  width:35px;
+  width:30px;
   min-height: 30px;
-  background-color: #ffffff00;
+  /* background-color: #ffffff00; */
   display: flex;
   justify-content: center;
   align-items: center;  
@@ -591,7 +601,7 @@ li {
 }
 
 .draft {
-  border-left: solid 10px #ffffff !important;
+  border-left: solid 10px #fdd835 !important;
 }
 
 .release {
@@ -604,6 +614,7 @@ li {
 
 .form-control {
   border-radius: 5px !important;
+  border: 1px solid #757575 !important;
 }
 
 input.form-control {
@@ -632,6 +643,16 @@ input.form-control {
   background:#ffffff;
   color:#858585;
 }
+
+.select2-container.input-lg .select2-choice {
+  height: 44px;
+  line-height: 41px;
+  border-radius: 5px;
+  border:1px solid #d5d5d5;
+  background:#ffffff;
+  color:#858585;
+}
+
 
 .select2-container-active.select2-dropdown-open .select2-choice {
   background: none;
@@ -665,7 +686,7 @@ input.form-control {
 
 .paginater-toggle {
   width: 40px;
-  height: 25px;
+  height: 40px;
   border: solid 1px #ccc;
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;
@@ -674,7 +695,29 @@ input.form-control {
   justify-content: center;
   align-items: center;
   position: absolute;
-  top: -25px;
+  top: -40px;
   right: 5px;
   background-color: white;
+}
+
+.font-size-11 {
+  font-size: 11px !important;
+}
+.font-size-14 {
+  font-size: 14px !important;
+}
+.font-size-16 {
+  font-size: 16px !important;
+}
+.font-size-18 {
+  font-size: 18px !important;
+}
+.font-size-24 {
+  font-size: 24px !important;
+}
+
+div.search-btn {
+  position:absolute;
+  bottom: 180px;
+  left: 0;  
 }

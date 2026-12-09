@@ -1,12 +1,12 @@
 <div class="pg-summary pg-top">
   <div class="pg-summary-inner">
     <div class="pg-summary-content">
-      <div class="summary-text width-100">
-        <span class="float-left font-size-16 width-50">รายการโอนย้าย</span>
-        <span class="float-left font-size-16 width-20">Total</span>
+      <div class="summary-text width-100 display-flex">
+        <span class="float-left font-size-24 width-50">รายการโอนย้าย</span>
+        <span class="float-left font-size-24 width-20">Total</span>
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-30 text-center"
-        style="color:white !important;"
+        class="float-left text-label padding-0 width-30 text-center"
+        style="font-size:24px; color:white !important;"
         id="move-total" value="<?php echo number($totalQty); ?>" readonly />
       </div>
     </div>
@@ -22,16 +22,15 @@
         <div class="list-block move-row" id="move-row-<?php echo $rs->id; ?>" onclick="toggleMoveChecked(<?php echo $rs->id; ?>)">
           <input type="checkbox" class="move-chk hide" id="move-chk-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>" value="<?php echo $rs->id; ?>" />
           <div class="list-link" >
-            <div class="list-link-inner width-100">
-              <div class="no"><?php echo $no; ?></div>
-							<div class="padding-5">
-								<span class="display-block font-size-11"><?php echo $rs->product_code; ?></span>
-								<span class="display-block font-size-11"><?php echo $rs->product_name; ?></span>
-                <span class="display-block font-size-11 blue">From : <?php echo $rs->from_zone; ?></span>
-								<span class="display-block font-size-11 green">To : <?php echo $rs->to_zone; ?></span>
+            <div class="list-link-inner width-100" style="display: flex; justify-content: space-between;">
+              <div class="no fix-width-50"><?php echo $no; ?></div>
+							<div class="padding-5 width-100">                
+								<span class="display-block"><?php echo $rs->product_code; ?></span>
+								<span class="display-block"><?php echo $rs->product_name; ?></span>
+                <span class="display-block blue">From : <?php echo $rs->from_zone; ?></span>
+								<span class="display-block green">To : <?php echo $rs->to_zone; ?></span>
 							</div>
-              <div class="text-center move-qty-box">
-                <span class="font-size-11">Qty</span>
+              <div class="text-center move-qty-box fix-width-80">                
                 <input type="text" class="text-center text-label move-qty" id="move-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->qty); ?>" />
               </div>
             </div>

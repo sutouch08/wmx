@@ -31,15 +31,16 @@
     position: fixed;
     left: 0px;
     bottom:68px;
-    height: 30px;
+    height: 40px;
     background-color: white;
     z-index: 7;
     padding:3px;
+    font-size: 16px;
   }
 
   #control-box {
     position: fixed;
-    bottom: 98px;
+    bottom: 110px;
     left: 0px;
     width: 100%;
     padding: 5px 12px;

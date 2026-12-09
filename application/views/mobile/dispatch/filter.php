@@ -61,7 +61,7 @@
 			<div class="divider-hidden"></div>
 			<div class="divider-hidden"></div>
 			<div class="divider-hidden"></div>
-			<div class="col-xs-12 fi">
+			<div class="col-xs-12 fi search-btn">
 				<label class="not-show">Submit</label>
 				<button type="submit" class="btn btn-lg btn-primary btn-block"><i class="fa fa-search"></i> Search</button>
 			</div>

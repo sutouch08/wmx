@@ -1,5 +1,11 @@
 var click = 0;
 
+function getEdit() {
+  $('.e').removeAttr('disabled');
+  $('#btn-edit').addClass('hide');
+  $('#btn-update').removeClass('hide');
+}
+
 function confirmSave() {
   closeMoreMenu();
 
@@ -19,7 +25,7 @@ function confirmSave() {
 
     setTimeout(() => {
       $.ajax({
-        url:HOME + 'check_temp_exists/'+code,
+        url:`${HOME}check_temp_exists/${code}`,
         type:'POST',
         cache:false,
         success:function(rs) {
@@ -45,7 +51,7 @@ function save() {
   let code = $('#code').val();
 
   $.ajax({
-    url:HOME + 'save',
+    url:`${HOME}save`,
     type:'POST',
     cache:false,
     data:{
@@ -101,7 +107,7 @@ function add() {
   load_in();
 
   $.ajax({
-    url:HOME + 'add',
+    url:`${HOME}add`,
     type:'POST',
     cache:false,
     data:{
@@ -118,6 +124,47 @@ function add() {
         else {
           showError(ds.message);
         }
+      }
+      else {
+        showError(rs);
+      }
+    },
+    error:function(rs) {
+      showError(rs);
+    }
+  })
+}
+
+function update() {
+  clearErrorByClass('r');
+  let h = {
+    'code' : $('#code').val(),    
+    'reference' : $('#reference').val().trim(),
+    'remark' : $('#remark').val().trim()
+  };
+
+  load_in();
+
+  $.ajax({
+    url:`${HOME}update`,
+    type:'POST',
+    cache:false,
+    data:{
+      "data" : JSON.stringify(h)
+    },
+    success:function(rs) {
+      load_out();
+
+      if(rs.trim() === 'success') {
+        $('.e').attr('disabled', 'disabled');
+        $('#btn-update').addClass('hide');
+        $('#btn-edit').removeClass('hide');
+
+        swal({
+          title:'Success',
+          type:'success',
+          timer:1000
+        });
       }
       else {
         showError(rs);
@@ -147,7 +194,7 @@ function rollback() {
 
     setTimeout(() => {
       $.ajax({
-        url:HOME + 'rollback',
+        url:`${HOME}rollback`,
         type:'POST',
         cache:false,
         data:{
@@ -199,7 +246,7 @@ function confirmCancel() {
       load_in();
 
       $.ajax({
-        url:HOME + 'cancel',
+        url:`${HOME}cancel`,
         type:'POST',
         cache:false,
         data:{

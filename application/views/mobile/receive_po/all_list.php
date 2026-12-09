@@ -16,22 +16,22 @@
             <div class="list-link-inner width-100">
               <div class="margin-right-10 no"><?php echo $no; ?></div>
               <div class="width-100">
-                <span class="display-block font-size-12"><?php echo $rs->code; ?> &nbsp;&nbsp; - &nbsp;&nbsp; <?php echo receive_status_text($rs->status); ?> <span class="pull-right"><?php echo thai_date($rs->date_add, FALSE, '/'); ?></span>
-                  <span class="display-block font-size-11">Vender : <?php echo $rs->vender_name; ?></span>
+                <span class="display-block"><?php echo $rs->code; ?> &nbsp;&nbsp; - &nbsp;&nbsp; <?php echo receive_status_text($rs->status); ?> <span class="pull-right"><?php echo thai_date($rs->date_add, FALSE, '/'); ?></span>
+                  <span class="display-block">Vender : <?php echo $rs->vender_name; ?></span>
                   <?php if (! empty($rs->po_code)) : ?>
-                    <span class="float-left font-size-11 width-50">PO No : <?php echo $rs->po_code; ?></span>
+                    <span class="float-left width-50">PO No : <?php echo $rs->po_code; ?></span>
                   <?php endif; ?>
                   <?php if (! empty($rs->invoice_code)) : ?>
-                    <span class="float-left font-size-11 width-50">Invoice No : <?php echo $rs->invoice_code; ?></span>
+                    <span class="float-left width-50">Invoice No : <?php echo $rs->invoice_code; ?></span>
                   <?php endif; ?>
                   <?php if ($rs->status == 'D') : ?>
-                    <span class="display-block font-size-11">Canceled By : <?php echo $rs->cancle_user; ?></span>
+                    <span class="display-block">Canceled By : <?php echo $rs->cancle_user; ?></span>
                   <?php elseif ($rs->status == 'R' or $rs->status == 'C') : ?>
-                    <span class="display-block font-size-11">User : <?php echo $rs->update_user; ?></span>
+                    <span class="display-block">User : <?php echo $rs->update_user; ?></span>
                   <?php else : ?>
-                    <span class="display-block font-size-11">Owner : <?php echo $rs->user; ?></span>
+                    <span class="display-block">Owner : <?php echo $rs->user; ?></span>
                   <?php endif; ?>
-                  <span class="display-block font-size-11">โซน : <?php echo $rs->zone_code; ?></span>
+                  <span class="display-block">โซน : <?php echo $rs->zone_code; ?></span>
               </div>
             </div>
           </div>

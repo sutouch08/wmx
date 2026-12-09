@@ -6,16 +6,16 @@
 <div class="row padding-top-20">
 	<div class="col-xs-6 fi">
 		<label>เลขที่</label>
-		<input type="text" class="form-control text-center r" id="code" value="" disabled />
+		<input type="text" class="form-control input-lg text-center r" id="code" value="" disabled />
 	</div>
 	<div class="col-xs-6 fi">
 		<label>วันที่</label>
-		<input type="text" class="form-control text-center r" id="date" value="<?php echo date('d-m-Y'); ?>" readonly />
+		<input type="text" class="form-control input-lg text-center r" id="date" value="<?php echo date('d-m-Y'); ?>" readonly />
 	</div>
 
 	<div class="col-xs-12 fi">
 		<label>คลัง</label>
-		<select class="form-control" id="warehouse">
+		<select class="form-control input-lg" id="warehouse">
 			<option value="">เลือก</option>
 			<?php echo select_common_warehouse(getConfig('DEFAULT_WAREHOUSE')); ?>
 		</select>
@@ -23,18 +23,20 @@
 
 	<div class="col-xs-12 fi">
 		<label>อ้างอิง</label>
-		<input type="text" class="form-control text-center r" id="reference"  value="" />
+		<input type="text" class="form-control input-lg r" id="reference" value="" />
 	</div>
 
 	<div class="col-xs-12 fi">
 		<label>หมายเหตุ</label>
-		<textarea class="form-control" id="remark"></textarea>
+		<textarea class="form-control input-lg" id="remark"></textarea>
 	</div>
+	<div class="divider-hidden"></div>
+	<div class="divider-hidden"></div>
 	<div class="divider-hidden"></div>
 	<div class="divider-hidden"></div>
 
 	<div class="col-xs-12">
-		<button type="button" class="btn btn-primary btn-block" onclick="add()"><i class="fa fa-plus"></i>&nbsp; &nbsp; เพิ่ม</button>
+		<button type="button" class="btn btn-lg btn-primary btn-block" onclick="add()"><i class="fa fa-plus"></i>&nbsp; &nbsp; เพิ่ม</button>
 	</div>
 </div>
 

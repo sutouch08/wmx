@@ -133,6 +133,40 @@ class Move extends PS_Controller
     echo json_encode($arr);
   }
 
+  //--- update reference and remark only
+  function update()
+  {    
+    $ds = json_decode($this->input->post('data') ?? '{}');
+
+    if(empty($ds) || empty($ds->code))
+    {
+      echo get_error('required');
+      return;
+    }
+
+    $code = $ds->code;
+    $doc = $this->move_model->get($code);
+
+    if(empty($doc))
+    {
+      echo get_error('not_found');
+      return;
+    }
+
+    $arr = array(
+      'reference' => get_null(trim($ds->reference ?? '')),
+      'remark' => get_null(trim($ds->remark ?? ''))
+    );
+
+    if( ! $this->move_model->update($code, $arr))
+    {
+      echo get_error('update');
+      return;
+    }
+
+    echo 'success';
+  }
+
 
   public function edit($code, $tab = 'summary')
   {

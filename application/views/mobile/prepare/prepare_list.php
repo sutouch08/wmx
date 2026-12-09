@@ -48,6 +48,16 @@
         </div>
         <?php $no++; ?>
       <?php endforeach; ?>
+      <?php else : ?>
+      <div class="list-block">
+        <div class="list-link">
+          <div class="list-link-inner width-100">
+            <div class="width-100">
+              <span class="display-block text-center">ไม่พบรายการ</span>
+            </div>
+          </div>
+        </div>
+      </div>
     <?php endif; ?>
   </div>
 </div>

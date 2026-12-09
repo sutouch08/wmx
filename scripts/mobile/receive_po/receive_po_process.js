@@ -65,8 +65,14 @@ function leave(target) {
       if(target == 'process') {
         processList();
       }
-      else {
+      else if(target == 'all') {
+        allList();
+      }
+      else if(target == 'pending') {
         pendingList();
+      }
+      else {
+        allList();
       }
     });
   }
@@ -74,8 +80,14 @@ function leave(target) {
     if(target == 'process') {
       processList();
     }
-    else {
+    else if(target == 'all') {
+      allList();
+    }
+    else if(target == 'pending') {
       pendingList();
+    }
+    else {
+      allList();
     }
   }
 }

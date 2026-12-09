@@ -7,10 +7,10 @@
 	}
 </style>
 
-<div class="nav-title nav-title-center">
+<div class="nav-title nav-title-center move-in">
 	<a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
-	<div class="font-size-18 text-center"><?php echo $doc->code; ?></div>
-	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
+	<div class="text-center"><?php echo $doc->code; ?></div>
+	<span class="close-nav-btn" onclick="toggleHeader()"><i class="fa fa-info-circle white fa-lg"></i></span>
 </div>
 
 <div class="row">
@@ -65,7 +65,7 @@
 
 <div class="pg-summary">
 	<div class="pg-summary-inner">
-		<div class="pg-summary-content">
+		<div class="pg-summary-content display-flex">
 			<div class="summary-text width-50">
 				<span class="float-left font-size-16 width-30">QTY.</span>
 				<input type="text"

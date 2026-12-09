@@ -1,9 +1,9 @@
 <?php $this->load->view('include/header_mobile'); ?>
 <?php $this->load->view('mobile/receive_po/process_style'); ?>
-<div class="nav-title nav-title-center">
+<div class="nav-title nav-title-center move-in">
 	<a onclick="leave()"><i class="fa fa-angle-left fa-2x"></i></a>
-	<div class="font-size-18 text-center"><?php echo $doc->code; ?></div>
-	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
+	<div class="text-center"><?php echo $doc->code; ?></div>
+	<span class="close-nav-btn" onclick="toggleHeader()"><i class="fa fa-info-circle white fa-lg"></i></span>
 </div>
 <?php $this->load->view('mobile/receive_po/header_panel'); ?>
 
@@ -15,13 +15,13 @@
           <div class="list-link">
             <div class="list-link-inner width-100">
               <div class="width-100">
-                <span class="display-block font-size-11 b-click"><?php echo $rs->barcode; ?></span>
-                <span class="display-block font-size-11">SKU : <?php echo $rs->product_code; ?></span>
-                <span class="display-block font-size-11">Description : <?php echo $rs->product_name; ?></span>
+                <span class="display-block b-click"><?php echo $rs->barcode; ?></span>
+                <span class="display-block">SKU : <?php echo $rs->product_code; ?></span>
+                <span class="display-block">Desc. : <?php echo $rs->product_name; ?></span>
                 <div class="">
-                  <span class="float-left font-size-14">QTY : </span>
+                  <span class="float-left">QTY : </span>
                   <input type="text"
-                  class="fix-width-50 text-right text-label font-size-14 receive-qty"
+                  class="fix-width-50 text-right text-label font-size-16 receive-qty"
                   style="padding: 0px 3px"
                   id="receive-qty-<?php echo $rs->id; ?>"
                   data-id="<?php echo $rs->id; ?>"
@@ -33,8 +33,8 @@
                   value="<?php echo number($rs->receive_qty); ?>" readonly/>
                   <span>/</span>
                   <input type="text"
-                  class="fix-width-50 text-label text-left"
-                  style="font-size:14px; padding: 0px 3px"
+                  class="fix-width-50 text-label text-left font-size-16"
+                  style="padding: 0px 3px"
                   value="<?php echo number($rs->qty); ?>" readonly />
                 </div>
                 <input type="hidden" id="balance-<?php echo $rs->id; ?>" value="<?php echo number($rs->qty - $rs->receive_qty); ?>" />
@@ -45,8 +45,8 @@
                 data-id="<?php echo $rs->id; ?>"
                 value="0"	/>
                 <div class="btn-group option-right">
-                  <button class="btn btn-minier dropdown-toggle btn-options" data-toggle="dropdown" aria-expanded="false">
-                    <i class="fa fa-ellipsis-v fa-lg"></i>
+                  <button class="btn btn-minier dropdown-toggle btn-options" style="background-color: transparent !important; border: none;" data-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-ellipsis-v fa-2x blue"></i>
                   </button>
                   <ul class="dropdown-menu dropdown-menu-right">
                     <li><a href="javascript:decreaseReceived(<?php echo $rs->id; ?>)">Remove 1 pcs</a></li>
@@ -66,12 +66,12 @@
           <div class="list-link">
             <div class="list-link-inner width-100">
               <div class="width-100">
-                <span class="display-block font-size-11">SKU : <?php echo $rs->product_code; ?></span>
-                <span class="display-block font-size-11">Description : <?php echo $rs->product_name; ?></span>
+                <span class="display-block">SKU : <?php echo $rs->product_code; ?></span>
+                <span class="display-block">Desc. : <?php echo $rs->product_name; ?></span>
                 <div class="">
-                  <span class="float-left font-size-14">QTY : </span>
+                  <span class="float-left">QTY : </span>
                   <input type="text"
-                  class="fix-width-50 text-right text-label font-size-14 receive-qty"
+                  class="fix-width-50 text-right text-label font-size-16 receive-qty"
                   style="padding: 0px 3px"
                   id="receive-qty-<?php echo $rs->id; ?>"
                   data-id="<?php echo $rs->id; ?>"
@@ -83,8 +83,8 @@
                   value="<?php echo number($rs->receive_qty); ?>" readonly/>
                   <span>/</span>
                   <input type="text"
-                  class="fix-width-50 text-label text-left"
-                  style="font-size:14px; padding: 0px 3px"
+                  class="fix-width-50 text-label text-left font-size-16"
+                  style="padding: 0px 3px"
                   value="<?php echo number($rs->qty); ?>" readonly />
                 </div>
                 <input type="hidden" id="balance-<?php echo $rs->id; ?>" value="<?php echo number($rs->qty - $rs->receive_qty); ?>" />
@@ -95,8 +95,8 @@
                 data-id="<?php echo $rs->id; ?>"
                 value="0"	/>
                 <div class="btn-group option-right">
-                  <button class="btn btn-minier dropdown-toggle btn-options" data-toggle="dropdown" aria-expanded="false">
-                    <i class="fa fa-ellipsis-v fa-lg"></i>
+                  <button class="btn btn-minier dropdown-toggle btn-options" style="background-color: transparent !important; border: none;" data-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-ellipsis-v fa-2x blue"></i>
                   </button>
                   <ul class="dropdown-menu dropdown-menu-right">
                     <li><a href="javascript:decreaseReceived(<?php echo $rs->id; ?>)">Remove 1 pcs</a></li>

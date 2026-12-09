@@ -98,7 +98,7 @@
 
   .temp-qty {
     width:60px;
-    font-size: 14px !important;
+    font-size: 16px !important;
     color: white !important;
     text-align: center;
   }
@@ -116,7 +116,7 @@
 
   .move-qty {
     width:60px;
-    font-size: 14px !important;
+    font-size: 16px !important;
     color: white !important;
     text-align: center;
   }

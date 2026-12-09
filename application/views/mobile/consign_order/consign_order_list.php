@@ -16,16 +16,16 @@
             <div class="list-link-inner width-100">
               <div class="margin-right-10 no"><?php echo $no; ?></div>
               <div class="width-100">
-                <span class="display-block font-size-12">
+                <span class="display-block">
                   <?php echo $rs->code; ?> &nbsp;&nbsp; - &nbsp;&nbsp; <?php echo status_text($rs->status); ?>
                   <span class="pull-right"><?php echo thai_date($rs->date_add, FALSE, '/'); ?></span>
                 </span>
-                <span class="display-block font-size-11">Customer : <?php echo $rs->customer_code; ?> | <?php echo $rs->customer_name; ?></span>
-                <span class="display-block font-size-11">Warehouse : <?php echo $rs->warehouse_code; ?> | <?php echo warehouse_name($rs->warehouse_code); ?></span>
+                <span class="display-block">Customer : <?php echo $rs->customer_code; ?> | <?php echo $rs->customer_name; ?></span>
+                <span class="display-block">Warehouse : <?php echo $rs->warehouse_code; ?> | <?php echo warehouse_name($rs->warehouse_code); ?></span>
                 <?php if ($rs->status == 'D') : ?>
-                  <span class="display-block font-size-11">Canceled By : <?php echo $rs->cancel_user; ?></span>
+                  <span class="display-block">Canceled By : <?php echo $rs->cancel_user; ?></span>
                 <?php elseif ($rs->status == 'C') : ?>
-                  <span class="display-block font-size-11">Approve By : <?php echo $rs->update_user; ?></span>
+                  <span class="display-block">Approve By : <?php echo $rs->update_user; ?></span>
                 <?php endif; ?>
               </div>
             </div>

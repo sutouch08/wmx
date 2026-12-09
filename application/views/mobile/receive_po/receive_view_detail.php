@@ -1,22 +1,23 @@
 <?php $this->load->view('include/header_mobile'); ?>
 <?php $this->load->view('mobile/receive_po/process_style'); ?>
-<div class="nav-title nav-title-center">
+<div class="nav-title nav-title-center move-in">
 	<a onclick="leave()"><i class="fa fa-angle-left fa-2x"></i></a>
-	<div class="font-size-18 text-center"><?php echo $doc->code; ?> &nbsp; [<?php echo receive_status_text($doc->status); ?>]</div>
-	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
+	<div class="text-center"><?php echo $doc->code; ?> &nbsp; [<?php echo receive_status_text($doc->status); ?>]</div>
+	<span class="close-nav-btn" onclick="toggleHeader()"><i class="fa fa-info-circle white fa-lg"></i></span>
 </div>
 <?php $this->load->view('mobile/receive_po/header_panel'); ?>
+
 <div class="pg-summary pg-top">
   <div class="pg-summary-inner">
     <div class="pg-summary-content">
       <div class="summary-text width-100">
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-45 text-right"
+        class="float-left font-size-24 text-label padding-0 width-45 text-right"
         style="color:white !important;"
         id="all-qty" value="<?php echo number($totalReceive); ?>" readonly />
-        <span class="float-left font-size-16 text-center width-10">/</span>
+        <span class="float-left font-size-24 text-center width-10">/</span>
         <input type="text"
-        class="float-left font-size-16 text-label padding-0 width-45 text-left"
+        class="float-left font-size-24 text-label padding-0 width-45 text-left"
         style="color:white !important;"
         id="total-qty" value="<?php echo number($allQty); ?>" readonly />
       </div>
@@ -46,9 +47,9 @@
           <div class="list-link">
             <div class="list-link-inner width-100">
               <div class="width-100">
-                <span class="display-block font-size-11 b-click"><?php echo $rs->barcode; ?></span>
-                <span class="display-block font-size-11">SKU : <?php echo $rs->product_code; ?></span>
-                <span class="display-block font-size-11">Description : <?php echo $rs->product_name; ?></span>
+                <span class="display-block b-click"><?php echo $rs->barcode; ?></span>
+                <span class="display-block">SKU : <?php echo $rs->product_code; ?></span>
+                <span class="display-block">Description : <?php echo $rs->product_name; ?></span>
 								<span class="display-block font-size-14">QTY : <?php echo number($rs->receive_qty); ?> / <?php echo number($rs->qty); ?></span>
               </div>
             </div>
@@ -63,8 +64,8 @@
           <div class="list-link">
             <div class="list-link-inner width-100">
               <div class="width-100">
-                <span class="display-block font-size-11">SKU : <?php echo $rs->product_code; ?></span>
-                <span class="display-block font-size-11">Description : <?php echo $rs->product_name; ?></span>
+                <span class="display-block">SKU : <?php echo $rs->product_code; ?></span>
+                <span class="display-block">Description : <?php echo $rs->product_name; ?></span>
 								<span class="display-block font-size-14">QTY : <?php echo number($rs->receive_qty); ?> / <?php echo number($rs->qty); ?></span>
               </div>
             </div>
@@ -85,23 +86,23 @@
 			</div>
 			<div class="footer-menu">
 				<span class="pg-icon" onclick="allList()">
-					<i class="fa fa-tasks fa-2x"></i><span>Listing</span>
+					<i class="fa fa-cubes fa-2x"></i><span>ทั้งหมด</span>
 				</span>
 			</div>
 			<div class="footer-menu">
 				<span class="pg-icon" onclick="pendingList()">
-					<i class="fa fa-tasks fa-2x"></i><span>Pending</span>
+					<i class="fa fa-cube fa-2x"></i><span>รอรับ</span>
 				</span>
 			</div>
 			<div class="footer-menu">
 				<span class="pg-icon" onclick="leave('process')">
-					<i class="fa fa-tasks fa-2x"></i><span>Receiveing</span>
+					<i class="fa fa-cube fa-2x"></i><span>กำลังรับ</span>
 				</span>
 			</div>
 			<?php if($doc->status == 'O' OR $doc->status == 'R') : ?>
 				<div class="footer-menu">
 					<span class="pg-icon" onclick="goProcess('<?php echo $doc->code; ?>')">
-						<i class="fa fa-external-link fa-2x"></i><span>รับเข้า</span>
+						<i class="fa fa-qrcode fa-2x"></i><span>รับเข้า</span>
 					</span>
 				</div>
 			<?php endif; ?>
