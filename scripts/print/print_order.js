@@ -1,36 +1,37 @@
-
-//--- properties for print
-var center    = ($(document).width() - 800)/2;
-var prop 			= "width=800, height=900. left="+center+", scrollbars=yes";
-
-
-
 //--- พิมพ์ packing list แบบไม่มีบาร์โค้ด
-function printOrder(){
-  var order_code  = $("#order_code").val();
-  var target  = BASE_URL + 'inventory/invoice/print_order/'+order_code;
-  window.open(target, '_blank', prop);
-
+function printOrder() {
+  let code = $('#order_code').val();
+  let url = `${BASE_URL}inventory/invoice/print_order/${code}`;
+  let width = 800;
+  let height = 900;
+  let left = (window.innerWidth - width) / 2;
+  window.open(url, '_blank', `width=${width}, height=${height}, left=${left}, scrollbars=yes`);
 }
 
 //--- พิมพ์ packing list แบบมีบาร์โค้ด
-function printOrderBarcode(){
-
-  var order_code = $("#order_code").val();
-  var target  = BASE_URL + 'inventory/invoice/print_order/'+order_code+'/barcode';
-  window.open(target, '_blank', prop);
-
+function printOrderBarcode() {
+  let code = $('#order_code').val();
+  let url = `${BASE_URL}inventory/invoice/print_order/${code}/barcode`;
+  let width = 800;
+  let height = 900;
+  let left = (window.innerWidth - width) / 2;
+  window.open(url, '_blank', `width=${width}, height=${height}, left=${left}, scrollbars=yes`);
 }
 
-
-function printOrderSheet(){
-  var order_code = $('#order_code').val();
-  var target = BASE_URL + 'orders/orders/print_order_sheet/' + order_code;
-  window.open(target, '_blank', prop);
+function printOrderSheet() {
+  let code = $('#order_code').val();
+  let url = `${BASE_URL}orders/orders/print_order_sheet/${code}`;
+  let width = 800;
+  let height = 900;
+  let left = (window.innerWidth - width) / 2;
+  window.open(url, '_blank', `width=${width}, height=${height}, left=${left}, scrollbars=yes`);
 }
 
 function printOrderSheetBarcode(){
-  var order_code = $('#order_code').val();
-  var target = BASE_URL + 'orders/orders/print_order_sheet/' + order_code+'/barcode';
-  window.open(target, '_blank', prop);
+  let code = $('#order_code').val();
+  let url = `${BASE_URL}orders/orders/print_order_sheet/${code}/barcode`;
+  let width = 800;
+  let height = 900;
+  let left = (window.innerWidth - width) / 2;
+  window.open(url, '_blank', `width=${width}, height=${height}, left=${left}, scrollbars=yes`);
 }

@@ -7,8 +7,8 @@ class Stock extends PS_Controller
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'CHECK';
 	public $title = 'ตรวจสอบสต็อกคงเหลือ';
-  public $filter;
-  public $error;
+  public $segment = 4;
+
   public function __construct()
   {
     parent::__construct();
@@ -29,16 +29,16 @@ class Stock extends PS_Controller
       'zone_code' => get_filter('zone_code', 'zone_code', '')
     );
 
-		//--- แสดงผลกี่รายการต่อหน้า
-		$perpage = get_rows();
+    if($this->input->post('search'))
+    {
+      redirect($this->home);
+      exit;
+    }
 
-		$segment  = 4; //-- url segment
-		$rows     = $this->stock_model->count_rows($filter);
-		//--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-		$init = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-
-    $filter['data'] = $this->stock_model->get_list($filter, $perpage, $this->uri->segment($segment));
-
+		$perpage = get_rows();	
+		$rows = $this->stock_model->count_rows($filter);
+    $filter['data'] = $this->stock_model->get_list($filter, $perpage, $this->uri->segment($this->segment));
+		$init = pagination_config($this->home.'/index/', $rows, $perpage, $this->segment);
 		$this->pagination->initialize($init);
     $this->load->view('inventory/stock/stock_view', $filter);
   }
@@ -70,6 +70,14 @@ class Stock extends PS_Controller
       $this->excel->getActiveSheet()->setCellValue('E1', 'Buffer');
       $this->excel->getActiveSheet()->setCellValue('F1', 'Cancel');
       $this->excel->getActiveSheet()->setCellValue('G1', 'Total');
+
+      $this->excel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+      $this->excel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+      $this->excel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+      $this->excel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+      $this->excel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+      $this->excel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+      $this->excel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
 
       $no = 1;
       $row = 2;
@@ -104,11 +112,8 @@ class Stock extends PS_Controller
   }
 
 
-  function clear_filter(){
-    $filter = array('item_code', 'zone_code');
-    clear_filter($filter);
-    echo 'done';
+  function clear_filter() 
+  {
+    return clear_filter(['item_code', 'zone_code']);    
   }
-
-} //--- end class
-?>
+}

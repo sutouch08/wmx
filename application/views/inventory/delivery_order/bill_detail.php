@@ -187,10 +187,11 @@
   }
 
   function printPorlorLabel(code) {
-    let center = ($(document).width() - 800)/2;
-    let prop = "width=800, height=1200. left="+center+", scrollbars=yes";
-    let target = BASE_URL + 'inventory/qc/print_porlor_label/'+code;
-    window.open(target, "_blank", prop);
+    let url = `${BASE_URL}inventory/qc/print_porlor_label/${code}`;
+    let width = 800;
+    let height = 1200;
+    let left = (window.innerWidth - width) / 2;
+    window.open(url, '_blank', `width=${width},height=${height},left=${left},scrollbars=yes`);    
   }
 </script>
 

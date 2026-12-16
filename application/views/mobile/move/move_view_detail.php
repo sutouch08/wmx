@@ -1,9 +1,9 @@
 <?php $this->load->view('include/header_mobile'); ?>
 <?php $this->load->view('mobile/move/move_process_style'); ?>
-<div class="nav-title nav-title-center">
+<div class="nav-title nav-title-center move-in">
 	<a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
 	<div class="font-size-18 text-center"><?php echo $doc->code; ?>&nbsp; [ <?php echo status_text($doc->status); ?> ]</div>
-	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
+	<span class="close-nav-btn" onclick="toggleHeader()"><i class="fa fa-info-circle white fa-lg"></i></span>
 </div>
 <?php $this->load->view('mobile/move/header_panel'); ?>
 <?php if($doc->status == 'D') { $this->load->view('cancle_watermark'); } ?>

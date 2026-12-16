@@ -3,7 +3,7 @@
 <div class="nav-title nav-title-center move-in">
 	<a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
 	<div class="text-center"><?php echo $doc->code; ?>&nbsp; [ <?php echo status_text($doc->status); ?> ]</div>
-	<span class="close-nav-btn"><a href="javascript:toggleHeader()"><i class="fa fa-info-circle white"></i></a></span>
+	<span class="close-nav-btn" onclick="toggleHeader()"><i class="fa fa-info-circle white fa-lg"></i></span>
 </div>
 <?php $this->load->view('mobile/dispatch/header_panel'); ?>
 <div class="row">

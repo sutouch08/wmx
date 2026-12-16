@@ -54,6 +54,13 @@ function select_dispatch_channels($code = NULL)
   return $sc;
 }
 
+function channels_name($code)
+{
+  $ci =& get_instance();
+  $ci->load->model('masters/channels_model');
+  return $ci->channels_model->get_name($code);
+}
+
 function channels_array()
 {
   $ds = [];
@@ -72,4 +79,62 @@ function channels_array()
 
   return $ds;
 }
- ?>
+
+function online_channels_array()
+{
+  $arr = ['x'];
+  $ci = &get_instance();
+  $ci->load->model('masters/channels_model');
+  $qr = "SELECT code FROM channels WHERE is_online = 1";
+  $chs = $ci->db->query($qr);
+
+  if ($chs->num_rows() > 0)
+  {
+    foreach ($chs->result() as $r)
+    {
+      $arr[] = $r->code;
+    }
+  }
+
+  return $arr;
+}
+
+function offline_channels_array()
+{
+  $arr = ['x'];
+  $ci = &get_instance();
+  $ci->load->model('masters/channels_model');
+  $qr = "SELECT code FROM channels WHERE is_online = 0 OR is_online IS NULL";
+  $chs = $ci->db->query($qr);
+
+  if ($chs->num_rows() > 0)
+  {
+    foreach ($chs->result() as $r)
+    {
+      $arr[] = $r->code;
+    }
+  }
+
+  return $arr;
+}
+
+function shop_name_array()
+{
+  $ci = &get_instance();
+  $ci->load->model('masters/channels_model');
+  $shops = $ci->channels_model->get_shop_list();
+
+  if (!empty($shops))
+  {
+    $arr = [];
+    foreach ($shops as $shop)
+    {
+      $arr[$shop->shop_id] = $shop->shop_name;
+    }
+
+    return $arr;
+  }
+
+  return [];
+}
+

@@ -1,9 +1,17 @@
-var center    = ($(document).width() - 800)/2;
-var prop 			= "width=800, height=900, left="+center+", scrollbars=yes";
+let width = 800;
+let height = 900;
+let left = (window.innerWidth - width) / 2;
+let prop = `width=${width}, height=${height}, left=${left}, scrollbars=yes`;
 
 
-function printAddress(order_code, id_sender)
-{
-	var target = BASE_URL + 'masters/address/print_address_sheet/'+order_code;
-	window.open(target, "_blank", prop);
+function printAddress(order_code) {
+	let url = `${BASE_URL}masters/address/print_address_sheet/${order_code}`;
+	window.open(url, "_blank", prop);
 }
+
+function printAddressEng(order_code) {
+	let url = `${BASE_URL}masters/address/print_address_sheet/${order_code}/en`;
+	window.open(url, "_blank", prop);
+}
+
+

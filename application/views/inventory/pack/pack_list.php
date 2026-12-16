@@ -1,7 +1,7 @@
 <?php $this->load->view('include/header'); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 padding-top-5">
-    <h4 class="title"><?php echo $this->title; ?></h4>
+    <h3 class="title"><?php echo $this->title; ?></h3>
   </div>
 </div><!-- End Row -->
 <hr class=""/>
@@ -38,11 +38,11 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped border-1" style="min-width:800px;">
-			<tr class="font-size-11">
+		<table class="table table-striped table-hover table-medium border-1" style="min-width:800px;">
+			<tr>
 				<th class="fix-width-40 text-center">#</th>
 				<th class="fix-width-150 text-center">วันที่</th>
-				<th class="fix-width-100 text-center">เลขที่เอกสาร</th>
+				<th class="fix-width-120 text-center">เลขที่เอกสาร</th>
 				<th class="min-width-150 text-center">สินค้า</th>
 				<th class="fix-width-100 text-center">จำนวน</th>
 				<th class="fix-width-100 text-center">กล่อง</th>

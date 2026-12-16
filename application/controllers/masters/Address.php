@@ -7,7 +7,7 @@ class Address extends PS_Controller
 	public $menu_group_code = 'DB';
   public $menu_sub_group_code = 'CUSTOMER';
 	public $title = 'ที่อยู่จัดส่ง';
-  public $filter;
+  
   public function __construct()
   {
     parent::__construct();
@@ -32,7 +32,7 @@ class Address extends PS_Controller
   }
 
 
-  public function print_address_sheet($code)
+  public function print_address_sheet(string $code, $lang = 'th')
   {
     $this->load->library('printer');
     $this->load->library('ixqrcode');
@@ -54,21 +54,40 @@ class Address extends PS_Controller
     $qr = base64_encode(ob_get_contents());
     ob_end_clean();
 
+    if ($lang == 'en')
+    {
+      $cName = getConfig('COMPANY_FULL_NAME_EN');
+      $cAddress = getConfig('COMPANY_ADDRESS1_EN') . '<br>' . getConfig('COMPANY_ADDRESS2_EN');
+      $cPostCode = getConfig('COMPANY_POST_CODE');
+      $cPhone = getConfig('COMPANY_PHONE_EN');
+    }
+    else
+    {
+      $cName = getConfig('COMPANY_FULL_NAME');
+      $cAddress = getConfig('COMPANY_ADDRESS1') . '<br>' . getConfig('COMPANY_ADDRESS2');
+      $cPostCode = getConfig('COMPANY_POST_CODE');
+      $cPhone = getConfig('COMPANY_PHONE');
+    }
+    
     $ds = array(
       'reference' => $code,
-      'boxes' => $this->qc_model->count_box($code),
+      'boxes' => $this->qc_model->get_boxes($code),
       'ad' => $ad,
       'sd' => $this->transport_model->get_sender($id_sender),
-      'cName' => getConfig('COMPANY_FULL_NAME'),
-      'cAddress' => getConfig('COMPANY_ADDRESS1').'<br>'.getConfig('COMPANY_ADDRESS2'),
-      'cPostCode' => getConfig('COMPANY_POST_CODE'),
-      'cPhone' => getConfig('COMPANY_PHONE'),
+      'cName' => $cName,
+      'cAddress' => $cAddress,
+      'cPostCode' => $cPostCode,
+      'cPhone' => $cPhone,
       'qrcode' => $qr
     );
 
-    $this->load->view('print/print_address_sheet', $ds);
+    if($lang == 'en')
+    {
+      $this->load->view('print/print_address_sheet_eng', $ds);
+    }
+    else 
+    {
+      $this->load->view('print/print_address_sheet', $ds);
+    }
   }
-
-} //--- end class
-
-?>
+}

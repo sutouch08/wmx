@@ -1,12 +1,10 @@
 <?php
 
 class Wrx_shopee_api
-{
-  private $url;
-  private $token;
+{  
   private $api;
   protected $ci;
-  public $error;
+  public $error = '';
   public $logs_json = FALSE;
   public $test = FALSE;
 
@@ -27,15 +25,9 @@ class Wrx_shopee_api
 
 
   public function get_order_status($reference, $shop_id)
-  {
-    $action = "get_order_detail";
-    $type = "status";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/order/{$reference}";
-    $api_path = $url;
-
-    $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
+  {    
+    $url = $this->api['WRX_API_HOST'] . "shopee/{$shop_id}/order/{$reference}"; 
+    $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
     $curl = curl_init();
@@ -46,7 +38,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -79,15 +71,10 @@ class Wrx_shopee_api
 
   //--- for shopee
   public function get_shipping_param($reference, $shop_id)
-  {
-    $action = "get_shipping_param";
-    $type = "shipping";
+  {    
     $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/shipping-parameter?orderSN={$reference}";
-    $api_path = $url;
-
-    $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
+    $url .= "shopee/{$shop_id}/shipping-parameter?orderSN={$reference}";   
+    $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
     $curl = curl_init();
@@ -98,7 +85,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code) && $res->code == 200)
@@ -129,15 +116,9 @@ class Wrx_shopee_api
 
 
   public function ship_order($reference, $pickup_data, $shop_id)
-  {
-    $action = "ship_order";
-    $type = "shipping";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/ship-order";
-    $api_path = $url;
-
-    $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
+  {    
+    $url = $this->api['WRX_API_HOST'] . "shopee/{$shop_id}/ship-order";   
+    $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'POST';
 
     $req = array(
@@ -161,7 +142,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -181,15 +162,9 @@ class Wrx_shopee_api
 
 
   public function get_tracking_number($reference, $shop_id)
-  {
-    $action = "get_tracking_number";
-    $type = "shipping";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/tracking-number?orderSN={$reference}";
-    $api_path = $url;
-
-    $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
+  {    
+    $url = $this->api['WRX_API_HOST'] . "shopee/{$shop_id}/tracking-number?orderSN={$reference}";
+    $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
     $curl = curl_init();
@@ -200,7 +175,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code) && $res->code == 200)
@@ -216,15 +191,9 @@ class Wrx_shopee_api
 
 
   public function create_shipping_document($reference, $tracking_number, $shop_id)
-  {
-    $action = "create_shipping_document";
-    $type = "shipping";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/shipping-document-create";
-    $api_path = $url;
-
-    $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
+  {    
+    $url = $this->api['WRX_API_HOST'] . "shopee/{$shop_id}/shipping-document-create";
+    $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");   
     $method = 'POST';
 
     $req = array(
@@ -248,7 +217,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -281,14 +250,8 @@ class Wrx_shopee_api
 
   public function shipping_document_result($reference, $shop_id)
   {
-    $action = "shipping_document_result";
-    $type = "shipping";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/shipping-document-result";
-    $api_path = $url;
-
+    $url = $this->api['WRX_API_HOST'] . "shopee/{$shop_id}/shipping-document-result";
     $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
     $method = 'POST';
 
     $req = array(
@@ -311,7 +274,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -346,14 +309,8 @@ class Wrx_shopee_api
 
   public function shipping_document_download($reference, $shop_id)
   {
-    $action = "shipping_document_result";
-    $type = "shipping";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "shopee/{$shop_id}/shipping-document-download";
-    $api_path = $url;
-
-    $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");
-    $apiUrl = str_replace(" ","%20",$url);
+    $url = $this->api['WRX_API_HOST'] . "shopee/{$shop_id}/shipping-document-download";
+    $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'POST';
 
     $req = array(
@@ -376,7 +333,7 @@ class Wrx_shopee_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -400,8 +357,4 @@ class Wrx_shopee_api
 
     return FALSE;
   }
-
-} //-- end class
-
-
- ?>
+}

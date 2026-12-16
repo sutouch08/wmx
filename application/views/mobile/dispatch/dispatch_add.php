@@ -1,5 +1,5 @@
 <?php $this->load->view('include/header_mobile'); ?>
-<div class="nav-title nav-title-center">
+<div class="nav-title nav-title-center move-in">
 	<div class="text-center">New Dispatch</div>
 	<span class="close-nav-btn" onclick="goBack()"><i class="fa fa-times"></i></span>
 </div>

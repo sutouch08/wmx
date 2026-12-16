@@ -35,7 +35,7 @@
           <div class="row">
             <div class="col-lg-3 col-md-5 col-sm-5 col-xs-5 padding-5">
               <label>ผู้จัดส่ง</label>
-              <select class="width-100" id="id_sender">
+              <select class="form-control input-sm" id="id_sender">
                 <option value="">เลือก</option>
                 <?php echo select_common_sender($order->customer_code, $order->id_sender); //--- sender helper?>
               </select>
@@ -48,7 +48,7 @@
             <div class="col-lg-1 col-md-1 col-sm-1 col-xs-2 hidden-xs">&nbsp;</div>
             <div class="col-lg-2 col-md-5 col-sm-5 col-xs-5 padding-5">
               <label>Tracking No.</label>
-              <input type="text" class="width-100" id="tracking" value="<?php echo $order->shipping_code; ?>">
+              <input type="text" class="form-control input-sm" id="tracking" value="<?php echo $order->shipping_code; ?>">
               <input type="hidden" id="trackingNo" value="<?php echo $order->shipping_code; ?>">
             </div>
             <div class="col-lg-1 col-md-3 col-sm-3 col-xs-3 padding-5">
@@ -62,32 +62,32 @@
           <div class="row">
             <div class="col-lg-4 col-md-5 col-sm-5 col-xs-8 padding-5">
               <label>ชื่อผู้รับ</label>
-              <input type="text" class="width-100 r" id="name" value="<?php echo $ship_to->name; ?>" />
+              <input type="text" class="form-control input-sm" id="name" value="<?php echo $ship_to->name; ?>" />
               <input type="hidden" id="id_address" value="<?php echo $ship_to->id; ?>" />
             </div>
             <div class="col-lg-2 col-md-2 col-sm-2 col-xs-4 padding-5">
               <label>เบอร์โทร</label>
-              <input type="text" class="width-100 text-center r" id="phone" value="<?php echo $ship_to->phone; ?>" />
+              <input type="text" class="form-control input-sm text-center" id="phone" value="<?php echo $ship_to->phone; ?>" />
             </div>
             <div class="col-lg-6 col-md-7 col-sm-4-harf col-xs-12 padding-5">
               <label>ที่อยุ่</label>
-              <input type="text" class="width-100 r" id="address" value="<?php echo $ship_to->address; ?>" />
+              <input type="text" class="form-control input-sm" id="address" value="<?php echo $ship_to->address; ?>" />
             </div>
             <div class="col-lg-1-harf col-md-2-harf col-sm-2 col-xs-6 padding-5">
               <label>ตำบล</label>
-              <input type="text" class="width-100 r" id="sub_district" value="<?php echo $ship_to->sub_district; ?>" />
+              <input type="text" class="form-control input-sm" id="sub_district" value="<?php echo $ship_to->sub_district; ?>" />
             </div>
             <div class="col-lg-1-harf col-md-2-harf col-sm-2 col-xs-6 padding-5">
               <label>อำเภอ</label>
-              <input type="text" class="width-100 r" id="district" value="<?php echo $ship_to->district; ?>" />
+              <input type="text" class="form-control input-sm" id="district" value="<?php echo $ship_to->district; ?>" />
             </div>
             <div class="col-lg-1-harf col-md-2-harf col-sm-2 col-xs-6 padding-5">
               <label>จังหวัด</label>
-              <input type="text" class="width-100 r" id="province" value="<?php echo $ship_to->province; ?>" />
+              <input type="text" class="form-control input-sm" id="province" value="<?php echo $ship_to->province; ?>" />
             </div>
             <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
               <label>ไปรษณีย์</label>
-              <input type="text" class="width-100 r" id="postcode" value="<?php echo $ship_to->postcode; ?>" />
+              <input type="text" class="form-control input-sm" id="postcode" value="<?php echo $ship_to->postcode; ?>" />
             </div>
             <div class="col-lg-1 col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
               <label class="display-block not-show">btn</label>

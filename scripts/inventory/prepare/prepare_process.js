@@ -3,13 +3,13 @@ window.addEventListener('load', () => {
 });
 
 //--- จัดสินค้า ตัดยอดออกจากโซน เพิ่มเข้า buffer
-function doPrepare(){
-  var order_code = $("#order_code").val();
-  var zone_code = $("#zone_code").val();
-  var barcode = $("#barcode-item").val();
-  var qty   = $("#qty").val();
+function doPrepare() {
+  let order_code = $("#order_code").val().trim();
+  let zone_code = $("#zone_code").val().trim();
+  let barcode = $("#barcode-item").val().trim();
+  let qty = parseDefaultFloat($("#qty").val(), 1);
 
-  if( zone_code == ""){
+  if( zone_code == "") {
     beep();
     swal("Error!", "ไม่พบรหัสโซน กรุณาเปลี่ยนโซนแล้วลองใหม่อีกครั้ง", "error");
     return false;
@@ -21,55 +21,53 @@ function doPrepare(){
     return false;
   }
 
-  if( isNaN(parseInt(qty))){
+  if(qty <= 0) {
     beep();
-    swal("Error!", "จำนวนไม่ถูกต้อง", "error");
+    swal("Error!", "จำนวนต้องมากกว่า 0", "error");
     return false;
   }
-
+  
   $.ajax({
-    url: BASE_URL + 'inventory/prepare/do_prepare',
+    url: `${HOME}do_prepare`,
     type:"POST",
-    cache:"false",
+    cache:false,
     data:{
       "order_code" : order_code,
       "zone_code" : zone_code,
       "barcode" : barcode,
       "qty" : qty
     },
-    success: function(rs){
-      var rs = $.trim(rs);
-      if( isJson(rs)){
-        var rs = $.parseJSON(rs);
-        var order_qty = parseInt( removeCommas( $("#order-qty-" + rs.id).text() ) );
-        var prepared = parseInt( removeCommas( $("#prepared-qty-" + rs.id).text() ) );
-        var balance = parseInt( removeCommas( $("#balance-qty-" + rs.id).text() ) );
-        var prepare_qty = parseInt(rs.qty);
+    success: function(rs) {      
+      if( isJson(rs)) {
+        let ds = JSON.parse(rs);        
+        let order_qty = parseDefaultFloat(removeCommas($(`#order-qty-${ds.id}`).text()), 0);
+        let prepared = parseDefaultFloat(removeCommas($(`#prepared-qty-${ds.id}`).text()), 0);
+        let balance = parseDefaultFloat(removeCommas($(`#balance-qty-${ds.id}`).text()), 0);
+        let prepare_qty = parseDefaultFloat(ds.qty);
 
         prepared = prepared + prepare_qty;
         balance = order_qty - prepared;
 
-        $("#prepared-qty-" + rs.id).text(addCommas(prepared));
-        $("#balance-qty-" + rs.id).text(addCommas(balance));
+        $(`#prepared-qty-${ds.id}`).text(addCommas(prepared));
+        $(`#balance-qty-${ds.id}`).text(addCommas(balance));
 
         $("#qty").val(1);
         $("#barcode-item").val('');
 
 
-        if( rs.valid == '1'){
-          $("#complete-table").append($("#incomplete-" + rs.id));
-          $("#incomplete-" + rs.id).removeClass('incomplete');
+        if( ds.valid == '1'){
+          $("#complete-table").append($(`#incomplete-${ds.id}`));
+          $(`#incomplete-${ds.id}`).removeClass('incomplete');
         }
 
         if( $(".incomplete").length == 0){
           $("#force-bar").addClass('hide');
           $("#close-bar").removeClass('hide');
         }
-
       }
       else {
         beep();
-        swal("Error!", rs, "error");
+        showError(rs);
         $("#qty").val(1);
         $("#barcode-item").val('');
       }
@@ -121,7 +119,7 @@ function zone_init() {
   let warehouse_code = $('#warehouse_code').val();
 
   $('#barcode-zone').autocomplete({
-    source:BASE_URL + 'auto_complete/get_zone_code_and_name/' + warehouse_code,
+    source:`${BASE_URL}auto_complete/get_zone_code_and_name/${warehouse_code}`,
     autoFocus:true,
     close:function() {
       let zone = $(this).val().trim().split(' | ');
@@ -136,7 +134,7 @@ function zone_init() {
         $('#zone-name').val('');
       }
     }
-  })
+  });
 }
 
 
@@ -151,9 +149,9 @@ $("#barcode-zone").keyup(function(e) {
       if(barcode.length) {
         load_in();
         $.ajax({
-          url: BASE_URL + 'masters/zone/get_zone',
+          url: `${BASE_URL}masters/zone/get_zone`,
           type:"GET",
-          cache:"false",
+          cache:false,
           data:{
             "code" : barcode,
             "warehouse_code" : whsCode,
@@ -167,12 +165,10 @@ $("#barcode-zone").keyup(function(e) {
 
               if(ds.status == 'success') {
                 $('#zone_code').val(ds.code);
-                $('#barcode-zone').val(ds.code).attr('disabled', 'disabled');
+                $('#barcode-zone').val(ds.code);
                 $('#zone-name').val(ds.name);
-                $('#qty').val(1).removeAttr('disabled');
-                $('#barcode-item').removeAttr('disabled');
-                $('#btn-submit').removeAttr('disabled');
-                $('#barcode-item').focus().select();
+                $('#qty').val(1);
+                $('#barcode-item').val('').focus();                
               }
               else {
                 beep();
@@ -186,7 +182,6 @@ $("#barcode-zone").keyup(function(e) {
             }
           },
           error:function(rs) {
-            load_out();
             beep();
             showError(rs);
           }
@@ -209,15 +204,10 @@ $('.b-click').click(function(){
 
 function changeZone() {
   $("#zone_code").val('');
-  $("#barcode-item").val('');
-  $("#barcode-item").attr('disabled','disabled');
-  $("#qty").val(1);
-  $("#qty").attr('disabled', 'disabled');
-  $("#btn-submit").attr('disabled', 'disabled');
-  $("#barcode-zone").val('');
+  $("#barcode-item").val('');  
+  $("#qty").val(1);    
   $('#zone-name').val('');
-  $("#barcode-zone").removeAttr('disabled');
-  $("#barcode-zone").focus();
+  $("#barcode-zone").val('').focus();  
 }
 
 

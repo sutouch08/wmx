@@ -11,7 +11,10 @@ $this->printer->add_title('Packing List');
 $header	 = '<table style="width:100%; border:0px;">';
 $header .= '<tr>';
 $header .= '<td style="width:65%; height:20mm; font-size:50px; font-weight:bold; padding-left:10px; border-bottom:solid 1px #ccc; text-align:center;">'.$order->code.'</td>';
-$header .= '<td class="middle text-center font-size-48 blod" style="width:20%; border-left:solid 1px #CCC; border-bottom:solid 1px #ccc;"><span class="display-block" style="font-size:12px; text-align:center">กล่องที่</span>'.$box_no.'/'.$all_box.'</td>';
+$header .= '<td class="middle text-center bold" style="width:20%; border-left:solid 1px #CCC; border-bottom:solid 1px #ccc;">
+              <span class="display-block" style="font-size:12px; text-align:center">กล่องที่</span>
+              <span class="display-block" style="font-size:40px; text-align:center">'.$box_no.'/'.$all_box.'</span>
+              <span class="display-block" style="font-size:12px; text-align:center">No: '.$code.'</span></td>';
 $header .= '<td style="width:15%; border-left:solid 1px #ccc; border-bottom:solid 1px #ccc; text-align:center;">';
 $header .= '<image src="data:image/png;base64, '.$qrcode.'" style="width:20mm;"/>';
 $header .= '</td>';
@@ -34,9 +37,12 @@ $config = array(
   "row" => 19,
   "total_row" => $total_row,
   "font_size" => 14,
+  //"font_weight" => 'bold',
   "sub_total_row" => 6,
   "header_rows" => 6,
-  "footer" => false
+  "footer_row" => 4,
+  "footer" => false,
+  "border" => 'border:solid 2px #555;'
 );
 
 $this->printer->config($config);
@@ -50,7 +56,7 @@ $total_page = $this->printer->total_page;
 //--- กำหนดหัวตาราง
 $thead	= array(
   array("ลำดับ", "width:10%; text-align:center; border-top:0px; border-top-left-radius:10px;"),
-  array("สินค้า", "width:75%; text-align:center;border-left: solid 1px #ccc; border-top:0px;"),
+  array("สินค้า", "width:75%; text-align:center; border-left: solid 1px #ccc; border-top:0px;"),
   array("จำนวน", "width:15%; text-align:center; border-left: solid 1px #ccc; border-top:0px; border-top-right-radius:10px")
 );
 
@@ -112,8 +118,9 @@ while( $total_page > 0 )
   $qty = $this->printer->current_page == $this->printer->total_page ? number($total_qty) : '';
 
 
-  $sub  = '<td class="subtotal-first subtotal-last text-right" style="height:20mm; font-size:36px;">';
-  $sub .= '<span class="blod">รวม  : '.number($total_qty).'</span>';
+  $sub  = '<td class="subtotal-first subtotal-last" style="height:20mm; font-size:36px; ">';
+  $sub .= '<span class="width-50 pull-left blod">น้ำหนัก  : ' . number($weight, 2) . ' Kgs.</span>';
+  $sub .= '<span class="width-50 pull-right blod text-right">รวม  : '.number($total_qty).'</span>';
   $sub .= '</td>';
 
   $sub2  = '<td class="subtotal-first subtotal-last font-size-14" style="height:'.($this->printer->row_height *2).'mm;">';

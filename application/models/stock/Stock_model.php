@@ -438,8 +438,7 @@ class stock_model extends CI_Model
     {
       $this->db
       ->select('product_code, zone_code, qty')
-      ->select('qty, product_code, zone_code');
-      // ->where('qty !=', 0);
+      ->select('qty, product_code, zone_code');      
 
       if( ! empty($ds['item_code']))
       {

@@ -376,6 +376,13 @@ $('#item-disc').change(function() {
   calAmount();
 });
 
+$('#item-disc').keyup(function() {
+  calAmount();
+});
+
+$('#item-price').keyup(function() {
+  calAmount();
+});
 
 $('#item-price').change(function() {
   calAmount();
@@ -442,7 +449,7 @@ function addDetail() {
 
           if($('#qty-'+id).length == 1)
           {
-            $('#qty-'+id).text(addCommas(data.qty));
+            $('#qty-'+id).val(addCommas(data.qty));
             reCal(id);
             reCalTotal();
             clearFields();

@@ -26,9 +26,7 @@ class Wrx_tiktok_api
 
   public function get_order_detail($reference, $shop_id)
   {        
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "tiktok/{$shop_id}/order/{$reference}";    
-
+    $url = $this->api['WRX_API_HOST'] . "tiktok/{$shop_id}/order/{$reference}";
     $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
@@ -40,7 +38,7 @@ class Wrx_tiktok_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -68,9 +66,7 @@ class Wrx_tiktok_api
 
   public function ship_package($package_id, $shop_id)
   {    
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "tiktok/{$shop_id}/ship-package";    
-
+    $url = $this->api['WRX_API_HOST'] . "tiktok/{$shop_id}/ship-package";
     $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'POST';
     $json = '{"shipPackages":[{"packageID":"'.$package_id.'","handoverMethod":"PICKUP"}]}';    
@@ -83,7 +79,7 @@ class Wrx_tiktok_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -107,9 +103,7 @@ class Wrx_tiktok_api
 
   public function get_shipping_label($package_id, $shop_id)
   {       
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "tiktok/{$shop_id}/ship-document";    
-
+    $url = $this->api['WRX_API_HOST'] . "tiktok/{$shop_id}/ship-document";
     $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'POST';
 
@@ -130,7 +124,7 @@ class Wrx_tiktok_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -155,9 +149,7 @@ class Wrx_tiktok_api
 
   public function get_order_status($reference, $shop_id)
   {
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "tiktok/{$shop_id}/order/{$reference}";
-    
+    $url = $this->api['WRX_API_HOST'] . "tiktok/{$shop_id}/order/{$reference}";    
     $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
@@ -169,7 +161,7 @@ class Wrx_tiktok_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -197,7 +189,4 @@ class Wrx_tiktok_api
 
     return FALSE;
   }
-} //-- end class
-
-
- ?>
+}

@@ -11,17 +11,17 @@
 <div class="row">
 	<div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-6 padding-5">
     <label>เลขที่เอกสาร</label>
-		<input type="text" class="width-100 e" value="" disabled />
+		<input type="text" class="form-control input-sm e" value="" disabled />
   </div>
 
   <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
     <label>วันที่</label>
-    <input type="text" class="width-100 text-center e" id="date" value="<?php echo date('d-m-Y'); ?>" readonly />
+    <input type="text" class="form-control input-sm text-center e" id="date" value="<?php echo date('d-m-Y'); ?>" readonly />
   </div>
 
 	<div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 padding-5">
 		<label>คลังต้นทาง</label>
-		<select class="width-100 e" id="warehouse">
+		<select class="form-control input-sm e" id="warehouse">
 			<option value="">เลือกคลัง</option>
 			<?php echo select_common_warehouse(getConfig('DEFAULT_WAREHOUSE')); ?>
 		</select>
@@ -29,7 +29,7 @@
 
 	<div class="col-lg-2-harf col-md-3-harf col-sm-3-harf col-xs-12 padding-5">
 		<label>โซนปลายทาง</label>
-		<select class="width-100 e" id="zone">
+		<select class="form-control input-sm e" id="zone">
 			<option value="">เลือกโซน</option>
 			<?php echo select_pickface_zone(); ?>
 		</select>
@@ -37,7 +37,7 @@
 
 	<div class="col-lg-2-harf col-md-2-harf col-sm-2-harf col-xs-12 padding-5">
 		<label>ช่องทางขาย</label>
-		<select class="width-100 e" id="channels">
+		<select class="form-control input-sm e" id="channels">
 			<option value="">เลือกช่องทางขาย</option>
 			<?php echo select_channels(); ?>
 		</select>
@@ -45,7 +45,7 @@
 
 	<div class="col-lg-2 col-md-2 col-sm-2-harf col-xs-12 padding-5">
 		<label>การจัดส่ง</label>
-		<select class="width-100 e" id="sender">
+		<select class="form-control input-sm e" id="sender">
 			<option value="0">ไม่ระบุ</option>
 			<?php echo select_sender(); ?>
 		</select>
@@ -53,7 +53,7 @@
 
   <div class="col-lg-9 col-md-6 col-sm-5-harf col-xs-9 padding-5">
     <label>หมายเหตุ</label>
-		<input type="text" class="width-100 e" id="remark" />
+		<input type="text" class="form-control input-sm e" id="remark" />
   </div>
 
   <div class="col-lg-1 col-md-1-harf col-sm-1-harf col-xs-3 padding-5">

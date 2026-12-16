@@ -442,7 +442,7 @@ function addDetail() {
 
           if($('#qty-'+id).length == 1)
           {
-            $('#qty-'+id).text(addCommas(data.qty));
+            $('#qty-'+id).val(addCommas(data.qty));
             reCal(id);
             reCalTotal();
             clearFields();

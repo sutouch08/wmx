@@ -7,9 +7,7 @@ class Delivery_order extends PS_Controller
   public $menu_code = 'ICODDO';
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'PICKPACK';
-	public $title = 'รายการรอเปิดบิล';
-  public $filter;
-  public $error;
+	public $title = 'รายการรอเปิดบิล';  
   public $logs;
 
   public function __construct()
@@ -29,51 +27,42 @@ class Delivery_order extends PS_Controller
       'so_no' => get_filter('so_no', 'ic_so_no', ''),
       'reference' => get_filter('reference', 'ic_reference', ''),
       'customer' => get_filter('customer', 'ic_customer', ''),
-      'user' => get_filter('user', 'ic_user', 'all'),
+      'is_online' => get_filter('is_online', 'ic_is_online', 'all'),
       'role' => get_filter('role', 'ic_role', 'all'),
-      'channels' => get_filter('channels', 'ic_channels', ''),
+      'channels' => get_filter('channels', 'ic_channels', 'all'),
+      'shop_id' => get_filter('shop_id', 'ic_shop_id', 'all'),
       'from_date' => get_filter('from_date', 'ic_from_date', ''),
       'to_date' => get_filter('to_date', 'ic_to_date', ''),
       'ship_from_date' => get_filter('ship_from_date', 'ic_ship_from_date', ''),
-      'ship_to_date' => get_filter('ship_to_date', 'ic_ship_to_date', ''),
-      'sort_by' => get_filter('sort_by', 'ic_sort_by', ''),
-      'order_by' => get_filter('order_by', 'ic_order_by', ''),
+      'ship_to_date' => get_filter('ship_to_date', 'ic_ship_to_date', ''),      
       'warehouse' => get_filter('warehouse', 'ic_warehouse', 'all'),
-      'is_hold' => get_filter('is_hold', 'ic_is_hold', 'all')
+      'is_hold' => get_filter('is_hold', 'ic_is_hold', 'all'),
+      'dispatch' => get_filter('dispatch', 'ic_dispatch', 'all'),
+      'is_cancled' => get_filter('is_cancled', 'ic_is_cancled', 'all')
     );
 
     if($this->input->post('search'))
     {
       redirect($this->home);
+      exit;
     }
-    else
-    {
-      $this->load->model('masters/customers_model');
-      $this->load->helper('channels');
-      $this->load->helper('order');
-      $this->load->helper('warehouse');
 
-      //--- แสดงผลกี่รายการต่อหน้า
-      $perpage = get_rows();
-
-      $segment  = 4; //-- url segment
-      $rows     = $this->delivery_order_model->count_rows($filter, 7);
-      //--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-      $init	    = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-      $orders   = $this->delivery_order_model->get_list($filter, $perpage, $this->uri->segment($segment), 7);
-
-      $filter['orders'] = $orders;
-
-      $this->pagination->initialize($init);
-      $this->load->view('inventory/delivery_order/delivery_list', $filter);
-    }
+    $this->load->model('masters/customers_model');
+    $this->load->helper('channels');
+    $this->load->helper('order');
+    $this->load->helper('warehouse');   
+    $perpage = get_rows();
+    $segment = 4; //-- url segment
+    $rows = $this->delivery_order_model->count_rows($filter, 7);    
+    $filter['orders'] = $this->delivery_order_model->get_list($filter, $perpage, $this->uri->segment($segment), 7); 
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $segment);
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/delivery_order/delivery_list', $filter);
   }
 
 
   public function is_cancel($reference, $channels, $shop_id)
-  {
-    $is_cancel = FALSE;
-
+  {    
     if($channels == getConfig('TIKTOK_CHANNELS_CODE') && is_true(getConfig('WRX_TIKTOK_API')))
     {
       $this->load->library('wrx_tiktok_api');
@@ -82,10 +71,8 @@ class Delivery_order extends PS_Controller
 
       if($order_status == '140')
       {
-        $is_cancel = TRUE;
-      }
-
-      return $is_cancel;
+        return TRUE;
+      }      
     }
 
     if($channels == getConfig('SHOPEE_CHANNELS_CODE') && is_true(getConfig('WRX_SHOPEE_API')))
@@ -96,10 +83,8 @@ class Delivery_order extends PS_Controller
 
       if($order_status == 'CANCELLED' OR $order_status == 'IN_CANCEL')
       {
-        $is_cancel = TRUE;
-      }
-
-      return $is_cancel;
+        return TRUE;
+      }      
     }
 
     if($channels == getConfig('LAZADA_CHANNELS_CODE') && is_true(getConfig('WRX_LAZADA_API')))
@@ -110,13 +95,11 @@ class Delivery_order extends PS_Controller
 
       if($order_status == 'canceled' OR $order_status == 'CANCELED' OR $order_status == 'Canceled')
       {
-        $is_cancel = TRUE;
-      }
-
-      return $is_cancel;
+        return TRUE;
+      }      
     }
 
-    return $is_cancel;
+    return FALSE;
   }
 
 
@@ -139,10 +122,7 @@ class Delivery_order extends PS_Controller
     if( ! empty($order))
     {
       $wrx_api = is_true(getConfig('WRX_API'));
-      $lazada_code = getConfig('LAZADA_CHANNELS_CODE');
-      $shopee_code = getConfig('SHOPEE_CHANNELS_CODE');
-      $tiktok_code = getConfig('TIKTOK_CHANNELS_CODE');
-
+      $ch = [getConfig('LAZADA_CHANNELS_CODE'), getConfig('SHOPEE_CHANNELS_CODE'), getConfig('TIKTOK_CHANNELS_CODE')];      
       //--- check cancel request
       if($this->orders_model->is_cancel_request($order->code))
       {
@@ -156,13 +136,12 @@ class Delivery_order extends PS_Controller
         {
           if( ! empty($order->reference))
           {
-            if($order->channels_code == $tiktok_code OR $order->channels_code == $shopee_code OR $order->channels_code == $lazada_code)
+            if(in_array($order->channels_code, $ch))
             {
               if($this->is_cancel($order->reference, $order->channels_code, $order->shop_id))
               {
                 $sc = FALSE;
                 $this->error = "ออเดอร์ถูกยกเลิกบน Platform แล้ว";
-
                 $this->orders_model->update($order->code, ['is_cancled' => 1]);
               }
             }
@@ -178,20 +157,11 @@ class Delivery_order extends PS_Controller
 
     if($sc === TRUE)
     {
-			$date_add = getConfig('ORDER_SOLD_DATE') == 'D' ? $order->date_add : now();
-      $toWhsCode = NULL;
-
-      //-- กรณี สปอนเซอร์
-      if($order->role == 'P')
-      {
-        $this->load->model('masters/sponsor_budget_model');
-      }
+			$date_add = getConfig('ORDER_SOLD_DATE') == 'D' ? $order->date_add : now();         
 
       if($order->state == 7)
       {
-        $this->db->trans_begin();
-
-        //--- change state
+        $this->db->trans_begin();       
         $this->orders_model->change_state($code, 8);
 
         if(empty($order->shipped_date))
@@ -218,10 +188,7 @@ class Delivery_order extends PS_Controller
           foreach($bill as $rs)
           {
             //--- ถ้ามีรายการที่ไมสำเร็จ ออกจาก loop ทันที
-            if($sc === FALSE)
-            {
-              break;
-            }
+            if($sc === FALSE) break;            
 
             //--- get prepare and qc
             $rs->qc = $this->qc_model->get_sum_qty($code, $rs->product_code, $rs->id);
@@ -236,9 +203,7 @@ class Delivery_order extends PS_Controller
               $buffers = $this->buffer_model->get_details($code, $rs->product_code, $rs->id);
 
               if( ! empty($buffers))
-              {
-                $no = 0;
-
+              {                
                 foreach($buffers as $rm)
                 {
                   if($sell_qty > 0)
@@ -327,7 +292,6 @@ class Delivery_order extends PS_Controller
                   } //--- end if sell_qty > 0
                 } //--- end foreach $buffers
               } //--- end if wmpty ($buffers)
-
             }
           } //--- end foreach $bill
         } //--- end if empty($bill)
@@ -367,7 +331,6 @@ class Delivery_order extends PS_Controller
             }
           }
         }
-
 
         //--- บันทึกขายรายการที่ไม่นับสต็อก
         $bill = $this->delivery_order_model->get_non_count_bill_detail($order->code);
@@ -430,35 +393,7 @@ class Delivery_order extends PS_Controller
             $sc = FALSE;
             $this->error = "Failed to update doc total";
           }
-        }
-
-        if($sc === TRUE && $order->role == 'P')
-        {
-          $bd = $this->sponsor_budget_model->get_valid_budget($order->budget_id);
-
-          if( ! empty($bd))
-          {
-            if($bd->balance < $docTotal)
-            {
-              $sc = FALSE;
-              $this->error = "งบประมาณคงเหลือไม่พอ <br/>คงเหลือ : ".number($bd->balance, 2);
-            }
-
-            if($sc === TRUE)
-            {
-              if( ! $this->sponsor_budget_model->update_used($bd->id, $docTotal))
-              {
-                $sc = FALSE;
-                $this->error = "Failed to update outstanding budget";
-              }
-            }
-          }
-          else
-          {
-            $sc = FALSE;
-            $this->error = "ไม่พบงบประมาณที่ใช้";
-          }
-        }
+        }        
 
         if($sc === TRUE)
         {
@@ -469,7 +404,7 @@ class Delivery_order extends PS_Controller
         {
           $this->db->trans_commit();
 
-          if(is_true(getConfig('NS_OB_INTERFACE')))
+          if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_OB_INTERFACE')))
           {
             $this->load->library('ns_ob_api');
 
@@ -579,10 +514,11 @@ class Delivery_order extends PS_Controller
       'ic_code',
       'ic_so_no',
       'ic_reference',
-      'ic_customer',
-      'ic_user',
+      'ic_customer',      
       'ic_role',
+      'ic_is_online',
       'ic_channels',
+      'ic_shop_id',
       'ic_from_date',
       'ic_to_date',
       'ic_ship_from_date',
@@ -590,11 +526,11 @@ class Delivery_order extends PS_Controller
       'ic_sort_by',
       'ic_order_by',
       'ic_warehouse',
-      'ic_is_hold'
+      'ic_is_hold',
+      'ic_is_cancled',
+      'ic_dispatch'
     );
 
     return clear_filter($filter);
   }
-
-} //--- end class
-?>
+}

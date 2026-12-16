@@ -10,12 +10,7 @@ class Delivery_order_model extends CI_Model
   public function get_sold_details($reference)
   {
     $rs = $this->db->where('reference', $reference)->get('order_sold');
-    if($rs->num_rows() > 0)
-    {
-      return $rs->result();
-    }
-
-    return FALSE;
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
   }
 
 
@@ -23,16 +18,16 @@ class Delivery_order_model extends CI_Model
   {
     $this->db->where('state', $state);
 
-    if($ds['from_date'] != '' && $ds['to_date'] != '')
+    if(! empty($ds['from_date']))
     {
-      $this->db->where('date_add >=', from_date($ds['from_date']));
-      $this->db->where('date_add <=', to_date($ds['to_date']));
-    }
-    else
-    {
-      $this->db->where('id >', $this->get_max_id());
+      $this->db->where('date_add >=', from_date($ds['from_date']));      
     }
 
+    if(! empty($ds['to_date']))
+    {
+      $this->db->where('date_add <=', to_date($ds['to_date']));
+    }
+    
     if( ! empty($ds['code']))
     {
       $this->db->like('code', $ds['code']);
@@ -57,31 +52,42 @@ class Delivery_order_model extends CI_Model
       ->or_like('customer_ref', $ds['customer'])
       ->group_end();
     }
-
-    if(isset($ds['user']) && $ds['user'] != 'all')
-    {
-      $this->db->where('user', $ds['user']);
-    }
-
+    
     if(isset($ds['role']) && $ds['role'] != 'all')
     {
       $this->db->where('role', $ds['role']);
     }
 
-    if(! empty($ds['channels']))
+    if(isset($ds['channels']) && $ds['channels'] != 'all')
     {
       $this->db->where('channels_code', $ds['channels']);
+    }
+
+    if (isset($ds['is_online']) && $ds['is_online'] != 'all')
+    {
+      if ($ds['is_online'] == 1)
+      {
+        $this->db->where_in('channels_code', online_channels_array());
+      }
+      else
+      {
+        $this->db
+          ->group_start()
+          ->where_in('channels_code', offline_channels_array())
+          ->where('channels_code IS NULL', NULL, FALSE)
+          ->group_end();
+      }
+    }
+
+    if (isset($ds['shop_id']) && $ds['shop_id'] != 'all')
+    {
+      $this->db->where('shop_id', $ds['shop_id']);
     }
 
     if(!empty($ds['warehouse']) && $ds['warehouse'] != 'all')
     {
       $this->db->where('warehouse_code', $ds['warehouse']);
-    }
-
-    if(isset($ds['is_valid']) && $ds['is_valid'] != 'all')
-    {
-      $this->db->where('is_valid', $ds['is_valid']);
-    }
+    }    
 
     if(isset($ds['ship_from_date']) && $ds['ship_from_date'] != '')
     {
@@ -96,6 +102,24 @@ class Delivery_order_model extends CI_Model
     if(isset($ds['is_hold']) && $ds['is_hold'] != 'all')
     {
       $this->db->where('is_hold', $ds['is_hold']);
+    }
+
+    if(isset($ds['is_cancled']) && $ds['is_cancled'] != 'all')
+    {
+      $this->db->where('is_cancled', $ds['is_cancled']);
+    }
+
+    if (isset($ds['dispatch']) && $ds['dispatch'] != 'all')
+    {
+      if ($ds['dispatch'] == 0)
+      {
+        $this->db->where('dispatch_id IS NULL', NULL, FALSE);
+      }
+
+      if ($ds['dispatch'] == 1)
+      {
+        $this->db->where('dispatch_id IS NOT NULL', NULL, FALSE);
+      }
     }
 
     return $this->db->count_all_results('orders');
@@ -106,17 +130,17 @@ class Delivery_order_model extends CI_Model
   {
     $this->db
     ->select('id, code, role, so_no, reference, customer_code, customer_name, customer_ref')
-    ->select('channels_code, payment_code, date_add, shipped_date, user, doc_total, is_cancled, is_hold')
+    ->select('channels_code, payment_code, shipping_code AS tracking, date_add, shipped_date, user, doc_total, is_cancled, is_hold, shop_id')
     ->where('state', $state);
 
-    if($ds['from_date'] != '' && $ds['to_date'] != '')
+    if (! empty($ds['from_date']))
     {
       $this->db->where('date_add >=', from_date($ds['from_date']));
-      $this->db->where('date_add <=', to_date($ds['to_date']));
     }
-    else
+
+    if (! empty($ds['to_date']))
     {
-      $this->db->where('id >', $this->get_max_id());
+      $this->db->where('date_add <=', to_date($ds['to_date']));
     }
 
     if( ! empty($ds['code']))
@@ -143,32 +167,43 @@ class Delivery_order_model extends CI_Model
       ->or_like('customer_ref', $ds['customer'])
       ->group_end();
     }
-
-    if(isset($ds['user']) && $ds['user'] != 'all')
-    {
-      $this->db->where('user', $ds['user']);
-    }
-
+    
     if(isset($ds['role']) && $ds['role'] != 'all')
     {
       $this->db->where('role', $ds['role']);
     }
 
-    if(! empty($ds['channels']))
+    if(isset($ds['channels']) && $ds['channels'] != 'all')
     {
       $this->db->where('channels_code', $ds['channels']);
+    }
+
+    if (isset($ds['is_online']) && $ds['is_online'] != 'all')
+    {
+      if ($ds['is_online'] == 1)
+      {
+        $this->db->where_in('channels_code', online_channels_array());
+      }
+      else
+      {
+        $this->db
+          ->group_start()
+          ->where_in('channels_code', offline_channels_array())
+          ->where('channels_code IS NULL', NULL, FALSE)
+          ->group_end();
+      }
+    }
+
+    if (isset($ds['shop_id']) && $ds['shop_id'] != 'all')
+    {
+      $this->db->where('shop_id', $ds['shop_id']);
     }
 
     if(!empty($ds['warehouse']) && $ds['warehouse'] != 'all')
     {
       $this->db->where('warehouse_code', $ds['warehouse']);
     }
-
-    if(isset($ds['is_valid']) && $ds['is_valid'] != 'all')
-    {
-      $this->db->where('is_valid', $ds['is_valid']);
-    }
-
+    
     if(isset($ds['ship_from_date']) && $ds['ship_from_date'] != '')
     {
       $this->db->where('shipped_date >=', from_date($ds['ship_from_date']));
@@ -184,16 +219,27 @@ class Delivery_order_model extends CI_Model
       $this->db->where('is_hold', $ds['is_hold']);
     }
 
-    $order_by = $state == '7' ? 'ASC' : 'DESC';
-
-    $rs = $this->db->order_by('date_add', $order_by)->order_by('id', $order_by)->limit($perpage, $offset)->get('orders');
-
-    if($rs->num_rows() > 0)
+    if (isset($ds['is_cancled']) && $ds['is_cancled'] != 'all')
     {
-      return $rs->result();
+      $this->db->where('is_cancled', $ds['is_cancled']);
     }
 
-    return NULL;
+    if (isset($ds['dispatch']) && $ds['dispatch'] != 'all')
+    {
+      if ($ds['dispatch'] == 0)
+      {
+        $this->db->where('dispatch_id IS NULL', NULL, FALSE);
+      }
+
+      if ($ds['dispatch'] == 1)
+      {
+        $this->db->where('dispatch_id IS NOT NULL', NULL, FALSE);
+      }
+    }
+
+    $order_by = $state == '7' ? 'ASC' : 'DESC';    
+    $rs = $this->db->order_by('date_add', $order_by)->order_by('id', $order_by)->limit($perpage, $offset)->get('orders');
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
   }
 
 

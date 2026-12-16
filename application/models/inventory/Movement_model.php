@@ -1,6 +1,8 @@
 <?php
 class Movement_model extends CI_Model
 {
+  private $tb = 'stock_movement';
+
   public function __construct()
   {
     parent::__construct();
@@ -8,37 +10,30 @@ class Movement_model extends CI_Model
 
   public function add(array $ds = array())
   {
-    if(!empty($ds))
-    {
-      return $this->db->insert('stock_movement', $ds);
-    }
-
-    return FALSE;
+    return !empty($ds) ? $this->db->insert($this->tb, $ds) : FALSE;
   }
-
 
 
   public function drop_movement($code)
   {
-    return $this->db->where('reference', $code)->delete('stock_movement');
+    return $this->db->where('reference', $code)->delete($this->tb);
   }
 
 
   public function get_max_id()
   {
-    $rs = $this->db->query("SELECT max(id) AS id FROM stock_movement");
-
-    if($rs->num_rows() === 1)
-    {
-      return $rs->row()->id;
-    }
-
-    return 0;
+    $rs = $this->db->query("SELECT max(id) AS id FROM ".$this->tb);
+    return $rs->num_rows() === 1 ? $rs->row()->id : 0;
   }
 
 
   public function get_list(array $ds = array(), $perpage = 20, $offset = 0)
   {
+    if(empty($ds['form']))
+    {
+      return NULL;
+    }
+
     if( ! empty($ds['from_date']) && ! empty($ds['to_date']))
     {
       $this->db
@@ -63,7 +58,7 @@ class Movement_model extends CI_Model
       $this->db->like('product_code', $ds['product_code']);
     }
 
-    if( ! empty($ds['warehouse_code']))
+    if(isset($ds['warehouse_code']) && $ds['warehouse_code'] !== 'all')
     {
       $this->db->like('warehouse_code', $ds['warehouse_code']);
     }
@@ -73,21 +68,18 @@ class Movement_model extends CI_Model
       $this->db->like('zone_code', $ds['zone_code']);
     }
 
-
-
-    $rs = $this->db->order_by('date_upd', 'DESC')->limit($perpage, $offset)->get('stock_movement');
-
-    if($rs->num_rows() > 0)
-    {
-      return $rs->result();
-    }
-
-    return NULL;
+    $rs = $this->db->order_by('date_upd', 'DESC')->limit($perpage, $offset)->get($this->tb);
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
   }
 
 
   public function count_rows(array $ds = array())
   {
+    if(empty($ds['form']))
+    {
+      return 0;
+    }
+
     if( ! empty($ds['from_date']) && ! empty($ds['to_date']))
     {
       $this->db
@@ -112,7 +104,7 @@ class Movement_model extends CI_Model
       $this->db->like('product_code', $ds['product_code']);
     }
 
-    if( ! empty($ds['warehouse_code']))
+    if(isset($ds['warehouse_code']) && $ds['warehouse_code'] !== 'all')
     {
       $this->db->like('warehouse_code', $ds['warehouse_code']);
     }
@@ -122,10 +114,6 @@ class Movement_model extends CI_Model
       $this->db->like('zone_code', $ds['zone_code']);
     }
 
-    return $this->db->count_all_results('stock_movement');
+    return $this->db->count_all_results($this->tb);
   }
-
-
-} //--- end class
-
-?>
+}

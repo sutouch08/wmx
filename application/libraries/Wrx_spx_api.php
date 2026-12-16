@@ -24,9 +24,7 @@ class Wrx_spx_api
   public function get_pickup_time()
   {    
     $this->type = "SPX";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "spx/pickup-time";    
-
+    $url = $this->api['WRX_API_HOST'] . "spx/pickup-time";
     $headers = array("Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
@@ -38,7 +36,7 @@ class Wrx_spx_api
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($curl);
-    curl_close($curl);    
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -69,10 +67,8 @@ class Wrx_spx_api
   {
     $action = "create";
     $this->type = "SPX";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "spx/order";
+    $url = $this->api['WRX_API_HOST'] . "spx/order";
     $api_path = $url;
-
     $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'POST';
 
@@ -97,7 +93,9 @@ class Wrx_spx_api
             'status' => 'test',
             'message' => 'test',
             'request_json' => $json,
-            'response_json' => NULL
+            'response_json' => NULL,
+            'req_start' => now(TRUE),
+            'req_end' => now(TRUE),
           );
 
           $this->ci->api_logs_model->add_logs($logs);
@@ -115,10 +113,10 @@ class Wrx_spx_api
         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
-        $req_start = date('Y-m-d H:i:s');
+        $req_start = now(TRUE);
         $response = curl_exec($curl);
-        curl_close($curl);
-        $req_end = date('Y-m-d H:i:s');
+        unset($curl);
+        $req_end = now(TRUE);
         $res = json_decode($response);
 
         if( ! empty($res) && ! empty($res->code))
@@ -218,10 +216,8 @@ class Wrx_spx_api
   {
     $action = "label";
     $this->type = "SPX";
-    $url = $this->api['WRX_API_HOST'];
-    $url .= "spx/awb/{$batch_no}";
+    $url = $this->api['WRX_API_HOST'] . "spx/awb/{$batch_no}";
     $api_path = $url;
-
     $headers = array("Content-Type:application/json","Authorization:Bearer {$this->api['WRX_API_CREDENTIAL']}");    
     $method = 'GET';
 
@@ -232,8 +228,9 @@ class Wrx_spx_api
     curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 
+    $req_start = now(TRUE);
     $response = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     $res = json_decode($response);
 
     if( ! empty($res) && ! empty($res->code))
@@ -251,7 +248,9 @@ class Wrx_spx_api
             'status' => 'success',
             'message' => 'success',
             'request_json' => NULL,
-            'response_json' => $response
+            'response_json' => $response,
+            'req_start' => $req_start,
+            'req_end' => now(TRUE)
           );
 
           $this->ci->api_logs_model->add_logs($logs);
@@ -272,7 +271,9 @@ class Wrx_spx_api
             'status' => 'failed',
             'message' => $res->serviceMessage,
             'request_json' => NULL,
-            'response_json' => $response
+            'response_json' => $response,
+            'req_start' => $req_start,
+            'req_end' => now(TRUE)
           );
 
           $this->ci->api_logs_model->add_logs($logs);
@@ -288,7 +289,4 @@ class Wrx_spx_api
       return FALSE;
     }
   }
-} //-- end class
-
-
- ?>
+}

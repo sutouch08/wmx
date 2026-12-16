@@ -12,7 +12,7 @@
     <?php if (! empty($data)) : ?>
       <?php foreach ($data as $rs) : ?>
         <div class="list-block <?php echo status_color($rs->status); ?>" onclick="viewDetail('<?php echo $rs->code; ?>')">
-          <div class="list-link">
+          <div class="list-link" style="font-size:12px;">
             <div class="list-link-inner width-100">
               <div class="margin-right-10 no"><?php echo $no; ?></div>
               <div class="width-100">

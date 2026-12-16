@@ -6,9 +6,10 @@ class Qc extends PS_Controller
   public $menu_code = 'ICODQC';
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'PICKPACK';
-	public $title = 'ตรวจสินค้า';
-  public $filter;
-  public $segment;
+	public $title = 'ตรวจสินค้า';  
+  public $segment = 4;
+  public $weight_on_pack = FALSE;
+  public $video_on_pack = FALSE;
 
   public function __construct()
   {
@@ -17,11 +18,15 @@ class Qc extends PS_Controller
     $this->load->model('inventory/qc_model');
     $this->load->model('orders/orders_model');
     $this->load->model('orders/order_state_model');
+    $this->load->model('masters/package_model');
     $this->load->helper('warehouse');
     $this->load->helper('channels');
     $this->load->helper('package');
     $this->load->helper('sender');
     $this->load->helper('order');
+
+    $this->weight_on_pack = is_true(getConfig('WEIGHT_ON_PACK'));
+    $this->video_on_pack = is_true(getConfig('VIDEO_ON_PACK'));
   }
 
   public function index()
@@ -44,21 +49,25 @@ class Qc extends PS_Controller
     if($this->input->post('search'))
     {
       redirect($this->home);
+      exit;
     }
-    else
-    {
-      //--- แสดงผลกี่รายการต่อหน้า
-      $perpage = get_rows();
-      $state = 5; //---- รอตรวจ
-      $this->segment  = 4; //-- url segment
-      $rows = $this->qc_model->count_rows($filter, $state);
-      $init = pagination_config($this->home.'/index/', $rows, $perpage, $this->segment);
-      $filter['orders'] = $this->qc_model->get_list($filter, $state, $perpage, $this->uri->segment($this->segment));
-      $this->pagination->initialize($init);
-      $this->load->view('inventory/qc/qc_list', $filter);
-    }
+
+    //--- แสดงผลกี่รายการต่อหน้า
+    $perpage = get_rows();
+    $state = 5; //---- รอตรวจ    
+    $rows = $this->qc_model->count_rows($filter, $state);
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $this->segment);
+    $filter['orders'] = $this->qc_model->get_list($filter, $state, $perpage, $this->uri->segment($this->segment));
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/qc/qc_list', $filter);
   }
 
+  public function video($code)
+  {
+    $ds = ['code' => $code];
+    $ds['video_data'] = $this->orders_model->get_video_data($code);
+    $this->load->view('inventory/qc/video', $ds);
+  }
 
   public function ship_order_shopee($reference)
   {
@@ -750,20 +759,17 @@ class Qc extends PS_Controller
     if($this->input->post('search'))
     {
       redirect($this->home . '/view_process');
+      exit;
     }
-    else
-    {
-      //--- แสดงผลกี่รายการต่อหน้า
-      $perpage = get_rows();
 
-      $state = 6; //---- รอตรวจ
-      $this->segment  = 4; //-- url segment
-      $rows = $this->qc_model->count_rows($filter, $state);
-      $init = pagination_config($this->home.'/view_process/', $rows, $perpage, $this->segment);
-      $filter['orders'] = $this->qc_model->get_list($filter, $state, $perpage, $this->uri->segment($this->segment));
-      $this->pagination->initialize($init);
-      $this->load->view('inventory/qc/qc_view_process_list', $filter);
-    }
+    //--- แสดงผลกี่รายการต่อหน้า
+    $perpage = get_rows();
+    $state = 6; //---- รอตรวจ   
+    $rows = $this->qc_model->count_rows($filter, $state);
+    $init = pagination_config($this->home . '/view_process/', $rows, $perpage, $this->segment);
+    $filter['orders'] = $this->qc_model->get_list($filter, $state, $perpage, $this->uri->segment($this->segment));
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/qc/qc_view_process_list', $filter);
   }
 
 
@@ -1061,18 +1067,22 @@ class Qc extends PS_Controller
   }
 
 
-  public function process($code, $view = NULL)
+  public function process($code)
   {
     $this->load->model('masters/customers_model');
     $this->load->model('masters/channels_model');
     $this->load->model('inventory/buffer_model');
-    $wrx_api = is_true(getConfig('WRX_API'));
-    $lazada_code = getConfig('LAZADA_CHANNELS_CODE');
-    $shopee_code = getConfig('SHOPEE_CHANNELS_CODE');
-    $tiktok_code = getConfig('TIKTOK_CHANNELS_CODE');
+    $this->video_on_pack = is_true(getConfig('VIDEO_ON_PACK'));
+    $this->weight_on_pack = is_true(getConfig('WEIGHT_ON_PACK'));
+    $ch = [
+      getConfig('TIKTOK_CHANNELS_CODE'), 
+      getConfig('SHOPEE_CHANNELS_CODE'), 
+      getConfig('LAZADA_CHANNELS_CODE')
+    ];
+
+    $wrx_api = is_true(getConfig('WRX_API'));   
 
     $is_cancel = FALSE;
-
     $order = $this->orders_model->get($code);
 
     if( ! empty($order))
@@ -1084,7 +1094,7 @@ class Qc extends PS_Controller
       {
         if(! $is_cancel && ! empty($order->reference))
         {
-          if($order->channels_code == $tiktok_code OR $order->channels_code == $shopee_code OR $order->channels_code == $lazada_code)
+          if(in_array($order->channels_code, $ch))
           {
             $is_cancel = $this->is_cancel($order->reference, $order->channels_code, $order->shop_id);
           }
@@ -1093,6 +1103,11 @@ class Qc extends PS_Controller
 
       if( ! $is_cancel)
       {
+        if ($order->is_cancled == 1)
+        {
+          $this->orders_model->update($order->code, ['is_cancled' => 0]);
+        }
+
         $state = $this->orders_model->get_state($code);
 
         if($state == 5)
@@ -1104,7 +1119,7 @@ class Qc extends PS_Controller
             $arr = array(
               'order_code' => $code,
               'state' => 6,
-              'update_user' => get_cookie('uname')
+              'update_user' => $this->_user->uname
             );
 
             $this->order_state_model->add_state($arr);
@@ -1125,11 +1140,12 @@ class Qc extends PS_Controller
           foreach($uncomplete as $rs)
           {
             $barcode = $this->get_barcode($rs->product_code);
-            $rs->barcode = empty($barcode) ? $rs->product_code : $barcode;
-            $bc = new stdClass();
-            $bc->barcode = md5($rs->barcode);
-            $bc->product_code = $rs->product_code;
-            $barcode_list[] = $bc;
+            $rs->barcode = empty($barcode) ? $rs->product_code : $barcode;            
+            $barcode_list[] = (object) [
+              'barcode' => md5($rs->barcode),
+              'product_code' => $rs->product_code
+            ];
+
             $arr = array(
               'order_code' => $code,
               'product_code' => $rs->product_code,
@@ -1147,11 +1163,11 @@ class Qc extends PS_Controller
           foreach($complete as $rs)
           {
             $barcode = $this->get_barcode($rs->product_code);
-            $rs->barcode = empty($barcode) ? $rs->product_code : $barcode;
-            $bc = new stdClass();
-            $bc->barcode = md5($rs->barcode);
-            $bc->product_code = $rs->product_code;
-            $barcode_list[] = $bc;
+            $rs->barcode = empty($barcode) ? $rs->product_code : $barcode;            
+            $barcode_list[] = (object) [
+              'barcode' => md5($rs->barcode),
+              'product_code' => $rs->product_code
+            ];
 
             $arr = array(
               'order_code' => $code,
@@ -1163,7 +1179,31 @@ class Qc extends PS_Controller
           }
         }
 
-        if(is_true(getConfig('NS_OB_INTERFACE')))
+        $active_box_id = "";
+        $box_list = $this->qc_model->get_box_list($code);
+
+        if (empty($box_list))
+        {
+          $package_id = getConfig('DEFAULT_PACKAGE');
+          $box_code = $this->get_new_code();
+          $box_no = $this->qc_model->get_last_box_no($code) + 1;
+          $box_id = $this->qc_model->add_new_box($code, $box_code, $box_no, $package_id);
+
+          if ($box_id)
+          {
+            $active_box_id = $box_id;
+            $box_list = $this->qc_model->get_box_list($code);
+          }
+        }
+        else
+        {
+          foreach ($box_list as $box)
+          {
+            $active_box_id = $box->id;
+          }
+        }
+
+        if(is_true('NS_API') && is_true(getConfig('NS_OB_INTERFACE')))
         {
           if($order->erp_status != 'Packed')
           {
@@ -1171,13 +1211,14 @@ class Qc extends PS_Controller
             $this->ns_ob_api->update_status($code);            
           }
         }
-
+        
         $ds = array(
           'order' => $order,
           'uncomplete_details' => $uncomplete,
           'complete_details' => $complete,
           'barcode_list' => $barcode_list,
-          'box_list' => $this->qc_model->get_box_list($code),
+          'box_list' => $box_list,
+          'active_box_id' => $active_box_id,
           'qc_qty' => $this->qc_model->total_qc($code),
           'all_qty' => $this->get_sum_qty($code),
           'finished' => empty($uncomplete) ? TRUE : FALSE,
@@ -1185,14 +1226,7 @@ class Qc extends PS_Controller
           'allow_input_qty' => getConfig('ALLOW_QC_INPUT_QTY') == 1 ? TRUE : FALSE
         );
 
-        if (getConfig('VIDEO_ON_PACK')) 
-        {
-          $this->load->view('inventory/qc/qc_process_video', $ds);
-        } 
-        else 
-        {
-          $this->load->view('inventory/qc/qc_process', $ds);
-        }              
+        $this->load->view('inventory/qc/qc_process', $ds);                   
       }
       else
       {
@@ -1202,7 +1236,14 @@ class Qc extends PS_Controller
     }
     else
     {
-      $this->error_page();
+      if (! empty($order))
+      {
+        $this->load->view('inventory/qc/invalid_state');
+      }
+      else
+      {
+        $this->error_page();
+      }
     }
   }
 
@@ -1359,9 +1400,9 @@ class Qc extends PS_Controller
     $id = $this->input->get('id_box');
     $box_list = $this->qc_model->get_box_list($code);
 
-    if( ! empty($box_list))
+    if (! empty($box_list))
     {
-      foreach($box_list as $box)
+      foreach ($box_list as $box)
       {
         $arr = array(
           'no' => $box->box_no,
@@ -1370,8 +1411,11 @@ class Qc extends PS_Controller
           'package_id' => $box->package_id,
           'package' => select_active_package($box->package_id),
           'qty' => number($box->qty),
+          'weight' => number($box->weight, 2),
           'checked' => $box->id == $id ? 'checked' : '',
-          'class' => $box->id == $id ? 'btn-success' : 'btn-default'
+          'class' => $box->id == $id ? 'btn-success' : 'btn-default',
+          'video_on_pack' => $this->video_on_pack,
+          'weight_on_pack' => $this->weight_on_pack
         );
 
         array_push($ds, $arr);
@@ -1386,7 +1430,6 @@ class Qc extends PS_Controller
     echo json_encode($arr);
   }
 
-
   public function update_package_id()
   {
     $sc = TRUE;
@@ -1397,6 +1440,32 @@ class Qc extends PS_Controller
     {
       $sc = FALSE;
       $this->error = "Failed to update package id";
+    }
+
+    $this->_response($sc);
+  }
+
+  public function update_weight()
+  {
+    $sc = TRUE;
+    $ds = json_decode(file_get_contents('php://input'));
+
+    if (! empty($ds))
+    {
+      $box_id = $ds->box_id;
+      $weight = $ds->weight;
+      $device_code = $ds->device_code;
+
+      if (! $this->qc_model->update_box($box_id, ['weight' => $weight, 'device_code' => $device_code]))
+      {
+        $sc = FALSE;
+        $this->error = "Failed to update weight";
+      }
+    }
+    else
+    {
+      $sc = FALSE;
+      set_error('required');
     }
 
     $this->_response($sc);
@@ -1504,40 +1573,47 @@ class Qc extends PS_Controller
   }
 
 
-  public function remove_check_qty()
+  //--- remove checked qty
+  public function remove_checked_qty()
   {
     $sc = TRUE;
-
     $id = $this->input->post('id');
-    $remove_qty = $this->input->post('qty');
-    $product_code = $this->input->post('product_code');
+    $qty = $this->input->post('qty');
 
-    if( ! empty($id) && ! empty($remove_qty))
+    if (! empty($id) && ! empty($qty))
     {
-      $this->db->trans_begin();
-
       $qc = $this->qc_model->get($id);
 
-      if( ! empty($qc))
+      if (! empty($qc))
       {
-        if($remove_qty == $qc->qty)
+        if ($qc->qty < $qty)
         {
-          if( ! $this->qc_model->delete_qc($id))
-          {
-            $sc = FALSE;
-            $this->error = "ลบรายการตรวจนับไม่สำเร็จ";
-          }
+          $sc = FALSE;
+          $this->error = "จำนวนที่เอาออกต้องไม่เกินจำนวนที่ตรวจนับ";
         }
-        else
+
+        if ($sc === TRUE)
         {
-          if( ! $this->qc_model->update_qty($id, (-1) * $remove_qty))
+          if ($qc->qty === $qty)
           {
-            $sc = FALSE;
-            $this->error = "ปรับปรุงยอดตรวจนับไม่สำเร็จ";
+            if (! $this->qc_model->delete_qc($id))
+            {
+              $sc = FALSE;
+              $this->error = "ลบรายการไม่สำเร็จ";
+            }
+          }
+
+          if ($qc->qty > $qty)
+          {
+            if (! $this->qc_model->update_qty($id, (-1) * $qty))
+            {
+              $sc = FALSE;
+              $this->error = "Failed to update Packed Qty";
+            }
           }
         }
 
-        if($sc === TRUE)
+        if ($sc === TRUE)
         {
           $this->orders_model->unvalid_qc($qc->order_detail_id);
         }
@@ -1545,16 +1621,7 @@ class Qc extends PS_Controller
       else
       {
         $sc = FALSE;
-        $this->error = "ไม่พบรายการตรวจนับ : {$product_code}";
-      }
-
-      if($sc === TRUE)
-      {
-        $this->db->trans_commit();
-      }
-      else
-      {
-        $this->db->trans_rollback();
+        set_error('notfound');
       }
     }
     else
@@ -1651,16 +1718,14 @@ class Qc extends PS_Controller
   }
 
 
-  public function print_box($code, $box_id)
+  public function print_box($code, $box_id, $lang = 'th')
   {
     $this->load->library('printer');
     $this->load->model('masters/customers_model');
     $this->load->library('ixqrcode');
 
     $order = $this->orders_model->get($code);
-    $order->customer_name = $this->customers_model->get_name($order->customer_code);
-    $details = $this->qc_model->get_box_details($code, $box_id);
-    $box_no = $this->qc_model->get_box_no($box_id);
+    $box = $this->qc_model->get_box_by_id($box_id);
     $all_box = $this->qc_model->count_box($code);
 
     $qr = array(
@@ -1677,16 +1742,24 @@ class Qc extends PS_Controller
 
     $ds = array();
     $ds['order'] = $order;
-    $ds['details'] = $details;
-    $ds['box_no'] = $box_no;
+    $ds['details'] = $this->qc_model->get_box_details($code, $box_id);
+    $ds['box_no'] = $box->box_no;
+    $ds['code'] = $box->code;
+    $ds['weight'] = $box->weight;
     $ds['all_box'] = $all_box;
     $ds['qrcode'] = $qr;
 
-    $this->load->view('inventory/qc/packing_list', $ds);
+    if ($lang === 'eng')
+    {
+      $this->load->view('inventory/qc/packing_list_eng', $ds);
+    }
+    else
+    {
+      $this->load->view('inventory/qc/packing_list', $ds);
+    }
   }
 
-
-  public function print_all_box($code)
+  public function print_all_box($code, $lang = 'th')
   {
     $ds = [];
 
@@ -1718,19 +1791,109 @@ class Qc extends PS_Controller
       'boxes' => []
     );
 
-    if( ! empty($boxes))
+    if (! empty($boxes))
     {
-      foreach($boxes as $box)
+      foreach ($boxes as $box)
       {
         $ds['boxes'][] = (object) array(
           'box_no' => $box->box_no,
           'box_id' => $box->id,
+          'code' => $box->code,
+          'weight' => $box->weight,
           'details' => $this->qc_model->get_box_details($code, $box->id)
         );
       }
     }
 
-    $this->load->view('inventory/qc/packing_list_all', $ds);
+    if ($lang === 'eng')
+    {
+      $this->load->view('inventory/qc/packing_list_all_eng', $ds);
+    }
+    else
+    {
+      $this->load->view('inventory/qc/packing_list_all', $ds);
+    }
+  }
+
+  public function print_porlor_label($code)
+  {
+    $ds = [];
+    $packages = [];
+
+    $this->load->model('address/address_model');
+    $this->load->helper('address');
+    $this->load->library('printer');
+    $order = $this->orders_model->get($code);
+
+    if (! empty($order))
+    {
+      $addr = $this->address_model->get_shipping_detail($order->id_address);
+
+      if (! empty($addr))
+      {
+        $boxes = $this->qc_model->get_box_list($order->code);
+
+        if (! empty($boxes))
+        {
+          $box_no = 1;
+          $sender_name = getConfig('PORLOR_CUSTOMER_NAME');
+          $sender_code = getConfig("PORLOR_CUSTOMER_CODE");
+
+          foreach ($boxes as $box)
+          {
+            if ($box->qty > 0 && ! empty($box->tracking_no))
+            {
+              $packages[] = (object) array(
+                'sender_code' => $sender_code,
+                'sender_name' => $sender_name,
+                'order_code' => $box->order_code,
+                'box_code' => $box->code,
+                'box_id' => $box->id,
+                'box_no' => $box_no,
+                'package_name' => $box->name,
+                'package_width' => intval($box->width),
+                'package_length' => intval($box->length),
+                'package_height' => intval($box->height),
+                'package_size' => round($box->width + $box->length + $box->height),
+                'weight' => floatval(getConfig('PORLOR_DEFAULT_WEIGHT')),
+                'receiver' => $addr->name,
+                'address' => $addr->address,
+                'sub_district' => $addr->sub_district,
+                'district' => $addr->district,
+                'province' => $addr->province,
+                'postcode' => $addr->postcode,
+                'phone' => $addr->phone,
+                'tracking_no' => $box->tracking_no
+              );
+
+              $box_no++;
+            }
+          }
+        }
+        else
+        {
+          $sc = FALSE;
+          $this->error = "No packing package found !";
+        }
+      }
+      else
+      {
+        $sc = FALSE;
+        $this->error = "ไม่พบที่อยู่จัดส่ง";
+      }
+    }
+    else
+    {
+      $sc = FALSE;
+      $this->error = "ไม่พบเลขที่เอกสาร";
+    }
+
+    if (! empty($packages))
+    {
+      $ds = array('packages' => $packages);
+    }
+
+    $this->load->view('inventory/qc/porlor_shipping_label', $ds);
   }
 
 
@@ -1786,6 +1949,89 @@ class Qc extends PS_Controller
     echo json_encode($arr);
   }
 
+  public function get_device_list()
+  {
+    $sc = TRUE;
+    $ds = [];
+    $this->load->model('masters/weighing_machine_model');
+    $list = $this->weighing_machine_model->get_all_active();
+
+    if (! empty($list))
+    {
+      foreach ($list as $rs)
+      {
+        $ds[] = array(
+          'id' => $rs->id,
+          'deviceId' => $rs->device_id,
+          'deviceCode' => $rs->code,
+          'deviceName' => $rs->name,
+          'deviceUnit' => $rs->unit,
+          'deviceBaudRate' => $rs->baud_rate,
+          'devicePort' => $rs->port,
+          'deviceDataBits' => $rs->data_bit,
+          'deviceStopBits' => $rs->stop_bit,
+          'deviceParity' => $rs->parity
+        );
+      }
+    }
+    else
+    {
+      $ds[] = ['nodata' => true];
+    }
+
+    $arr = array(
+      'status' => $sc === TRUE ? 'success' : 'failed',
+      'message' => $sc === TRUE ? 'success' : $this->error,
+      'data' => $sc === TRUE ? $ds : NULL
+    );
+
+    echo json_encode($arr);
+  }
+
+
+  public function add_video_log()
+  {
+    $sc = TRUE;
+    $ds = json_decode($this->input->post('data') ?? '{}');
+
+    if (! empty($ds))
+    {
+      $arr = array(
+        'order_code' => $ds->order_code,
+        'role' => $ds->role,
+        'create_date' => now(),
+        'user' => $ds->user,
+        'file_name' => $ds->file_name,
+        'file_format' => $ds->file_format
+      );
+
+      $id = $this->qc_model->get_video_log_id($ds->order_code);
+
+      if ($id)
+      {
+        if (! $this->qc_model->update_video_log($id, $arr))
+        {
+          $sc = FALSE;
+          $this->error = "Failed to update video log";
+        }
+      }
+      else
+      {
+        if (! $this->qc_model->add_video_log($arr))
+        {
+          $sc = FALSE;
+          $this->error = "Failed to add video log";
+        }
+      }
+    }
+    else
+    {
+      $sc = FALSE;
+      set_error('required');
+    }
+
+    $this->_response($sc);
+  }
 
   public function get_new_code($date = NULL)
   {
@@ -1818,13 +2064,14 @@ class Qc extends PS_Controller
       'ic_customer',
       'ic_user',
       'ic_channels',
+      'ic_shop_id',
       'ic_role',
       'ic_from_date',
-      'ic_to_date'
+      'ic_to_date',
+      'ic_is_cancled',
+      'ic_id_sender'
     );
 
     return clear_filter($filter);
   }
-
-} //--- end Qc
-?>
+}

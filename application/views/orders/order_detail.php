@@ -10,9 +10,9 @@
 
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped border-1" style="border-collapse:inherit; margin-bottom:0px; min-width:1000px;">
+		<table class="table table-striped table-medium border-1" style="border-collapse:inherit; margin-bottom:0px; min-width:1000px;">
 			<thead>
-				<tr class="font-size-11">
+				<tr>
 					<th class="fix-width-40 text-center">#</th>
 					<th class="fix-width-150">รหัสสินค้า</th>
 					<th class="min-width-250">ชื่อสินค้า</th>
@@ -57,14 +57,14 @@
     <div class="form-group">
       <label class="col-lg-2 col-md-4 col-sm-4 control-label no-padding-right">Owner</label>
       <div class="col-lg-5 col-md-6 col-sm-6 col-xs-12">
-        <input type="text" class="form-control input-sm" value="<?php echo $order->user; ?>" readonly>
+        <input type="text" class="form-control input-sm" value="<?php echo $order->user; ?>" disabled>
       </div>
     </div>
 
     <div class="form-group">
       <label class="col-lg-2 col-md-4 col-sm-4 col-xs-12 control-label no-padding-right">Remark</label>
       <div class="col-lg-9 col-md-8 col-sm-8 col-xs-12">
-        <textarea id="remark" maxlength="254" rows="3" class="form-control" onchange="updateRemark()" readonly><?php echo str_replace('"', '&quot;',$order->remark); ?></textarea>
+        <textarea id="remark" maxlength="254" rows="3" class="form-control" onchange="updateRemark()" disabled><?php echo str_replace('"', '&quot;',$order->remark); ?></textarea>
       </div>
     </div>
 
@@ -76,25 +76,25 @@
     <div class="form-group">
       <label class="col-lg-3 col-md-3 col-sm-3 col-xs-6 control-label no-padding-right">จำนวน</label>
       <div class="col-lg-2-harf col-md-2-harf col-sm-2-harf col-xs-6 padding-5">
-        <input type="text" class="form-control input-sm text-right" id="total-qty" value="<?php echo number($total_qty); ?>" readonly>
+        <input type="text" class="form-control input-sm text-right" id="total-qty" value="<?php echo number($total_qty); ?>" disabled>
       </div>
       <label class="col-lg-2-harf col-md-2-harf col-sm-2-harf col-xs-6 control-label no-padding-right">มูลค่ารวม</label>
       <div class="col-lg-4 col-md-4 col-sm-4 col-xs-6 padding-5">
-        <input type="text" class="form-control input-sm text-right" id="total-order" value="<?php echo number($order_amount, 2); ?>" readonly>
+        <input type="text" class="form-control input-sm text-right" id="total-order" value="<?php echo number($order_amount, 2); ?>" disabled>
       </div>
     </div>
 
     <div class="form-group">
       <label class="col-lg-8 col-md-8 col-sm-8 col-xs-6 control-label no-padding-right">ส่วนลดรวม</label>
       <div class="col-lg-4 col-md-4 col-sm-4 col-xs-6 padding-5">
-        <input type="text" class="form-control input-sm text-right" id="total-disc" value="<?php echo number($total_discount, 2); ?>" readonly />
+        <input type="text" class="form-control input-sm text-right" id="total-disc" value="<?php echo number($total_discount, 2); ?>" disabled />
       </div>
     </div>
 
     <div class="form-group">
       <label class="col-lg-8 col-md-8 col-sm-8 col-xs-6 control-label no-padding-right">รวมทั้งสิ้น</label>
       <div class="col-lg-4 col-md-4 col-sm-4 col-xs-6 padding-5">
-        <input type="text" class="form-control input-sm text-right" id="net-amount" value="<?php echo number($total_amount, 2); ?>" readonly/>
+        <input type="text" class="form-control input-sm text-right" id="net-amount" value="<?php echo number($total_amount, 2); ?>" disabled/>
       </div>
     </div>
   </div> <!-- form horizontal -->

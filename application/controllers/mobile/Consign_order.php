@@ -5,8 +5,7 @@ class Consign_order extends PS_Controller
   public $menu_code = 'ACCSOD';
 	public $menu_group_code = 'AC';
   public $menu_sub_group_code = '';
-	public $title = 'ตัดยอดฝากขายแท้ (WM)';
-  public $filter;
+	public $title = 'ตัดยอดฝากขายแท้ (WM)';  
   public $segment = 4;
 
   public function __construct()
@@ -242,7 +241,7 @@ class Consign_order extends PS_Controller
     $sc = TRUE;
 
     $warehouse_code = $this->input->post('warehouse_code');
-
+    $warehouse = $this->warehouse_model->get($warehouse_code);
 		$detail = $this->consign_order_model->get_detail($id);
 
 		if(empty($detail))
@@ -251,9 +250,18 @@ class Consign_order extends PS_Controller
 			$this->error = "Item row not found !";
 		}
 
-    $this->load->library('ns_consign_api');
-		$detail->barcode = $this->products_model->get_barcode($detail->product_code);
-    $detail->stock = $detail->count_stock == 1 ? $this->ns_consign_api->get_onhand_stock($detail->product_code, $warehouse_code) : 100000;
+    if(empty($warehouse))
+    {
+      $sc = FALSE;
+      $this->error = "Invalid warehouse";
+    }
+
+    if($sc === TRUE)
+    {
+      $this->load->library('ns_consign_api');
+      $detail->barcode = $this->products_model->get_barcode($detail->product_code);
+      $detail->stock = ($detail->count_stock && ! $warehouse->auz) ? $this->ns_consign_api->get_onhand_stock($detail->product_code, $warehouse_code) : 100000;
+    }
 
 		$arr = array(
 			'status' => $sc === TRUE ? 'success' : 'failed',
@@ -298,7 +306,7 @@ class Consign_order extends PS_Controller
       {
         $this->load->library('ns_consign_api');
 
-        $stock = $item->count_stock ? $this->ns_consign_api->get_onhand_stock($item->code, $warehouse->code) : 100000;
+        $stock = ($item->count_stock && ! $warehouse->auz) ? $this->ns_consign_api->get_onhand_stock($item->code, $warehouse->code) : 100000;
         $commit = $item->count_stock ? $this->consign_order_model->get_commit_qty($item->code, $warehouse->code) : 0;
         $available = $stock - $commit;
 
@@ -363,7 +371,7 @@ class Consign_order extends PS_Controller
       {
         $this->load->library('ns_consign_api');
 
-        $stock = $item->count_stock ? $this->ns_consign_api->get_onhand_stock($item->code, $warehouse->code) : 100000;
+        $stock = ($item->count_stock && ! $warehouse->auz) ? $this->ns_consign_api->get_onhand_stock($item->code, $warehouse->code) : 100000;
         $commit = $item->count_stock ? $this->consign_order_model->get_commit_qty($item->code, $warehouse->code) : 0;
         $available = $stock - $commit;
 
@@ -421,11 +429,19 @@ class Consign_order extends PS_Controller
             $this->error = "Invalid item code";
           }
 
+          $warehouse = $this->warehouse_model->get($doc->warehouse_code);
+
+          if(empty($warehouse))
+          {
+            $sc = FALSE;
+            $this->error = "Invalid warehouse";
+          }
+
           if($sc === TRUE)
           {
             $this->load->library('ns_consign_api');
             $input_type = 1;
-            $stock = $item->count_stock == 1 ? $this->ns_consign_api->get_onhand_stock($item->code, $doc->warehouse_code) : 100000;
+            $stock = ($item->count_stock && ! $warehouse->auz) ? $this->ns_consign_api->get_onhand_stock($item->code, $doc->warehouse_code) : 100000;
             $commit = $item->count_stock ? $this->consign_order_model->get_commit_qty($item->code, $doc->warehouse_code) : 0;
             $available = $stock - $commit;
 
@@ -571,11 +587,13 @@ class Consign_order extends PS_Controller
 
           if( ! empty($rs))
           {
+            $warehouse = $this->warehouse_model->get($doc->warehouse_code);
+            $auz = empty($warehouse) ? 0 : $warehouse->auz;
             $this->load->library('ns_consign_api');
             $input_type = 1;
 
-            $stock = $rs->count_stock == 1 ? $this->ns_consign_api->get_onhand_stock($rs->product_code, $doc->warehouse_code) : 100000;
-            $c_qty = $rs->count_stock == 1 ? $this->consign_order_model->get_unsave_qty($doc->code, $rs->product_code, $ds->price, $ds->disc) : 0;
+            $stock = ($rs->count_stock && ! $auz) ? $this->ns_consign_api->get_onhand_stock($rs->product_code, $doc->warehouse_code) : 100000;
+            $c_qty = $rs->count_stock ? $this->consign_order_model->get_unsave_qty($doc->code, $rs->product_code, $ds->price, $ds->disc) : 0;
             $c_qty = $c_qty - $rs->qty;
             $sum_qty = $ds->qty + $c_qty;
 
@@ -835,10 +853,13 @@ class Consign_order extends PS_Controller
     $sc = TRUE;
     $this->load->library('ns_consign_api');
     $code = $this->input->post('code');
+    $auz = 0;
     $doc = $this->consign_order_model->get($code);
 
     if($doc->status == 'P' OR $doc->status == 'A')
     {
+      $warehouse = $this->warehouse_model->get($doc->warehouse_code);
+      $auz = empty($warehouse) ? 0 : $warehouse->auz;
       $details = $this->consign_order_model->get_details($code);
 
       if( ! empty($details))
@@ -850,7 +871,7 @@ class Consign_order extends PS_Controller
             $items[$row->product_code] = (object) array(
               'code' => $row->product_code,
               'qty' => $row->qty,
-              'stock' => $row->count_stock == 1 ? $this->ns_consign_api->get_onhand_stock($row->product_code, $doc->warehouse_code) : 1000000
+              'stock' => ($row->count_stock && ! $auz) ? $this->ns_consign_api->get_onhand_stock($row->product_code, $doc->warehouse_code) : 1000000
             );
           }
           else
@@ -935,11 +956,14 @@ class Consign_order extends PS_Controller
 
             if( ! empty($details))
             {
+              $warehouse = $this->warehouse_model->get($doc->warehouse_code);
+              $auz = empty($warehouse) ? 0 : $warehouse->auz;
+
               foreach($details as $rs)
               {
                 if($sc === FALSE) { break; }
 
-                $stock = $rs->count_stock == 1 ? $this->ns_consign_api->get_onhand_stock($rs->product_code, $doc->warehouse_code) : 1000000;
+                $stock = ($rs->count_stock && ! $auz) ? $this->ns_consign_api->get_onhand_stock($rs->product_code, $doc->warehouse_code) : 1000000;
                 $all_qty = $this->consign_order_model->get_sum_order_qty($doc->code, $rs->product_code);
 
                 if($all_qty > $stock)
@@ -993,7 +1017,7 @@ class Consign_order extends PS_Controller
 
               if($sc === TRUE)
               {
-                if(is_true(getConfig('NS_CONSIGN_INTERFACE')))
+                if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_CONSIGN_INTERFACE')))
                 {
                   // INT12
                   if( ! $this->ns_consign_api->export_consign($code))
@@ -1052,7 +1076,7 @@ class Consign_order extends PS_Controller
       {
         if($doc->status == 'C')
         {
-          if(is_true(getConfig('NS_CONSIGN_INTERFACE')))
+          if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_CONSIGN_INTERFACE')))
           {
             $this->load->library('ns_consign_api');
 

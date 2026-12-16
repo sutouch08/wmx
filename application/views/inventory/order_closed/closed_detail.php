@@ -8,52 +8,87 @@
     <button type="button" class="btn btn-white btn-success top-btn" onclick="sendToErp()"><i class="fa fa-send"></i> Send To ERP</button>
   </div>
 </div>
-<hr/>
+<hr />
 
 
-<?php if( $order->state == 8) : ?>
+<?php if ($order->state == 8) : ?>
   <input type="hidden" id="order_code" value="<?php echo $order->code; ?>" />
   <input type="hidden" id="customer_code" value="<?php echo $order->customer_code; ?>" />
   <input type="hidden" id="customer_ref" value="<?php echo $order->customer_ref; ?>" />
-<?php $reference = empty($order->reference) ? $order->code : $order->code . " [{$order->reference}]"; ?>
-<?php $cust_name = empty($order->customer_ref) ? $order->customer_name : $order->customer_name.' ['.$order->customer_ref.']'; ?>
   <div class="row">
     <div class="col-lg-2 col-md-2 col-sm-2-harf col-xs-6 padding-5">
       <label>เลขที่เอกสาร</label>
       <div class="input-group width-100">
         <input type="text" class="width-100 text-center" value="<?php echo $order->code; ?>" disabled />
         <span class="input-group-btn">
-          <button type="button" class="btn btn-xs btn-info" style="height:30px;" onclick="viewOrderDetail('<?php echo $order->code; ?>', '<?php echo $order->role; ?>')" style="min-width:20px;">
+          <button type="button" class="btn btn-xs btn-info" onclick="viewOrderDetail('<?php echo $order->code; ?>')" style="min-width:20px;">
             <i class="fa fa-external-link"></i>
           </button>
         </span>
       </div>
     </div>
-    <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-4 padding-5">
-      <label class="font-size-2 blod">SO No.</label>
-      <input type="text" class="width-100 text-center" value="<?php echo $order->so_no; ?>" disabled />
+    <div class="col-lg-1 col-md-1-harf col-sm-1-harf col-xs-4 padding-5">
+      <label>วันที่</label>
+      <input type="text" class="form-control input-sm text-center" value="<?php echo thai_date($order->date_add); ?>" disabled />
     </div>
-
-    <?php if($order->role == 'C' OR $order->role == 'N') : ?>
-    <div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-6 padding-5">
+    <div class="col-lg-1 col-md-2 col-sm-2 col-xs-6 padding-5">
       <label>รหัสลูกค้า</label>
-      <input type="text" class="width-100 text-center" value="<?php echo $order->customer_code; ?>" disabled />
+      <input type="text" class="form-control input-sm text-center" value="<?php echo $order->customer_code; ?>" disabled />
     </div>
     <div class="col-lg-3-harf col-md-4 col-sm-3-harf col-xs-12 padding-5">
       <label>ลูกค้า</label>
-      <input type="text" class="width-100" value="<?php echo $cust_name; ?>" disabled />
+      <input type="text" class="form-control input-sm" value="<?php echo $order->customer_name; ?>" disabled />
     </div>
-    <div class="col-lg-3-harf col-md-4 col-sm-4 col-xs-12 padding-5">
-      <label>ปลายทาง</label>
-      <input type="text" class="width-100" value="<?php echo $order->to_warehouse; ?> | <?php echo $order->warehouse_name; ?>" disabled />
+    <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 padding-5">
+      <label>คลัง</label>
+      <input type="text" class="form-control input-sm" value="<?php echo $order->warehouse_code; ?> | <?php echo $order->warehouse_name; ?>" disabled />
+    </div>
+    <div class="col-lg-1-harf col-md-2 col-sm-2-harf col-xs-6 padding-5">
+      <label>อ้างอิงลูกค้า</label>
+      <input type="text" class="form-control input-sm" id="customer_ref" name="customer_ref" value="<?php echo $order->customer_ref; ?>" disabled />
+    </div>
+    <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-4 padding-5">
+      <label class="font-size-2 blod">SO No.</label>
+      <input type="text" class="form-control input-sm text-center" value="<?php echo $order->so_no; ?>" disabled />
+    </div>
+    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-6 padding-5">
+      <label>MKP No.</label>
+      <input type="text" class="form-control input-sm" value="<?php echo $order->reference; ?>" disabled />
+    </div>
+    <div class="col-lg-2-harf col-md-2 col-sm-2 col-xs-6 padding-5">
+      <label>ช่องทางขาย</label>
+      <input type="text" class="form-control input-sm" value="<?php echo ! empty($order->channels_code) ? channels_name($order->channels_code) : ''; ?>" disabled />
+    </div>
+    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-6 padding-5">
+      <label>Shop Name</label>
+      <input type="text" class="form-control input-sm" value="<?php echo ! empty($order->shop_id) ? shop_name($order->shop_id) : ''; ?>" disabled />
+    </div>
+    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-6 padding-5">
+      <label>ผู้จัดส่ง</label>
+      <input type="text" class="form-control input-sm" value="<?php echo ! empty($order->id_sender) ? sender_name($order->id_sender) : ''; ?>" disabled />
+    </div>
+    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-6 padding-5">
+      <label>Tracking</label>
+      <input type="text" class="form-control input-sm" value="<?php echo $order->shipping_code; ?>" disabled />
+    </div>
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5">
+      <label>หมายเหตุ</label>
+      <input type="text" class="form-control input-sm" value="<?php echo $order->remark; ?>" disabled />
+    </div>
+  </div>
+  <hr />
+  <div class="row">
+    <div class="col-lg-4 col-md-3 col-sm-3 col-xs-6 padding-5">
+      <label>คลังปลายทาง</label>
+      <input type="text" class="form-control input-sm" value="<?php echo empty($order->to_warehouse) ? '' : ($order->to_warehouse . ' | ' . $order->to_warehouse_name); ?>" disabled />
     </div>
     <div class="col-lg-2 col-md-2 col-sm-2 col-xs-4 padding-5">
-      <label>พนักงาน</label>
-      <input type="text" class="width-100" value="<?php echo $order->user; ?>" disabled />
+      <label>สร้างโดย</label>
+      <input type="text" class="form-control input-sm" value="<?php echo $order->user; ?>" disabled />
     </div>
-    <div class="col-lg-7 col-md-6-harf col-sm-6-harf col-xs-4 padding-5">
-      <label>หมายเหตุ</label>
-      <input type="text" class="width-100" value="<?php echo $order->remark; ?>" disabled />
+    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-4 padding-5">
+      <label>แก้ไขโดย</label>
+      <input type="text" class="form-control input-sm" value="<?php echo $order->update_user; ?>" disabled />
     </div>
     <div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-4 padding-5">
       <label class="font-size-2 blod">วันที่จัดส่ง</label>
@@ -65,65 +100,36 @@
         </span>
       </div>
     </div>
-    <?php else : ?>
-
-      <div class="col-lg-2 col-md-2 col-sm-2 col-xs-6 padding-5">
-        <label>อ้างอิง</label>
-        <input type="text" class="width-100 text-center" value="<?php echo $order->reference; ?>" disabled />
-      </div>
-      <div class="col-lg-2 col-md-2 col-sm-2 col-xs-4 padding-5">
-        <label>รหัสลูกค้า</label>
-        <input type="text" class="width-100 text-center" value="<?php echo $order->customer_code; ?>" disabled />
-      </div>
-      <div class="col-lg-4-harf col-md-6 col-sm-5-harf col-xs-8 padding-5">
-        <label>ลูกค้า</label>
-        <input type="text" class="width-100" value="<?php echo $order->customer_name; ?>" disabled />
-      </div>
-      <div class="col-lg-1-harf col-md-2 col-sm-2-harf col-xs-6 padding-5">
-        <label>ลูกค้า[ออนไลน์]</label>
-        <input type="text" class="form-control input-sm edit" id="customer_ref" name="customer_ref" value="<?php echo $order->customer_ref; ?>" disabled />
-      </div>
-      <div class="col-lg-2 col-md-2 col-sm-2 col-xs-4 padding-5">
-        <label>พนักงาน</label>
-        <input type="text" class="width-100" value="<?php echo $order->user; ?>" disabled />
-      </div>
-      <div class="col-lg-7 col-md-6-harf col-sm-6-harf col-xs-4 padding-5">
-        <label>หมายเหตุ</label>
-        <input type="text" class="width-100" value="<?php echo $order->remark; ?>" disabled />
-      </div>
-      <div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-4 padding-5">
-        <label class="font-size-2 blod">วันที่จัดส่ง</label>
-        <div class="input-group width-100">
-          <input type="text" class="width-100 text-center" id="ship-date" value="<?php echo empty($order->shipped_date) ? NULL : thai_date($order->shipped_date); ?>" disabled />
-          <span class="input-group-btn">
-            <button type="button" class="btn btn-xs btn-warning btn-block" style="height:30px;" id="btn-edit-ship-date" onclick="activeShipDate()"><i class="fa fa-pencil" style="min-width:20px;"></i></button>
-            <button type="button" class="btn btn-xs btn-success btn-block hide" style="height:30px;" id="btn-update-ship-date" onclick="updateShipDate()"><i class="fa fa-save" style="min-width:20px;"></i></button>
-          </span>
-        </div>
-      </div>
-    <?php endif; ?>
   </div>
-  <hr/>
+  <hr />
 
   <div class="row hidden-xs">
-    <div class="col-sm-12 text-right">
-      <?php if($order->channels_code == '0009' && ! empty($order->reference)) : ?>
-        <button type="button" class="btn btn-white btn-info top-btn" onclick="shipOrderTiktok('<?php echo $order->reference; ?>')"><i class="fa fa-print"></i> TikTok Label</button>
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 text-right">
+      <?php if (! empty($order->reference)) : ?>
+        <?php if ($order->channels_code == getConfig('TIKTOK_CHANNELS_CODE')) : ?>
+          <button type="button" class="btn btn-white btn-info top-btn" onclick="shipOrderTiktok('<?php echo $order->reference; ?>')"><i class="fa fa-print"></i> TikTok Label</button>
+        <?php endif; ?>
+        <?php if ($order->channels_code == getConfig('LAZADA_CHANNELS_CODE')) : ?>
+          <button type="button" class="btn btn-white btn-info top-btn" onclick="shipOrderLazada('<?php echo $order->reference; ?>')"><i class="fa fa-print"></i> Lazada Label</button>
+        <?php endif; ?>
+        <?php if ($order->channels_code == getConfig('SHOPEE_CHANNELS_CODE')) : ?>
+          <button type="button" class="btn btn-white btn-info top-btn" onclick="shipOrderShopee('<?php echo $order->reference; ?>')"><i class="fa fa-print"></i> Shopee Label</button>
+        <?php endif; ?>
       <?php endif; ?>
-      <button type="button" class="btn btn-sm btn-info top-btn" onclick="printAddress('<?php echo $order->code; ?>')"><i class="fa fa-print"></i> ใบนำส่ง</button>
-      <button type="button" class="btn btn-sm btn-primary top-btn" onclick="printOrder()"><i class="fa fa-print"></i> Packing List </button>
-      <button type="button" class="btn btn-sm btn-success top-btn" onclick="printOrderBarcode()"><i class="fa fa-print"></i> Packing List (barcode)</button>
-      <button type="button" class="btn btn-sm btn-warning top-btn" onclick="showBoxList()"><i class="fa fa-print"></i> Packing List (ปะหน้ากล่อง)</button>
+      <button type="button" class="btn btn-white btn-info top-btn" onclick="printAddress('<?php echo $order->code; ?>')"><i class="fa fa-print"></i> ใบนำส่ง</button>
+      <button type="button" class="btn btn-white btn-primary top-btn" onclick="printOrder()"><i class="fa fa-print"></i> Packing List </button>
+      <button type="button" class="btn btn-white btn-success top-btn" onclick="printOrderBarcode()"><i class="fa fa-print"></i> Packing List (barcode)</button>
+      <button type="button" class="btn btn-white btn-purple top-btn" onclick="showBoxList()"><i class="fa fa-print"></i> Packing List (ปะหน้ากล่อง)</button>
     </div>
   </div>
-  <hr class="padding-5 hidden-xs"/>
+  <hr class="padding-5 hidden-xs" />
 
   <div class="row">
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-      <table class="table table-bordered" style="min-width:960px;">
+      <table class="table table-medium table-bordered" style="min-width:960px;">
         <thead>
-          <tr class="font-size-12">
-            <th class="fix-width-40 text-center">ลำดับ</th>
+          <tr>
+            <th class="fix-width-40 text-center">#</th>
             <th class="min-width-300 text-center">สินค้า</th>
             <th class="fix-width-100 text-center">ราคา</th>
             <th class="fix-width-80 text-center">ออเดอร์</th>
@@ -135,136 +141,78 @@
           </tr>
         </thead>
         <tbody>
-  <?php if(!empty($details)) : ?>
-  <?php   $no = 1;
-          $totalQty = 0;
-          $totalPrepared = 0;
-          $totalQc = 0;
-          $totalSold = 0;
-          $totalAmount = 0;
-          $totalDiscount = 0;
-          $totalPrice = 0;
-  ?>
-  <?php   foreach($details as $rs) :  ?>
-    <?php   $color = (($rs->order_qty == $rs->prepared && $rs->order_qty == $rs->qc && $rs->order_qty == $rs->sold) OR $rs->is_count == 0) ? '' : 'red'; ?>
-            <tr class="font-size-12 <?php echo $color; ?>">
-              <td class="middle text-center">
-                <?php echo $no; ?>
-              </td>
-
-              <!--- รายการสินค้า ที่มีการสั่งสินค้า --->
-              <td class="moddle">
-                <?php echo limitText($rs->product_code.' : '. $rs->product_name, 100); ?>
-              </td>
-
-              <!--- ราคาสินค้า  --->
-              <td class="middle text-center">
-                <?php echo number($rs->price, 2); ?>
-              </td>
-
-              <!---   จำนวนที่สั่ง  --->
-              <td class="middle text-center">
-                <?php echo number($rs->order_qty); ?>
-              </td>
-
-              <!--- จำนวนที่จัดได้  --->
-              <td class="middle text-center">
-                <?php echo $rs->is_count == 0 ? number($rs->order_qty) : number($rs->prepared); ?>
-              </td>
-
-              <!--- จำนวนที่ตรวจได้ --->
-              <td class="middle text-center">
-                <?php echo $rs->is_count == 0 ? number($rs->order_qty) : number($rs->qc); ?>
-              </td>
-
-              <!--- จำนวนที่บันทึกขาย --->
-              <td class="middle text-center">
-                <?php echo number($rs->sold); ?>
-              </td>
-
-              <!--- ส่วนลด  --->
-              <td class="middle text-center">
-                <?php echo discountLabel($rs->discount1, $rs->discount2, $rs->discount3); ?>
-              </td>
-
-              <td class="middle text-right">
-                <?php echo $rs->is_count == 0 ? number($rs->final_price * $rs->order_qty) : number( $rs->final_price * $rs->sold , 2); ?>
-              </td>
-
+          <?php if (!empty($details)) : ?>
+            <?php $no = 1;
+            $totalQty = 0;
+            $totalPrepared = 0;
+            $totalQc = 0;
+            $totalSold = 0;
+            $totalAmount = 0;
+            $totalDiscount = 0;
+            $totalPrice = 0;
+            ?>
+            <?php foreach ($details as $rs) :  ?>
+              <?php $color = (($rs->order_qty == $rs->prepared && $rs->order_qty == $rs->qc && $rs->order_qty == $rs->sold) or $rs->is_count == 0) ? '' : 'red'; ?>
+              <tr class="<?php echo $color; ?>">
+                <td class="middle text-center"><?php echo $no; ?></td>
+                <td class="middle">
+                  <input type="text" class="form-control input-xs padding-0 text-label" style="font-size:11px" value="<?php echo $rs->product_code . ' | ' . $rs->product_name; ?>" readonly>
+                </td>
+                <td class="middle text-center"><?php echo number($rs->price, 2); ?></td>
+                <td class="middle text-center"><?php echo number($rs->order_qty); ?></td>
+                <td class="middle text-center"><?php echo $rs->is_count == 0 ? number($rs->order_qty) : number($rs->prepared); ?></td>
+                <td class="middle text-center"><?php echo $rs->is_count == 0 ? number($rs->order_qty) : number($rs->qc); ?></td>
+                <td class="middle text-center"><?php echo number($rs->sold); ?></td>
+                <td class="middle text-center"><?php echo discountLabel($rs->discount1, $rs->discount2, $rs->discount3); ?></td>
+                <td class="middle text-right"><?php echo $rs->is_count == 0 ? number($rs->final_price * $rs->order_qty) : number($rs->final_price * $rs->sold, 2); ?></td>
+              </tr>
+              <?php
+              $totalQty += $rs->order_qty;
+              $totalPrepared += ($rs->is_count == 0 ? $rs->order_qty : $rs->prepared);
+              $totalQc += ($rs->is_count == 0 ? $rs->order_qty : $rs->qc);
+              $totalSold += $rs->sold;
+              $totalDiscount += $rs->discount_amount * $rs->sold;
+              $totalAmount += $rs->final_price * $rs->sold;
+              $totalPrice += $rs->price * $rs->sold;
+              $no++;
+              ?>
+            <?php endforeach; ?>
+            <tr>
+              <td colspan="3" class="text-right">รวม</td>
+              <td class="text-center"><?php echo number($totalQty); ?></td>
+              <td class="text-center"><?php echo number($totalPrepared); ?></td>
+              <td class="text-center"><?php echo number($totalQc); ?></td>
+              <td class="text-center"><?php echo number($totalSold); ?></td>
+              <td colspan="2" class="text-center"></td>
             </tr>
-    <?php
-          $totalQty += $rs->order_qty;
-          $totalPrepared += ($rs->is_count == 0 ? $rs->order_qty : $rs->prepared);
-          $totalQc += ($rs->is_count == 0 ? $rs->order_qty : $rs->qc);
-          $totalSold += $rs->sold;
-          $totalDiscount += $rs->discount_amount * $rs->sold;
-          $totalAmount += $rs->final_price * $rs->sold;
-          $totalPrice += $rs->price * $rs->sold;
-          $no++;
-    ?>
-  <?php   endforeach; ?>
-          <tr class="font-size-12">
-            <td colspan="3" class="text-right font-size-14">
-              รวม
-            </td>
 
-            <td class="text-center">
-              <?php echo number($totalQty); ?>
-            </td>
+            <tr>
+              <td colspan="4" rowspan="3" style="white-space:normal;">
+                <?php if (!empty($order->remark)) : ?>
+                  หมายเหตุ : <?php echo $order->remark; ?>
+                <?php endif; ?>
+              </td>
+              <td colspan="3" class="blod">ราคารวม</td>
+              <td colspan="2" class="text-right"><?php echo number($totalPrice, 2); ?></td>
+            </tr>
 
-            <td class="text-center">
-              <?php echo number($totalPrepared); ?>
-            </td>
+            <tr>
+              <td colspan="3">ส่วนลดรวม</td>
+              <td colspan="2" class="text-right"><?php echo number($totalDiscount, 2); ?></td>
+            </tr>
 
-            <td class="text-center">
-              <?php echo number($totalQc); ?>
-            </td>
+            <tr>
+              <td colspan="3" class="blod">ยอดเงินสุทธิ</td>
+              <td colspan="2" class="text-right"><?php echo number($totalPrice - $totalDiscount, 2); ?></td>
+            </tr>
 
-            <td class="text-center">
-              <?php echo number($totalSold); ?>
-            </td>
-
-            <td colspan="2" class="text-center">
-
-            </td>
-          </tr>
-
-
-          <tr>
-            <td colspan="4" rowspan="3" style="white-space:normal;">
-              <?php if(!empty($order->remark)) : ?>
-              หมายเหตุ : <?php echo $order->remark; ?>
-              <?php endif; ?>
-            </td>
-            <td colspan="3" class="blod">
-              ราคารวม
-            </td>
-            <td colspan="2" class="text-right">
-              <?php echo number($totalPrice, 2); ?>
-            </td>
-          </tr>
-
-          <tr>
-            <td colspan="3">
-              ส่วนลดรวม
-            </td>
-            <td colspan="2" class="text-right">
-              <?php echo number($totalDiscount, 2); ?>
-            </td>
-          </tr>
-
-          <tr>
-            <td colspan="3" class="blod">
-              ยอดเงินสุทธิ
-            </td>
-            <td colspan="2" class="text-right">
-              <?php echo number($totalPrice - $totalDiscount, 2); ?>
-            </td>
-          </tr>
-
-  <?php else : ?>
-        <tr><td colspan="8" class="text-center"><h4>ไม่พบรายการ</h4></td></tr>
-  <?php endif; ?>
+          <?php else : ?>
+            <tr>
+              <td colspan="8" class="text-center">
+                <h4>ไม่พบรายการ</h4>
+              </td>
+            </tr>
+          <?php endif; ?>
         </tbody>
       </table>
     </div>
@@ -303,23 +251,22 @@
     let code = $('#order_code').val();
 
     $.ajax({
-      url:HOME + 'send_to_erp/'+code,
-      type:'GET',
-      cache:false,
-      success:function(rs) {
-        if(rs.trim() === 'success') {
+      url: HOME + 'send_to_erp/' + code,
+      type: 'GET',
+      cache: false,
+      success: function(rs) {
+        if (rs.trim() === 'success') {
           swal({
-            title:'Success',
-            type:'success',
-            timer:1000
+            title: 'Success',
+            type: 'success',
+            timer: 1000
           });
-        }
-        else {
+        } else {
           beep();
           showError(rs);
         }
       },
-      error:function(rs) {
+      error: function(rs) {
         beep();
         showError(rs);
       }
@@ -327,94 +274,81 @@
   }
 
 
-	$('#ship-date').datepicker({
-		'dateFormat' : 'dd-mm-yy'
-	});
+  $('#ship-date').datepicker({
+    'dateFormat': 'dd-mm-yy'
+  });
 
-	function activeShipDate() {
-		$('#ship-date').removeAttr('disabled');
-		$('#btn-edit-ship-date').addClass('hide');
-		$('#btn-update-ship-date').removeClass('hide');
-	}
+  function activeShipDate() {
+    $('#ship-date').removeAttr('disabled');
+    $('#btn-edit-ship-date').addClass('hide');
+    $('#btn-update-ship-date').removeClass('hide');
+  }
 
-	function updateShipDate() {
-		let shipDate = $('#ship-date').val();
-		let order = $('#order_code').val();
+  function updateShipDate() {
+    let shipDate = $('#ship-date').val();
+    let order = $('#order_code').val();
 
-		$.ajax({
-			url:BASE_URL + 'inventory/delivery_order/update_shipped_date',
-			type:'POST',
-			cache:false,
-			data:{
-				'order_code' : order,
-				'shipped_date' : shipDate
-			},
-			success:function(rs) {
-				rs = $.trim(rs);
-				if(rs === 'success') {
-					$('#ship-date').attr('disabled', 'disabled');
-					$('#btn-update-ship-date').addClass('hide');
-					$('#btn-edit-ship-date').removeClass('hide');
-				}
-				else {
-					swal({
-						title:'Error!',
-						type:'error',
-						text:rs
-					});
-				}
-			}
-		})
-	}
-
-  function viewOrderDetail(code, role) {
-    let width = $(document).width() * 0.9;
-    var center = ($(document).width() - width)/2;
-    var prop = "width="+width+", height=900. left="+center+", scrollbars=yes";
-
-    var target = BASE_URL + 'orders/orders/edit_order/'+code+'?nomenu';
-
-    window.open(target, '_blank', prop);
-
+    $.ajax({
+      url: BASE_URL + 'inventory/delivery_order/update_shipped_date',
+      type: 'POST',
+      cache: false,
+      data: {
+        'order_code': order,
+        'shipped_date': shipDate
+      },
+      success: function(rs) {
+        rs = $.trim(rs);
+        if (rs === 'success') {
+          $('#ship-date').attr('disabled', 'disabled');
+          $('#btn-update-ship-date').addClass('hide');
+          $('#btn-edit-ship-date').removeClass('hide');
+        } else {
+          swal({
+            title: 'Error!',
+            type: 'error',
+            text: rs
+          });
+        }
+      }
+    })
   }
 </script>
 <script>
-
-  function confirm_receipted(){
+  function confirm_receipted() {
     var code = $('#order_code').val();
     swal({
       title: "ยืนยันการรับสินค้า",
-      text: "คุณได้รับสินค้าครบเอกสารเลขที่ "+code+" แล้วใช่หรือไม่ ?",
-      type:"warning",
-      showCancelButton:true,
-      confirmButtonColor:"#428bca",
-      confirmButtonText:"ยืนยัน ได้รับครบแล้ว",
-      cancelButtonText:"ยกเลิก",
+      text: "คุณได้รับสินค้าครบเอกสารเลขที่ " + code + " แล้วใช่หรือไม่ ?",
+      type: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#428bca",
+      confirmButtonText: "ยืนยัน ได้รับครบแล้ว",
+      cancelButtonText: "ยกเลิก",
       closeOnConfirm: false
-    }, function(){
+    }, function() {
       $.ajax({
-        url:BASE_URL + 'inventory/transfer/confirm_receipted',
-        type:'POST',
-        cache:false,
-        data:{
-          'code' : code
+        url: BASE_URL + 'inventory/transfer/confirm_receipted',
+        type: 'POST',
+        cache: false,
+        data: {
+          'code': code
         },
-        success:function(rs){
+        success: function(rs) {
           var rs = $.trim(rs);
-          if(rs === 'success'){
+          if (rs === 'success') {
             swal({
-              title:'Confirmed',
-              type:'success',
-              timer:1000
+              title: 'Confirmed',
+              type: 'success',
+              timer: 1000
             });
-            setTimeout(function(){
+            setTimeout(function() {
               window.location.reload();
             }, 1200);
-          }else{
+          } else {
             swal({
-              title:'Error!!',
-              text:rs,
-              type:'error'
+              title: 'Error!!',
+              text: rs,
+              type: 'error'
             });
           }
         }
@@ -426,33 +360,157 @@
     load_in();
 
     $.ajax({
-      url:BASE_URL + 'inventory/qc/ship_order_tiktok/'+reference,
-      type:'POST',
-      cache:false,
-      success:function(rs) {
+      url: BASE_URL + 'inventory/qc/ship_order_tiktok/' + reference,
+      type: 'POST',
+      cache: false,
+      success: function(rs) {
         load_out();
 
-        if(isJson(rs)) {
+        if (isJson(rs)) {
           let ds = JSON.parse(rs);
 
-          if(ds.status === 'success') {
+          if (ds.status === 'success') {
             window.open(ds.data.fileUrl, "_blank");
-          }
-          else {
+          } else {
             beep();
             showError(ds.message);
           }
-        }
-        else {
+        } else {
           beep();
           showError(rs);
         }
       },
-      error:function(rs) {
+      error: function(rs) {
         beep();
         showError(rs);
       }
     })
+  }
+
+
+  function shipOrderShopee(reference) {
+    load_in();
+
+    $.ajax({
+      url: BASE_URL + 'inventory/qc/ship_order_shopee/' + reference,
+      type: 'POST',
+      cache: false,
+      success: function(rs) {
+        load_out();
+
+        if (isJson(rs)) {
+          let ds = JSON.parse(rs);
+
+          if (ds.status === 'success') {
+            window.open(ds.data.fileUrl, "_blank");
+          } else {
+            beep();
+            showError(ds.message);
+          }
+        } else {
+          beep();
+          showError(rs);
+        }
+      },
+      error: function(rs) {
+        beep();
+        showError(rs);
+      }
+    })
+  }
+
+  function shipOrderLazada(reference) {
+    load_in();
+
+    $.ajax({
+      url: BASE_URL + 'inventory/qc/ship_order_lazada/' + reference,
+      type: 'POST',
+      cache: false,
+      success: function(rs) {
+        load_out();
+
+        if (isJson(rs)) {
+          let ds = JSON.parse(rs);
+
+          if (ds.status === 'success') {
+            window.open(ds.data.fileUrl, "_blank");
+          } else {
+            beep();
+            showError(ds.message);
+          }
+        } else {
+          beep();
+          showError(rs);
+        }
+      },
+      error: function(rs) {
+        beep();
+        showError(rs);
+      }
+    })
+  }
+
+  function shipOrderSPX(code) {
+    load_in();
+
+    $.ajax({
+      url: BASE_URL + 'inventory/qc/ship_order_spx/' + code,
+      type: 'POST',
+      cache: false,
+      success: function(rs) {
+        load_out();
+
+        if (isJson(rs)) {
+          let ds = JSON.parse(rs);
+
+          if (ds.status == 'success') {
+            window.open(ds.data.awb_link, "_blank");
+          } else {
+            beep();
+            showError(ds.message);
+          }
+        } else {
+          beep();
+          showError(rs);
+        }
+      },
+      error: function(rs) {
+        beep();
+        showError(rs);
+      }
+    })
+  }
+
+  function shipOrderPorlor(code) {
+    load_in();
+
+    $.ajax({
+      url: BASE_URL + 'inventory/qc/ship_order_porlor/' + code,
+      type: 'POST',
+      cache: false,
+      success: function(rs) {
+        load_out();
+
+        if (rs.trim() === 'success') {
+          printPorlorLabel(code);
+        } else {
+          beep();
+          showError(rs);
+        }
+      },
+      error: function(rs) {
+        beep();
+        showError(rs);
+      }
+    })
+  }
+
+  function printPorlorLabel(code) {
+    let url = `${BASE_URL}inventory/qc/print_porlor_label/${code}`;
+    let width = 800;
+    let height = 1200;
+    let left = (window.innerWidth - width) / 2;
+    window.open(url, '_blank', `width=${width},height=${height},left=${left},scrollbars=yes`);
   }
 </script>
 <script src="<?php echo base_url(); ?>scripts/inventory/order_closed/closed.js?v=<?php echo date('Ymd'); ?>"></script>

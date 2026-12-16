@@ -1,12 +1,10 @@
 <?php $this->load->view('include/header'); ?>
 <div class="row">
-  <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 padding-5">
-    <h4 class="title">
-      <?php echo $this->title; ?>
-    </h4>
+  <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5">
+    <h3 class="title"><?php echo $this->title; ?></h3>
   </div>
-</div><!-- End Row -->
-<hr class="padding-5" />
+</div>
+<hr />
 <form id="searchForm" method="post" action="<?php echo current_url(); ?>">
   <div class="row">
     <div class="col-lg-1-harf col-md-2 col-sm-3 col-xs-6 padding-5">
@@ -29,27 +27,43 @@
       <input type="text" class="form-control input-sm search-box" name="customer" value="<?php echo $customer; ?>" />
     </div>
 
-    <div class="col-lg-1-harf col-md-2 col-sm-3 col-xs-6 padding-5">
-      <label>User</label>
-      <select class="form-control input-sm filter" name="user" id="user">
+    <div class="col-lg-1 col-md-1 col-sm-1 col-xs-6 padding-5">
+      <label>Online</label>
+      <select class="form-control input-sm filter" name="is_online">
         <option value="all">ทั้งหมด</option>
-        <?php echo select_user($user); ?>
+        <option value="1" <?php echo $is_online == '1' ? 'selected' : ''; ?>>Online</option>
+        <option value="0" <?php echo $is_online == '0' ? 'selected' : ''; ?>>Offline</option>
       </select>
     </div>
-
-    <div class="col-lg-1-harf col-md-2 col-sm-3 col-xs-6 padding-5 hide">
+    <div class="col-lg-1 col-md-2 col-sm-3 col-xs-6 padding-5">
       <label>รูปแบบ</label>
       <select class="form-control input-sm filter" name="role" id="role">
         <option value="all">ทั้งหมด</option>
-        <?php echo select_order_role($role); ?>
+        <option value="S" <?php echo $role == 'S' ? 'selected' : ''; ?>>WO</option>
+        <option value="P" <?php echo $role == 'P' ? 'selected' : ''; ?>>WS</option>
+        <option value="U" <?php echo $role == 'U' ? 'selected' : ''; ?>>WU</option>
+        <option value="L" <?php echo $role == 'L' ? 'selected' : ''; ?>>WL</option>
+        <option value="N" <?php echo $role == 'N' ? 'selected' : ''; ?>>WT</option>
+        <option value="C" <?php echo $role == 'C' ? 'selected' : ''; ?>>WC</option>
+        <option value="T" <?php echo $role == 'T' ? 'selected' : ''; ?>>WQ</option>
+        <option value="Q" <?php echo $role == 'Q' ? 'selected' : ''; ?>>WV</option>
+        <option value="W" <?php echo $role == 'W' ? 'selected' : ''; ?>>WW</option>
       </select>
     </div>
 
-    <div class="col-lg-1-harf col-md-2 col-sm-3 col-xs-6 padding-5">
-      <label>ช่องทางขาย</label>
+    <div class="col-lg-2 col-md-2 col-sm-3 col-xs-6 padding-5">
+      <label>Channels</label>
       <select class="form-control input-sm filter" name="channels" id="channels">
-        <option value="">ทั้งหมด</option>
+        <option value="all">ทั้งหมด</option>
         <?php echo select_channels($channels); ?>
+      </select>
+    </div>
+
+    <div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 padding-5">
+      <label>Shop Name</label>
+      <select class="form-control input-sm filter" name="shop_id" id="shop_id">
+        <option value="all">ทั้งหมด</option>
+        <?php echo select_shop_name($shop_id); ?>
       </select>
     </div>
 
@@ -58,6 +72,31 @@
       <select class="form-control input-sm filter" id="warehouse" name="warehouse">
         <option value="all">ทั้งหมด</option>
         <?php echo select_sell_warehouse($warehouse); ?>
+      </select>
+    </div>
+
+    <div class="col-lg-1 col-md-1 col-sm-1 col-xs-6 padding-5">
+      <label>Hold</label>
+      <select class="form-control input-sm filter" name="is_hold">
+        <option value="all">ทั้งหมด</option>
+        <option value="1" <?php echo is_selected($is_hold, '1'); ?>>Yes</option>
+        <option value="0" <?php echo is_selected($is_hold, '0'); ?>>No</option>
+      </select>
+    </div>
+    <div class="col-lg-1 col-md-1 col-sm-1 col-xs-6 padding-5">
+      <label>Canceled</label>
+      <select class="form-control input-sm filter" name="is_cancled">
+        <option value="all">ทั้งหมด</option>
+        <option value="1" <?php echo is_selected($is_cancled, '1'); ?>>Yes</option>
+        <option value="0" <?php echo is_selected($is_cancled, '0'); ?>>No</option>
+      </select>
+    </div>
+    <div class="col-lg-1 col-md-1 col-sm-1 col-xs-6 padding-5">
+      <label>Dispatch</label>
+      <select class="form-control input-sm filter" name="dispatch">
+        <option value="all">ทั้งหมด</option>
+        <option value="1" <?php echo is_selected($dispatch, '1'); ?>>Yes</option>
+        <option value="0" <?php echo is_selected($dispatch, '0'); ?>>No</option>
       </select>
     </div>
 
@@ -87,30 +126,27 @@
       <button type="button" class="btn btn-xs btn-warning btn-block" onclick="clearFilter()"><i class="fa fa-retweet"></i> Reset</button>
     </div>
   </div>
-  <input type="hidden" name="order_by" id="order_by" value="<?php echo $order_by; ?>">
-  <input type="hidden" name="sort_by" id="sort_by" value="<?php echo $sort_by; ?>">
   <input type="hidden" name="search" value="1" />
 </form>
 <hr class="margin-top-15">
 
 <?php echo $this->pagination->create_links(); ?>
-<?php $sort_date = $order_by == '' ? "" : ($order_by === 'date_add' ? ($sort_by === 'DESC' ? 'sorting_desc' : 'sorting_asc') : ''); ?>
-<?php $sort_code = $order_by == '' ? '' : ($order_by === 'code' ? ($sort_by === 'DESC' ? 'sorting_desc' : 'sorting_asc') : ''); ?>
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
     <table class="table table-striped table-medium border-1" style="min-width:1000px;">
       <thead>
-        <tr class="font-size-11">
-          <th class="fix-width-50"></th>
+        <tr>
+          <th class="fix-width-60"></th>
           <th class="fix-width-40 text-center">#</th>
-          <th class="fix-width-80">วันที่</th>
-          <th class="fix-width-80">วันที่จัดส่ง</th>
-          <th class="fix-width-120">เลขที่เอกสาร</th>
-          <th class="fix-width-120">เลขที่อ้างอิง</th>
+          <th class="fix-width-70">วันที่</th>
+          <th class="fix-width-70">วันที่จัดส่ง</th>
+          <th class="fix-width-110">Order No.</th>
+          <th class="fix-width-100">MKP No.</th>
+          <th class="fix-width-100">SO No.</th>
           <th class="fix-width-100">ช่องทางขาย</th>
-          <th class="min-width-200">ลูกค้า/ผู้รับ/ผู้เบิก</th>
+          <th class="min-width-200">ลูกค้า</th>
           <th class="fix-width-100 text-right">ยอดเงิน</th>
-          <th class="fix-width-150">User</th>
+          <th class="fix-width-20"></th>
         </tr>
       </thead>
       <tbody>
@@ -119,56 +155,32 @@
           <?php $ch = get_channels_array(); ?>
           <?php foreach ($orders as $rs) : ?>
             <?php $bg = $rs->is_hold ? 'background-color:#fde4e4;' : ''; ?>
-            <?php $cn_text = $rs->is_cancled == 1 ? '<span class="font-size-10 margin-left-5 red">CN</span>' : ''; ?>
+            <?php $code = $rs->is_cancled == 1 ? '<span title="ถูกยกเลิกบน platform">'.$rs->code.'<span class="font-size-10 margin-left-5 red">CN</span></span>' : $rs->code; ?>
             <tr class="font-size-11" id="row-<?php echo $rs->code; ?>" style="<?php echo $bg; ?>">
               <td>
+                <button type="button" class="btn btn-minier btn-info" title="รายละเอียด" onclick="goDetail('<?php echo $rs->code; ?>')"><i class="fa fa-eye"></i></button>
                 <?php if ($this->pm->can_add or $this->pm->can_edit) : ?>
-                  <?php if ($rs->is_hold == 0 or $this->_SuperAdmin) : ?>
-                    <button type="button" class="btn btn-minier btn-primary" onclick="confirmBill('<?php echo $rs->code; ?>')">เปิดบิล</button>
-                  <?php endif; ?>
+                  <button type="button" class="btn btn-minier btn-primary" title="เปิดบิล" onclick="confirmBill('<?php echo $rs->code; ?>')"><i class="fa fa-file-text"></i></button>
                 <?php endif; ?>
               </td>
-              <td class="text-center pointer" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo $no; ?>
+              <td class="text-center"><?php echo $no; ?></td>
+              <td><?php echo thai_date($rs->date_add); ?></td>
+              <td><?php echo (empty($rs->shipped_date) ? "" : thai_date($rs->shipped_date, FALSE)); ?></td>
+              <td><a href="javascript:viewOrderDetail('<?php echo $rs->code; ?>')"><?php echo $code; ?></a></td>
+              <td><?php echo $rs->reference; ?></td>
+              <td><?php echo $rs->so_no; ?></td>
+              <td class="text-center"><?php echo empty($ch[$rs->channels_code]) ? "" : $ch[$rs->channels_code]; ?></td>
+              <td>
+                <input type="text" class="form-control input-xs text-label" style="font-size:11px !important;" value="<?php echo $rs->customer_code . " : " . $rs->customer_name; ?>" readonly>
               </td>
-              <td class="pointer" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo thai_date($rs->date_add); ?>
-              </td>
-              <td class="pointer" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo (empty($rs->shipped_date) ? "" : thai_date($rs->shipped_date, FALSE)); ?>
-              </td>
-              <td class="pointer" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <span title="<?php echo $rs->is_cancled ? 'ถูกยกเลิกบน platform' : ''; ?>"><?php echo $rs->code . $cn_text; ?></span>
-              </td>
-              <td class="pointer" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo $rs->reference; ?>
-              </td>
-              <td class="pointer text-center" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo empty($ch[$rs->channels_code]) ? "" : $ch[$rs->channels_code]; ?>
-              </td>
-              <td class="pointer" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php if ($rs->role == 'L') : ?>
-                  <?php echo $rs->empName; ?>
-                <?php else : ?>
-                  <?php echo $rs->customer_code . " : " . $rs->customer_name; ?>
-                <?php endif; ?>
-              </td>
-
-              <td class="pointer text-right" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo ($rs->doc_total <= 0 ? number($this->orders_model->get_order_total_amount($rs->code), 2) : number($rs->doc_total, 2)); ?>
-              </td>
-
-              <td class="pointer hide-text" onclick="goDetail('<?php echo $rs->code; ?>')">
-                <?php echo $rs->user; ?>
-              </td>
+              <td class="text-right"><?php echo ($rs->doc_total <= 0 ? number($this->orders_model->get_order_total_amount($rs->code), 2) : number($rs->doc_total, 2)); ?></td>
+              <td></td>
             </tr>
             <?php $no++; ?>
           <?php endforeach; ?>
         <?php else : ?>
           <tr>
-            <td colspan="8" class="text-center">
-              <h4>ไม่พบรายการ</h4>
-            </td>
+            <td colspan="11" class="text-center">--- ไม่พบรายการ ---</td>
           </tr>
         <?php endif; ?>
       </tbody>

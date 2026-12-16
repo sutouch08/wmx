@@ -283,7 +283,7 @@ class Qc_model extends CI_Model
   public function get_box_list($order_code)
   {
     $rs = $this->db
-    ->select('b.id, b.code, b.order_code, b.box_no, b.package_id, b.tracking_no')
+    ->select('b.id, b.code, b.order_code, b.box_no, b.package_id, b.tracking_no, b.weight')
     ->select('p.name, p.type, p.width, p.length, p.height')
     ->select_sum('q.qty', 'qty')
     ->from('qc_box AS b')
@@ -293,41 +293,25 @@ class Qc_model extends CI_Model
     ->group_by('b.id')
     ->get();
 
-    if($rs->num_rows() > 0)
-    {
-      return $rs->result();
-    }
-
-    return NULL;
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
   }
 
-
-
+  
   public function get_box($order_code, $barcode)
   {
     $rs = $this->db
     ->where('order_code', $order_code)
     ->where('code', $barcode)
     ->get('qc_box');
-    if($rs->num_rows() === 1)
-    {
-      return $rs->row();
-    }
 
-    return FALSE;
+    return $rs->num_rows() === 1 ? $rs->row() : NULL;
   }
 
 
   public function get_box_by_id($box_id)
   {
     $rs = $this->db->where('id', $box_id)->get('qc_box');
-
-    if($rs->num_rows() === 1)
-    {
-      return $rs->row();
-    }
-
-    return NULL;
+    return $rs->num_rows() === 1 ? $rs->row() : NULL;
   }
 
 
@@ -621,7 +605,68 @@ class Qc_model extends CI_Model
     return NULL;
   }
 
+  public function add_video_log(array $ds = array())
+  {
+    return $this->db->insert('order_pack_video', $ds);
+  }
 
-} //--- end class
 
- ?>
+  public function update_video_log($id, array $ds = array())
+  {
+    return $this->db->where('id', $id)->update('order_pack_video', $ds);
+  }
+
+
+  public function get_video_log_id($order_code)
+  {
+    $rs = $this->db->select('id')->where('order_code', $order_code)->get('order_pack_video');
+
+    if ($rs->num_rows() === 1)
+    {
+      return $rs->row()->id;
+    }
+
+    return NULL;
+  }
+
+  public function get_packed_items($code)
+  {
+    $rs = $this->db
+      ->select('order_code, product_code')
+      ->select_sum('qty')
+      ->where('order_code', $code)
+      ->group_by('product_code')
+      ->get('qc');
+
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
+  }
+
+  public function get_boxes_by_product($order_code, $product_code)
+  {
+    $rs = $this->db
+      ->select('box_id')
+      ->select_sum('qty')
+      ->where('order_code', $order_code)
+      ->where('product_code', $product_code)
+      ->group_by('box_id')
+      ->order_by('box_id', 'ASC')
+      ->get('qc');
+
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
+  }
+
+  public function get_boxes_attributes($order_code)
+  {
+    $rs = $this->db
+      ->distinct()
+      ->select('b.id, b.weight, p.length, p.width, p.height')
+      ->from('qc AS q')
+      ->join('qc_box AS b', 'q.box_id = b.id')
+      ->join('package AS p', 'b.package_id = p.id')
+      ->where('q.order_code', $order_code)
+      ->order_by('b.id', 'ASC')
+      ->get();
+
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
+  }
+}

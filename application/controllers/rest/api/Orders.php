@@ -1001,7 +1001,7 @@ class Orders extends REST_Controller
       }
     }
 
-    if ($prefix == 'WO' or $prefix == 'WU' or $prefix == 'WS' or $prefix == 'WC')
+    if ($prefix == 'WO' || $prefix == 'WU' || $prefix == 'WS' || $prefix == 'WC' || $prefix == 'WT')
     {
       if (! property_exists($data, 'customer_code') or $data->customer_code == '')
       {
@@ -1010,7 +1010,7 @@ class Orders extends REST_Controller
       }
     }
 
-    if ($prefix == 'WT' or $prefix == 'WQ' or $prefix == 'WW')
+    if ($prefix == 'WT' || $prefix == 'WQ' || $prefix == 'WW')
     {
       if (! property_exists($data, 'to_warehouse_code') or empty($data->to_warehouse_code))
       {
@@ -1024,6 +1024,7 @@ class Orders extends REST_Controller
         if (empty($whs))
         {
           $this->error = "Invalid to_warehouse_code or warehouse not found : {$data->to_warehouse_code}";
+          return FALSE;
         }
       }
     }

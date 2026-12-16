@@ -442,6 +442,21 @@ function generateUID() {
 		Math.random().toString(36).substring(2, 15);
 }
 
+function genUid(length = 8) {
+	if (length < 6 || length > 32) {
+		length = length < 6 ? 6 : 32;
+	}
+
+	const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+	let uid = "";
+
+	for (let i = 0; i < length; i++) {
+		uid += chars.charAt(Math.floor(Math.random() * chars.length));
+	}
+
+	return uid;
+}
+
 
 function validCode(input) {
 	var regex = /[^a-z0-9-_]+/gi;
@@ -458,12 +473,13 @@ function closeModal(name) {
 	$('#' + name).modal('hide');
 }
 
-
 $.fn.hasError = function (msg) {
-	name = this.attr('id');
+	let name = this.attr('id');
 
 	if (msg !== undefined) {
-		$('#' + name + '-error').text(msg);
+		if($(`#${name}-error`).length) {
+			$(`#${name}-error`).text(msg);
+		}		
 	}
 
 	return this.addClass('has-error');
@@ -471,32 +487,37 @@ $.fn.hasError = function (msg) {
 
 
 $.fn.clearError = function () {
-	name = this.attr('id');
-	$('#' + name + '-error').text('');
+	let name = this.attr('id');
+	if($(`#${name}-error`).length) {
+		$(`#${name}-error`).text('');
+	}
+	
 	return this.removeClass('has-error');
 };
 
 
 function clearErrorByClass(className) {
-	$('.' + className).each(function () {
+	$(`.${className}`).each(function () {
 		let name = $(this).attr('id');
-		$('#' + name + '-error').text('');
+		if($(`#${name}-error`).length) {
+			$(`#${name}-error`).text('');
+		}
 		$(this).removeClass('has-error');
-	})
+	});
 }
-
 
 function refresh() {
 	load_in();
 	window.location.reload();
 }
 
-function viewOrderDetail(code, role) {
-	let width = $(document).width() * 0.9;
-	var center = ($(document).width() - width) / 2;
-	var prop = "width=" + width + ", height=900. left=" + center + ", scrollbars=yes";
-	var target = BASE_URL + 'orders/orders/edit_order/' + code + '?nomenu';
-	window.open(target, '_blank', prop);
+function viewOrderDetail(code) {
+	let url = `${BASE_URL}orders/orders/edit_order/${code}?nomenu`;
+	let width = window.innerWidth * 0.9;
+	let left = (window.innerWidth - width) / 2;
+	let height = window.innerHeight * 0.9;
+	let prop = `width=${width}, height=${height}, left=${left}, top=${(window.innerHeight - height) / 2}, scrollbars=yes`;
+	window.open(url, '_blank', prop);
 }
 
 
@@ -516,4 +537,27 @@ function logout(page) {
 			}
 		}
 	})
+}
+
+function goToVideo(endpoint) {
+	let width = 900;
+	let height = 650;
+	let pageWidth = window.innerWidth;
+	let pageHeight = window.innerHeight;
+	let left = (pageWidth - width) / 2;
+	let top = (pageHeight - height) / 2;
+	let prop = `width=${width}, height=${height}, left=${left}, top=${top}, scrollbars=yes`;
+
+	window.open(endpoint, '_blank', prop);
+}
+
+
+async function postData(url, data) {
+	return fetch(url, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify(data)
+	});
 }

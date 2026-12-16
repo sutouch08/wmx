@@ -40,7 +40,7 @@
 		var HOME = '<?php echo $this->home.'/'; ?>';
 	</script>
 
-		<div id="loader">
+		<div id="loader" class="hide">
         <div class="loader"></div>
 		</div>
 		<div id="loader-backdrop" style="position: fixed; width:100vw; height:100vh; background-color:white; opacity:0.3; display:none; z-index:9;">

@@ -7,10 +7,10 @@
 	}
 </style>
 
-<div class="nav-title nav-title-center">
+<div class="nav-title nav-title-center move-in">
 	<a onclick="goBack()"><i class="fa fa-angle-left fa-2x"></i></a>
 	<div class="font-size-18 text-center"><?php echo $doc->code; ?></div>
-	<div class="header-info-icon"><a href="javascript:toggleHeader()"><i class="fa fa-info white"></i></a></div>
+	<span class="close-nav-btn" onclick="toggleHeader()"><i class="fa fa-info-circle white fa-lg"></i></span>
 </div>
 
 <div class="row">
@@ -29,25 +29,37 @@
 							data-code="<?php echo $rs->product_code; ?>"
 							data-name="<?php echo $rs->product_name; ?>"
 							value="<?php echo $rs->id; ?>"/>
-							<div class="display-inline-block width-100">
-								<span class="display-block font-size-12"><?php echo $rs->product_code; ?></span>
-								<span class="display-block font-size-11"><?php echo $rs->product_name; ?></span>
-								<span class="float-left font-size-11 width-20">Price:</span>
-								<input type="text" class="float-left font-size-11 text-label padding-0 width-30 price"
-								id="price-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
-								value="<?php echo number($rs->price, 2); ?>" readonly/>
-								<span class="float-left font-size-11 width-20">Discount:</span>
-								<input type="text" class="float-left font-size-11 text-label padding-0 width-30 disc"
-								id="disc-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
-								value="<?php echo $rs->discount; ?>" readonly/>
-								<span class="float-left font-size-11 width-20">QTY:</span>
-								<input type="text" class="float-left font-size-11 text-label padding-0 width-30 qty"
-								id="qty-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
-								value="<?php echo number($rs->qty); ?>" readonly/>
-								<span class="float-left font-size-11 width-20">Amnt:</span>
-								<input type="text" class="float-left font-size-11 text-label padding-0 width-30 amount"
-								id="amount-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
-								value="<?php echo number($rs->amount, 2); ?>" readonly/>
+							<div class="display-inline-block width-100 font-size-12">
+								<span class="display-block"><?php echo $rs->product_code; ?></span>
+								<span class="display-block"><?php echo $rs->product_name; ?></span>
+								<span class="display-flex">
+									<span class="width-50">
+										<span class="float-left">Price:</span>
+										<input type="text" class="float-left text-label padding-0 fix-width-100 font-size-12 price" style="padding-left:10px !important;"
+										id="price-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
+										value="<?php echo number($rs->price, 2); ?>" readonly/>
+									</span>
+									<span class="width-50">
+										<span class="float-left">Disc:</span>
+										<input type="text" class="float-left text-label padding-0 fix-width-100 font-size-12 disc" style="padding-left:10px !important;"
+										id="disc-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
+										value="<?php echo $rs->discount; ?>" readonly/>
+									</span>
+								</span>
+								<span class="display-flex">
+									<span class="width-50">
+										<span class="float-left0">QTY:</span>
+										<input type="text" class="float-left text-label padding-0 fix-width-80 font-size-12 qty" style="padding-left:10px !important;"
+										id="qty-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
+										value="<?php echo number($rs->qty); ?>" readonly/>
+									</span>
+									<span class="width-50">
+										<span class="float-left0">Amnt:</span>
+										<input type="text" class="float-left text-label padding-0 fix-width-100 font-size-12 amount" style="padding-left:10px !important;"
+										id="amount-<?php echo $rs->id; ?>" data-id="<?php echo $rs->id; ?>"
+										value="<?php echo number($rs->amount, 2); ?>" readonly/>
+									</span>
+								</span>
 							</div>
             </div>
           </div>
@@ -65,7 +77,7 @@
 
 <div class="pg-summary">
 	<div class="pg-summary-inner">
-		<div class="pg-summary-content">
+		<div class="pg-summary-content display-flex">
 			<div class="summary-text width-50">
 				<span class="float-left font-size-16 width-30">QTY.</span>
 				<input type="text"
@@ -86,27 +98,39 @@
 	</div>
 </div>
 
-<script id="item-template" type="text/x-handlebarsTemplate">
-	<div class="list-block" id="list-block-{{id}}" onclick="toggleActive({{id}})">
+<script id="item-template" type="text/x-handlebars-template">
+	<div class="list-block" id="list-block-{{id}}" onclick="toggleActive('{{id}}')">
 		<div class="list-link" >
-			<div class="list-link-inner width-100">
+			<div class="list-link-inner width-100 font-size-12">
 				<div class="margin-right-10 no" id="no-{{id}}"></div>
 				<input type="checkbox" class="chk hide" id="list-{{id}}" data-code="{{product_code}}" data-name="{{product_name}}" value="{{id}}"/>
 				<div class="display-inline-block width-100">
-					<span class="display-block font-size-12">{{product_code}}</span>
-					<span class="display-block font-size-11">{{product_name}}</span>
-					<span class="float-left font-size-11 width-20">Price:</span>
-					<input type="text" class="float-left font-size-11 text-label padding-0 width-30 price"
-					id="price-{{id}}" data-id="{{id}}" value="{{price}}" readonly/>
-					<span class="float-left font-size-11 width-20">Discount:</span>
-					<input type="text" class="float-left font-size-11 text-label padding-0 width-30 disc"
-					id="disc-{{id}}" data-id="{{id}}" value="{{discount}}" readonly/>
-					<span class="float-left font-size-11 width-20">QTY:</span>
-					<input type="text" class="float-left font-size-11 text-label padding-0 width-30 qty"
-					id="qty-{{id}}" data-id="{{id}}" value="{{qty}}" readonly/>
-					<span class="float-left font-size-11 width-20">Amnt:</span>
-					<input type="text" class="float-left font-size-11 text-label padding-0 width-30 amount"
-					id="amount-{{id}}" data-id="{{id}}" value="{{amount}}" readonly/>
+					<span class="display-block">{{product_code}}</span>
+					<span class="display-block">{{product_name}}</span>
+					<span class="display-flex">
+						<span class="width-50">
+							<span class="float-left">Price:</span>
+							<input type="text" class="float-left text-label padding-0 fix-width-100 font-size-12 price" style="padding-left:10px !important;"
+							id="price-{{id}}" data-id="{{id}}" value="{{price}}" readonly/>
+						</span>
+						<span class="width-50">
+							<span class="float-left">Disc:</span>
+							<input type="text" class="float-left text-label padding-0 fix-width-100 font-size-12 disc" style="padding-left:10px !important;"
+							id="disc-{{id}}" data-id="{{id}}" value="{{discount}}" readonly/>
+						</span>
+					</span>
+					<span class="display-flex">
+						<span class="width-50">
+							<span class="float-left">QTY:</span>
+							<input type="text" class="float-left text-label padding-0 fix-width-80 font-size-12 qty" style="padding-left:10px !important;"
+							id="qty-{{id}}" data-id="{{id}}" value="{{qty}}" readonly/>
+						</span>
+						<span class="width-50">
+							<span class="float-left">Amnt:</span>
+							<input type="text" class="float-left text-label padding-0 fix-width-100 font-size-12 amount" style="padding-left:10px !important;"
+							id="amount-{{id}}" data-id="{{id}}" value="{{amount}}" readonly/>
+						</span>
+					</span>
 				</div>
 			</div>
 		</div>

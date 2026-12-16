@@ -7,7 +7,8 @@ class Invoice extends PS_Controller
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'PICKPACK';
 	public $title = 'รายการเปิดบิลแล้ว';
-  public $filter;
+  public $segment = 4;
+  
   public function __construct()
   {
     parent::__construct();
@@ -20,68 +21,61 @@ class Invoice extends PS_Controller
     $this->load->helper('channels');
     $this->load->helper('warehouse');
     $this->load->helper('discount');
+    $this->load->helper('sender');
   }
 
 
   public function index()
-  {
+  {    
     $filter = array(
       'code' => get_filter('code', 'ic_code', ''),
+      'so_no' => get_filter('so_no', 'ic_so_no', ''),
       'reference' => get_filter('reference', 'ic_reference', ''),
       'customer' => get_filter('customer', 'ic_customer', ''),
-      'user' => get_filter('user', 'ic_user', 'all'),
+      'is_online' => get_filter('is_online', 'ic_is_online', 'all'),
       'role' => get_filter('role', 'ic_role', 'all'),
-      'channels' => get_filter('channels', 'ic_channels', ''),
+      'channels' => get_filter('channels', 'ic_channels', 'all'),
+      'shop_id' => get_filter('shop_id', 'ic_shop_id', 'all'),
       'from_date' => get_filter('from_date', 'ic_from_date', ''),
       'to_date' => get_filter('to_date', 'ic_to_date', ''),
       'ship_from_date' => get_filter('ship_from_date', 'ic_ship_from_date', ''),
-      'ship_to_date' => get_filter('ship_to_date', 'ic_ship_to_date', ''),
-      'order_by'   => get_filter('order_by', 'ic_order_by', ''),
-      'sort_by' => get_filter('sort_by', 'ic_sort_by', ''),
-      'is_valid' => get_filter('is_valid', 'ic_valid', 'all'),
+      'ship_to_date' => get_filter('ship_to_date', 'ic_ship_to_date', ''),      
       'warehouse' => get_filter('warehouse', 'ic_warehouse', 'all')
     );
 
-		//--- แสดงผลกี่รายการต่อหน้า
+    if($this->input->post('search'))
+    {
+      redirect($this->home);
+      exit;
+    }
+		
 		$perpage = get_rows();
-
-		$segment  = 4; //-- url segment
-		$rows     = $this->delivery_order_model->count_rows($filter, 8);
-		//--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-		$init	    = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-		$orders   = $this->delivery_order_model->get_list($filter, $perpage, $this->uri->segment($segment), 8);
-
-    $filter['orders'] = $orders;
-
+    $state = 8;
+		$rows = $this->delivery_order_model->count_rows($filter, $state);		
+		$filter['orders'] = $this->delivery_order_model->get_list($filter, $perpage, $this->uri->segment($this->segment), $state);
+		$init = pagination_config($this->home.'/index/', $rows, $perpage, $this->segment);
 		$this->pagination->initialize($init);
     $this->load->view('inventory/order_closed/closed_list', $filter);
   }
 
 
-  public function view_detail($code)
+  public function view_detail(string $code)
   {
-    $this->load->model('inventory/qc_model');
-    $approve_view = isset($_GET['approve_view']) ? TRUE : NULL;
-
+    $this->load->model('inventory/qc_model');    
     $order = $this->orders_model->get($code);
-
     $order->customer_name = $this->customers_model->get_name($order->customer_code);
-
-    if($order->role == 'C' OR $order->role == 'N')
-    {
-      $order->warehouse_name = warehouse_name($order->to_warehouse);
-    }
-
+    $order->warehouse_name = warehouse_name($order->warehouse_code);
+    $order->to_warehouse_name = empty($order->to_warehouse) ? '' : warehouse_name($order->to_warehouse);
     $details = $this->invoice_model->get_billed_detail($code);
     $box_list = $this->qc_model->get_box_list($code);
-    $ds['order'] = $order;
-    $ds['details'] = $details;
-    $ds['box_list'] = $box_list;
-    $ds['approve_view'] = $approve_view;
+    $ds = array(
+      'order' => $order,
+      'details' => $details,
+      'box_list' => $box_list
+    );
+
     $this->load->view('inventory/order_closed/closed_detail', $ds);
   }
-
-
 
 
   public function print_order($code, $barcode = '')
@@ -110,9 +104,10 @@ class Invoice extends PS_Controller
   {
     $sc = TRUE;
 
-    if(is_true(getConfig('NS_OB_INTERFACE')))
+    if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_OB_INTERFACE')))
     {
       $this->load->library('ns_ob_api');
+      
       if( ! $this->ns_ob_api->update_status($code))
       {
         $sc = FALSE;
@@ -137,29 +132,24 @@ class Invoice extends PS_Controller
     $this->_response($sc);
   }
 
-
   public function clear_filter()
   {
     $filter = array(
       'ic_code',
+      'ic_so_no',
       'ic_reference',
       'ic_customer',
-      'ic_user',
       'ic_role',
+      'ic_is_online',
       'ic_channels',
+      'ic_shop_id',
       'ic_from_date',
       'ic_to_date',
       'ic_ship_from_date',
-      'ic_ship_to_date',
-      'ic_order_by',
-      'ic_sort_by',
-      'ic_valid',
-      'ic_warehouse'
+      'ic_ship_to_date',     
+      'ic_warehouse'     
     );
 
     return clear_filter($filter);
   }
-
-
-} //--- end class
-?>
+}

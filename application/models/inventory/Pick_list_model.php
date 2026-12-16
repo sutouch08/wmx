@@ -38,6 +38,12 @@ class Pick_list_model extends CI_Model
     return NULL;
   }
 
+  public function get_code($id)
+  {
+    $rs = $this->db->where('id', $id)->get($this->tb);
+    return $rs->num_rows() === 1 ? $rs->row()->code : NULL;
+  }
+
 
   public function get_details($code)
   {

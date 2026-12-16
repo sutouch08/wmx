@@ -41,9 +41,9 @@ label {
 
 .page-wrap {
   width: 100%;
-  height: calc(100vh - 120px);
+  height: calc(100vh - 150px);
   overflow: auto;
-  padding:15px 15px 15px;
+  padding:15px 15px 90px;
 }
 
 .page-wrap.listing {
@@ -197,10 +197,7 @@ li {
   height: 40px;
   background-color: black;
   color:white;
-  width: 100vw;
-  /* display: flex;
-  justify-content: center;
-  align-items: center; */
+  width: 100vw;  
   z-index: 2;
 }
 
@@ -281,7 +278,6 @@ li {
   min-width:1040px;
 }
 
-
 .nav-title {
   position: absolute;
   top: 0;
@@ -313,7 +309,6 @@ li {
   cursor: pointer;
 }
 
-
 .nav-title-right > a {
   width: 45px;
   position: absolute;
@@ -330,8 +325,6 @@ li {
   background-color: #438eb9;
   border:0;
 }
-
-
 
 .header-info-row {
   border:solid 1px #ccc;
@@ -384,6 +377,7 @@ li {
 .input-group > input.from-date {
   border-top-right-radius: 0px !important;
   border-bottom-right-radius: 0px !important;
+  border-right:0px !important;
 }
 
 
@@ -557,6 +551,10 @@ li {
   background-color: #e7f2ff !important;
 }
 
+.list-block.approval {
+  background-color: #ede7f6 !important;
+}
+
 .list-block.active {
   border:solid 1px #2196f3;
   background-color: #dff1ff !important;
@@ -610,6 +608,10 @@ li {
 
 .picking {
   border-left: solid 10px #b0d3ff !important;
+}
+
+.approval {
+  border-left: solid 10px #673ab7 !important;
 }
 
 .form-control {
@@ -717,7 +719,5 @@ input.form-control {
 }
 
 div.search-btn {
-  position:absolute;
-  bottom: 180px;
-  left: 0;  
+ margin-bottom:15px;
 }

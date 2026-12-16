@@ -6,16 +6,16 @@ class Prepare extends PS_Controller
   public $menu_code = 'ICODPR';
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'PICKPACK';
-	public $title = 'จัดสินค้า';
-  public $filter;
-  public $full_mode = TRUE;
+	public $title = 'จัดสินค้า';    
   public $is_mobile = FALSE;
+  public $segment = 4;
 
   public function __construct()
   {
     parent::__construct();
     $this->home = base_url().'inventory/prepare';
     $this->load->model('inventory/prepare_model');
+    $this->load->model('inventory/pick_list_model');
     $this->load->model('orders/orders_model');
     $this->load->model('orders/order_state_model');
     $this->load->model('masters/warehouse_model');
@@ -64,26 +64,22 @@ class Prepare extends PS_Controller
     if($this->is_mobile)
     {
       redirect(base_url()."mobile/prepare");
+      exit;
     }
-    else if($this->input->post('search'))
+
+    if($this->input->post('search'))
     {
       redirect($this->home);
+      exit;
     }
-    else
-    {
-      //--- แสดงผลกี่รายการต่อหน้า
-  		$perpage = get_rows();
-  		$segment  = 4; //-- url segment
-  		$rows = $this->prepare_model->count_rows($filter, 3, $this->full_mode);
-  		//--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-  		$init = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-  		$orders = $this->prepare_model->get_list($filter, $perpage, $this->uri->segment($segment), 3, $this->full_mode);
-      $filter['orders'] = $orders;
-
-  		$this->pagination->initialize($init);
-
-      $this->load->view('inventory/prepare/prepare_list', $filter);
-    }
+    
+    $state = 3;
+    $perpage = get_rows();    
+    $rows = $this->prepare_model->count_rows($filter, $state);
+    $filter['orders'] = $this->prepare_model->get_list($filter, $perpage, $this->uri->segment($this->segment), $state);
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $this->segment);    
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/prepare/prepare_list', $filter);
   }
 
 
@@ -124,28 +120,28 @@ class Prepare extends PS_Controller
     if($this->is_mobile)
     {
       redirect(base_url()."mobile/prepare/view_process");
+      exit;
     }
-    else if($this->input->post('search'))
+
+    if($this->input->post('search'))
     {
       redirect($this->home.'/view_process/');
+      exit;
     }
-    else
-    {
-      //--- แสดงผลกี่รายการต่อหน้า
-  		$perpage = get_rows();
-  		$segment  = 4; //-- url segment
-  		$rows     = $this->prepare_model->count_rows($filter, 4, $this->full_mode);
-  		//--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-  		$init	= pagination_config($this->home.'/view_process/', $rows, $perpage, $segment);
-  		$orders   = $this->prepare_model->get_list($filter, $perpage, $this->uri->segment($segment), 4, $this->full_mode);
 
-      $filter['orders'] = $orders;
-
-  		$this->pagination->initialize($init);
-      $this->load->view('inventory/prepare/prepare_view_process', $filter);
-    }
+    $state = 4;
+    $perpage = get_rows();   
+    $rows = $this->prepare_model->count_rows($filter, $state);    
+    $filter['orders'] = $this->prepare_model->get_list($filter, $perpage, $this->uri->segment($this->segment), $state);
+    $init = pagination_config($this->home . '/view_process/', $rows, $perpage, $this->segment);
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/prepare/prepare_view_process', $filter);
   }
 
+  public function express_order()
+  {
+    $this->load->view('inventory/prepare/express_order');
+  }
 
   public function gen_pick_list()
   {
@@ -244,14 +240,14 @@ class Prepare extends PS_Controller
 
   public function get_inline_stock_in_zone($item_code, $warehouse = NULL)
   {
-    $sc = "ไม่มีสินค้า";
+    $sc = "";
 
     $stock = $this->stock_model->get_stock_in_zone($item_code, $warehouse);
 
     if( ! empty($stock))
-    {
-      $sc = "";
+    {      
       $i = 1;
+
       foreach($stock as $rs)
       {
         if($rs->qty > 0)
@@ -266,7 +262,7 @@ class Prepare extends PS_Controller
   }
 
 
-  public function is_cancel($reference, $channels, $shop_id)
+  public function is_cancel(string $reference, string $channels, ?string $shop_id)
   {
     $is_cancel = FALSE;
 
@@ -316,18 +312,14 @@ class Prepare extends PS_Controller
   }
 
 
-  public function process($code, $view = NULL)
+  public function process(string $code, $view = NULL)
   {
     $this->load->model('masters/customers_model');
     $this->load->model('masters/channels_model');
     $this->load->helper('warehouse');
     $wrx_api = is_true(getConfig('WRX_API'));
-    $lazada_code = getConfig('LAZADA_CHANNELS_CODE');
-    $shopee_code = getConfig('SHOPEE_CHANNELS_CODE');
-    $tiktok_code = getConfig('TIKTOK_CHANNELS_CODE');
-
+    $ch = [getConfig('LAZADA_CHANNELS_CODE'), getConfig('SHOPEE_CHANNELS_CODE'), getConfig('TIKTOK_CHANNELS_CODE')];    
     $is_cancel = FALSE;
-
     $order = $this->orders_model->get($code);
 
     if( ! empty($order))
@@ -339,7 +331,7 @@ class Prepare extends PS_Controller
       {
         if( ! $is_cancel && ! empty($order->reference))
         {
-          if($order->channels_code == $tiktok_code OR $order->channels_code == $shopee_code OR $order->channels_code == $lazada_code)
+          if(in_array($order->channels_code, $ch))
           {
             $is_cancel = $this->is_cancel($order->reference, $order->channels_code, $order->shop_id);
           }
@@ -534,14 +526,15 @@ class Prepare extends PS_Controller
   {
     $sc = TRUE;
     $valid = 0;
+
     if($this->input->post('order_code'))
     {
       $this->load->model('masters/products_model');
-
       $order_code = $this->input->post('order_code');
       $zone_code = $this->input->post('zone_code');
       $barcode = $this->input->post('barcode');
       $qty = $this->input->post('qty');
+      $auz = is_true(getConfig('ALLOW_UNDER_ZERO')) || is_true(getConfig('IS_UAT'));
 
       $state = $this->orders_model->get_state($order_code);
       //--- ตรวจสอบสถานะออเดอร์ 4 == กำลังจัดสินค้า
@@ -581,7 +574,7 @@ class Prepare extends PS_Controller
               {
                 $stock = $this->stock_model->get_stock_zone($zone_code, $item->code);
 
-                if($stock < $qty)
+                if($stock < $qty && ! $auz)
                 {
                   $sc = FALSE;
                   $this->error = "สินค้าไม่เพียงพอ กรุณากำหนดจำนวนสินค้าใหม่";

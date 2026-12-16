@@ -51,21 +51,21 @@ class Pick_list extends PS_Controller
     if($this->is_mobile)
     {
       redirect(base_url()."mobile/pick_list");
+      exit;
     }
-    else if($this->input->post('search'))
+
+    if($this->input->post('search'))
     {
       redirect($this->home);
+      exit;
     }
-    else
-    {
-  		$perpage = get_rows();
-  		$rows = $this->pick_list_model->count_rows($filter, $this->is_mobile);
-      $filter['list'] = $this->pick_list_model->get_list($filter, $perpage, $this->uri->segment($this->segment), $this->is_mobile);
-  		$init = pagination_config($this->home.'/index/', $rows, $perpage, $this->segment);
-      $this->pagination->initialize($init);
 
-      $this->load->view('inventory/pick_list/pick_list', $filter);
-    }
+    $perpage = get_rows();
+    $rows = $this->pick_list_model->count_rows($filter, $this->is_mobile);
+    $filter['list'] = $this->pick_list_model->get_list($filter, $perpage, $this->uri->segment($this->segment), $this->is_mobile);
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $this->segment);
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/pick_list/pick_list', $filter);    
   }
 
 
@@ -112,16 +112,8 @@ class Pick_list extends PS_Controller
           'transection' => $this->pick_list_model->get_pick_transections($doc->code),
           'finished' => empty($incomplete) ? TRUE : FALSE
         );
-
-        if($this->is_mobile)
-        {
-          $ds['title'] = $doc->code.'<br/>ต้นทาง '.$doc->warehouse_code.'  ปลายทาง '.$doc->zone_code;
-          $this->load->view('inventory/pick_list/mobile/pick_process_mobile', $ds);
-        }
-        else
-        {
-          $this->load->view('inventory/pick_list/pick_process', $ds);
-        }
+        
+        $this->load->view('inventory/pick_list/pick_process', $ds);
       }
       else
       {
@@ -139,7 +131,7 @@ class Pick_list extends PS_Controller
   {
     $sc = TRUE;
 
-    $ds = json_decode($this->input->post('data'));
+    $ds = json_decode($this->input->post('data') ?? '{}');
 
     if( ! empty($ds))
     {
@@ -273,9 +265,7 @@ class Pick_list extends PS_Controller
   public function finish_pick()
   {
     $sc = TRUE;
-
     $ex = 0;
-
     $code = $this->input->post('code');
 
     if( ! empty($code))
@@ -287,7 +277,6 @@ class Pick_list extends PS_Controller
         if($doc->status == 'Y')
         {
           $this->load->model('inventory/movement_model');
-
           $to_warehouse_code = $this->zone_model->get_warehouse_code($doc->zone_code);
           $from_warehouse_code = $doc->warehouse_code;
 
@@ -446,13 +435,12 @@ class Pick_list extends PS_Controller
 
   public function get_stock_in_zone($item_code, $warehouse = NULL)
   {
-    $sc = "ไม่มีสินค้า";
+    $sc = "";
 
     $stock = $this->stock_model->get_stock_in_zone($item_code, $warehouse);
 
     if( ! empty($stock))
-    {
-      $sc = "";
+    {      
       $i = 1;
       foreach($stock as $rs)
       {
@@ -484,8 +472,8 @@ class Pick_list extends PS_Controller
   {
     $ds = array();
     $sc = TRUE;
-    $zone_code = trim($this->input->get('zone_code'));
-    $warehouse_code = trim($this->input->get('warehouse_code'));
+    $zone_code = trim($this->input->get('zone_code') ?? '');
+    $warehouse_code = trim($this->input->get('warehouse_code') ?? '');
 
     if($zone_code)
     {
@@ -526,8 +514,7 @@ class Pick_list extends PS_Controller
     $id = $this->input->post('row_id');
     $warehouse_code = $this->input->post('warehouse_code');
 
-    $ds = [];
-    $stock_in_zone = "";
+    $ds = [];    
     $row = $this->pick_list_model->get_row($id);
 
     if( ! empty($row))

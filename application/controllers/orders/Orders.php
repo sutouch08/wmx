@@ -1,23 +1,22 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 class Orders extends PS_Controller
 {
   public $menu_code = 'SOODSO';
-	public $menu_group_code = 'IC';
+  public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'PICKPACK';
-	public $title = 'ออเดอร์';
-  public $filter;
-  public $error;
-	public $logs; //--- logs database;
+  public $title = 'ออเดอร์';
+  public $logs; //--- logs database;
   public $sync_api_stock = FALSE;
-  public $ix_warehouse = NULL;
+  public $ix_warehouse = '';
   public $log_delete = TRUE;
+  public $segment = 4; //--- url segment for pagination
 
   public function __construct()
   {
     parent::__construct();
-    $this->home = base_url().'orders/orders';
+    $this->home = base_url() . 'orders/orders';
     $this->load->model('orders/orders_model');
     $this->load->model('masters/channels_model');
     $this->load->model('masters/payment_methods_model');
@@ -36,7 +35,7 @@ class Orders extends PS_Controller
     $this->load->helper('payment_method');
     $this->load->helper('customer');
     $this->load->helper('users');
-    $this->load->helper('state');    
+    $this->load->helper('state');
     $this->load->helper('discount');
     $this->load->helper('warehouse');
 
@@ -57,6 +56,7 @@ class Orders extends PS_Controller
       'customer' => get_filter('customer', 'order_customer', ''),
       'ship_code' => get_filter('shipCode', 'order_shipCode', ''),
       'channels' => get_filter('channels', 'order_channels', 'all'),
+      'shop_id' => get_filter('shop_id', 'order_shop_id', 'all'),
       'payment' => get_filter('payment', 'order_payment', 'all'),
       'from_date' => get_filter('fromDate', 'order_fromDate', ''),
       'to_date' => get_filter('toDate', 'order_toDate', ''),
@@ -84,20 +84,20 @@ class Orders extends PS_Controller
 
     $button = array();
 
-    for($i =1; $i <= 9; $i++)
+    for ($i = 1; $i <= 9; $i++)
     {
-    	if($state[$i] === 'Y')
-    	{
-    		$state_list[] = $i;
-    	}
+      if ($state[$i] === 'Y')
+      {
+        $state_list[] = $i;
+      }
 
-      $btn = 'state_'.$i;
+      $btn = 'state_' . $i;
       $button[$btn] = $state[$i] === 'Y' ? 'btn-info' : '';
     }
 
     $filter['state_list'] = empty($state_list) ? NULL : $state_list;
 
-    if($this->input->post('search'))
+    if ($this->input->post('search'))
     {
       redirect($this->home);
     }
@@ -105,11 +105,11 @@ class Orders extends PS_Controller
     {
       //--- แสดงผลกี่รายการต่อหน้า
       $perpage = get_rows();
-      $segment  = 4; //-- url segment
+      $segment  = $this->segment; //-- url segment
       $startTime = now();
       $rows = $this->orders_model->count_rows($filter);
       //--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-      $init	= pagination_config($this->home.'/index/', $rows, $perpage, $segment);
+      $init  = pagination_config($this->home . '/index/', $rows, $perpage, $segment);
       $offset = $rows < $this->uri->segment($segment) ? NULL : $this->uri->segment($segment);
       $orders = $this->orders_model->get_list($filter, $perpage, $offset);
 
@@ -131,15 +131,15 @@ class Orders extends PS_Controller
 
   public function edit_order($code)
   {
-    $this->load->model('address/address_model');    
-    $this->load->model('orders/order_payment_model');    
-		$this->load->helper('sender');
+    $this->load->model('address/address_model');
+    $this->load->model('orders/order_payment_model');
+    $this->load->helper('sender');
 
     $ds = array();
 
     $rs = $this->orders_model->get($code);
 
-    if( ! empty($rs))
+    if (! empty($rs))
     {
       $rs->channels_name = $this->channels_model->get_name($rs->channels_code);
       $rs->payment_name = $this->payment_methods_model->get_name($rs->payment_code);
@@ -149,23 +149,23 @@ class Orders extends PS_Controller
       $rs->state_name = get_state_name($rs->state);
       $rs->has_payment = FALSE;
 
-			$state = $this->order_state_model->get_order_state($code);
+      $state = $this->order_state_model->get_order_state($code);
 
-	    $ost = array();
+      $ost = array();
 
-	    if( ! empty($state))
-	    {
-	      foreach($state as $st)
-	      {
-	        $ost[] = $st;
-	      }
-	    }
+      if (! empty($state))
+      {
+        foreach ($state as $st)
+        {
+          $ost[] = $st;
+        }
+      }
 
-	    $details = $this->orders_model->get_order_details($code);
-	    $ship_to = $this->address_model->get_ship_to_address($code);      
+      $details = $this->orders_model->get_order_details($code);
+      $ship_to = $this->address_model->get_ship_to_address($code);
       $backlogs = $rs->is_backorder == 1 ? $this->orders_model->get_backlogs_details($rs->code) : NULL;
 
-      if(empty($ship_to))
+      if (empty($ship_to))
       {
         $ship_to = (object)array(
           'id' => NULL,
@@ -182,19 +182,19 @@ class Orders extends PS_Controller
         );
       }
 
-	    $ds['state'] = $ost;
-	    $ds['order'] = $rs;
-	    $ds['details'] = $details;
-	    $ds['ship_to']  = $ship_to;      
+      $ds['state'] = $ost;
+      $ds['order'] = $rs;
+      $ds['details'] = $details;
+      $ds['ship_to']  = $ship_to;
       $ds['backlogs'] = $backlogs;
-			$ds['cancle_reason'] = ($rs->state == 9 ? $this->orders_model->get_cancel_reason($code) : NULL);
-	    $this->load->view('orders/order_edit', $ds);
+      $ds['cancle_reason'] = ($rs->state == 9 ? $this->orders_model->get_cancel_reason($code) : NULL);
+      $this->load->view('orders/order_edit', $ds);
     }
-		else
-		{
-			$err = "ไม่พบเลขที่เอกสาร : {$code}";
-			$this->page_error($err);
-		}
+    else
+    {
+      $err = "ไม่พบเลขที่เอกสาร : {$code}";
+      $this->page_error($err);
+    }
   }
 
 
@@ -204,23 +204,23 @@ class Orders extends PS_Controller
     $ds = json_decode($this->input->post('data'));
     $rs = array();
 
-    if( ! empty($ds))
+    if (! empty($ds))
     {
       $order = $this->orders_model->get($ds->code);
 
-      if( ! empty($order))
+      if (! empty($order))
       {
-        if( ! empty($ds->rows))
+        if (! empty($ds->rows))
         {
-          foreach($ds->rows as $row)
+          foreach ($ds->rows as $row)
           {
             $item = $this->products_model->get($row->product_code);
 
             $item = empty($item) ? $this->products_model->get_by_old_code($row->product_code) : $item;
 
-            if( ! empty($item))
+            if (! empty($item))
             {
-              if($item->active == 1)
+              if ($item->active == 1)
               {
                 //---- สต็อกคงเหลือในคลัง
                 $sell_stock = $this->stock_model->get_sell_stock($item->code, $order->warehouse_code);
@@ -286,28 +286,29 @@ class Orders extends PS_Controller
     //----- Attribute Grid By Clicking image
     $model = $this->product_model_model->get(trim($this->input->get('model_code')));
 
-    if( ! empty($model))
+    if (! empty($model))
     {
-      if($model->active)
+      if ($model->active)
       {
         $warehouse = get_null($this->input->get('warehouse_code'));
         $zone = get_null($this->input->get('zone_code'));
         $view = $this->input->get('isView') == '0' ? FALSE : TRUE;
         $table = $this->getOrderGrid($model->code, $view, $warehouse, $zone);
-        $tableWidth	= $this->products_model->countAttribute($model->code) == 1 ? 600 : $this->getOrderTableWidth($model->code);
+        $tableWidth  = $this->products_model->countAttribute($model->code) == 1 ? 600 : $this->getOrderTableWidth($model->code);
 
-        if($table == 'notfound') {
+        if ($table == 'notfound')
+        {
           $sc = FALSE;
           $this->error = "not found";
         }
         else
         {
-          $tbs = '<table class="table table-bordered border-1" style="min-width:'.$tableWidth.'px;">';
+          $tbs = '<table class="table table-bordered border-1" style="min-width:' . $tableWidth . 'px;">';
           $tbe = '</table>';
           $ds = array(
             'status' => 'success',
             'message' => NULL,
-            'table' => $tbs.$table.$tbe,
+            'table' => $tbs . $table . $tbe,
             'tableWidth' => $tableWidth + 20,
             'modelCode' => $model->code,
             'modelName' => $model->name
@@ -340,9 +341,9 @@ class Orders extends PS_Controller
     $auz = getConfig('ALLOW_UNDER_ZERO') ? TRUE : FALSE;
     $item = $this->products_model->get($item_code);
 
-    if( ! empty($item))
+    if (! empty($item))
     {
-      if(! is_array($item))
+      if (! is_array($item))
       {
         $qty = ($item->count_stock == 1 &&  ! $auz) ? ($item->active == 1 ? $this->showStock($this->get_sell_stock($item->code, $warehouse_code)) : 0) : ($item->active == 1 ? 1000000 : 0);
         $sc = "success | {$item_code} | {$qty}";
@@ -350,14 +351,13 @@ class Orders extends PS_Controller
       else
       {
         $this->error = "รหัสซ้ำ ";
-        foreach($item as $rs)
+        foreach ($item as $rs)
         {
           $this->error .= " :{$rs->code}";
         }
 
         echo "Error : {$this->error} | {$item_code}";
       }
-
     }
     else
     {
@@ -369,178 +369,176 @@ class Orders extends PS_Controller
 
 
   public function getOrderGrid($model_code, $view = FALSE, $warehouse = NULL, $zone = NULL)
-	{
-		$sc = '';
+  {
+    $sc = '';
     $model = $this->product_model_model->get($model_code);
-    if( ! empty($model))
+    if (! empty($model))
     {
-      if($model->active)
+      if ($model->active)
       {
         $isVisual = FALSE;
-    		$attrs = $this->getAttribute($model->code);
+        $attrs = $this->getAttribute($model->code);
 
-    		if( count($attrs) == 1  )
-    		{
-    			$sc .= $this->orderGridOneAttribute($model, $attrs[0], $isVisual, $view, $warehouse, $zone);
-    		}
-    		else if( count( $attrs ) == 2 )
-    		{
-    			$sc .= $this->orderGridTwoAttribute($model, $isVisual, $view, $warehouse, $zone);
-    		}
+        if (count($attrs) == 1)
+        {
+          $sc .= $this->orderGridOneAttribute($model, $attrs[0], $isVisual, $view, $warehouse, $zone);
+        }
+        else if (count($attrs) == 2)
+        {
+          $sc .= $this->orderGridTwoAttribute($model, $isVisual, $view, $warehouse, $zone);
+        }
       }
       else
       {
         $sc = 'Disactive';
       }
-
     }
     else
     {
       $sc = 'notfound';
     }
 
-		return $sc;
-	}
+    return $sc;
+  }
 
 
   public function showStock($qty)
-	{
-		return $this->filter == 0 ? $qty : ($this->filter < $qty ? $this->filter : $qty);
-	}
+  {
+    return $this->filter == 0 ? $qty : ($this->filter < $qty ? $this->filter : $qty);
+  }
 
 
   public function orderGridOneAttribute($model, $attr, $isVisual, $view, $warehouse = NULL, $zone = NULL)
-	{
+  {
     $auz = getConfig('ALLOW_UNDER_ZERO');
-    if($auz == 1)
+    if ($auz == 1)
     {
       $isVisual = TRUE;
     }
-		$sc 		= '';
-		$data 	= $attr == 'color' ? $this->getAllColors($model->code) : $this->getAllSizes($model->code);
-		$items	= $this->products_model->get_model_items($model->code);
-		//$sc 	 .= "<table class='table table-bordered'>";
-		$i 		  = 0;
+    $sc     = '';
+    $data   = $attr == 'color' ? $this->getAllColors($model->code) : $this->getAllSizes($model->code);
+    $items  = $this->products_model->get_model_items($model->code);
+    //$sc 	 .= "<table class='table table-bordered'>";
+    $i       = 0;
 
-    foreach($items as $item )
+    foreach ($items as $item)
     {
-      $id_attr	= $item->size_code === NULL OR $item->size_code === '' ? $item->color_code : $item->size_code;
-      $sc 	.= $i%2 == 0 ? '<tr>' : '';
-      $active	= $item->active == 0 ? 'Disactive' : ( $item->can_sell == 0 ? 'Not for sell' : ( $item->is_deleted == 1 ? 'Deleted' : TRUE ) );
-      $stock	= $isVisual === FALSE ? ( $active == TRUE ? $this->showStock( $this->stock_model->get_stock($item->code) )  : 0 ) : 0; //---- สต็อกทั้งหมดทุกคลัง
-			$qty 		= $isVisual === FALSE ? ( $active == TRUE ? $this->showStock( $this->get_sell_stock($item->code, $warehouse, $zone) ) : 0 ) : FALSE; //--- สต็อกที่สั่งซื้อได้
-			$disabled  = $isVisual === TRUE  && $active == TRUE ? '' : ( ($active !== TRUE OR $qty < 1 ) ? 'disabled' : '');
+      $id_attr  = $item->size_code === NULL or $item->size_code === '' ? $item->color_code : $item->size_code;
+      $sc   .= $i % 2 == 0 ? '<tr>' : '';
+      $active  = $item->active == 0 ? 'Disactive' : ($item->can_sell == 0 ? 'Not for sell' : ($item->is_deleted == 1 ? 'Deleted' : TRUE));
+      $stock  = $isVisual === FALSE ? ($active == TRUE ? $this->showStock($this->stock_model->get_stock($item->code))  : 0) : 0; //---- สต็อกทั้งหมดทุกคลัง
+      $qty     = $isVisual === FALSE ? ($active == TRUE ? $this->showStock($this->get_sell_stock($item->code, $warehouse, $zone)) : 0) : FALSE; //--- สต็อกที่สั่งซื้อได้
+      $disabled  = $isVisual === TRUE  && $active == TRUE ? '' : (($active !== TRUE or $qty < 1) ? 'disabled' : '');
 
-      if( $qty < 1 && $active === TRUE )
-			{
-				$txt = '<p class="pull-right red">Sold out</p>';
-			}
-			else if( $qty > 0 && $active === TRUE )
-			{
-				$txt = '<p class="pull-right green">'. $qty .'  in stock</p>';
-			}
-			else
-			{
-				$txt = $active === TRUE ? '' : '<p class="pull-right blue">'.$active.'</p>';
-			}
-
-      $limit		= $qty === FALSE ? 1000000 : $qty;
-      $code = $attr == 'color' ? $item->color_code : $item->size_code;
-
-			$sc 	.= '<td class="middle" style="border-right:0px;">';
-			$sc 	.= '<strong>' .	$code.' ('.$data[$code].')' . '</strong>';
-			$sc 	.= '</td>';
-
-			$sc 	.= '<td class="middle" class="one-attribute">';
-			$sc 	.= $isVisual === FALSE ? '<center><span class="font-size-10 blue">('.($stock < 0 ? 0 : $stock).')</span></center>':'';
-
-      if( $view === FALSE )
+      if ($qty < 1 && $active === TRUE)
       {
-        $sc 	.= '<input type="number" class="form-control input-sm order-grid display-block"
-        data-sku="'.$item->code.'" data-limit="'.$limit.'" data-countstock="'.$item->count_stock.'"
-        name="qty[0]['.$item->code.']" id="qty_'.$item->code.'" '.$disabled.' />';
+        $txt = '<p class="pull-right red">Sold out</p>';
+      }
+      else if ($qty > 0 && $active === TRUE)
+      {
+        $txt = '<p class="pull-right green">' . $qty . '  in stock</p>';
+      }
+      else
+      {
+        $txt = $active === TRUE ? '' : '<p class="pull-right blue">' . $active . '</p>';
       }
 
-      $sc 	.= 	'<center>';
+      $limit    = $qty === FALSE ? 1000000 : $qty;
+      $code = $attr == 'color' ? $item->color_code : $item->size_code;
+
+      $sc   .= '<td class="middle" style="border-right:0px;">';
+      $sc   .= '<strong>' .  $code . ' (' . $data[$code] . ')' . '</strong>';
+      $sc   .= '</td>';
+
+      $sc   .= '<td class="middle" class="one-attribute">';
+      $sc   .= $isVisual === FALSE ? '<center><span class="font-size-10 blue">(' . ($stock < 0 ? 0 : $stock) . ')</span></center>' : '';
+
+      if ($view === FALSE)
+      {
+        $sc   .= '<input type="number" class="form-control input-sm order-grid display-block"
+        data-sku="' . $item->code . '" data-limit="' . $limit . '" data-countstock="' . $item->count_stock . '"
+        name="qty[0][' . $item->code . ']" id="qty_' . $item->code . '" ' . $disabled . ' />';
+      }
+
+      $sc   .=   '<center>';
       $sc   .= '<span class="font-size-10">';
-      $sc   .= $qty === FALSE && $active === TRUE ? '' : ( ($qty < 1 || $active !== TRUE ) ? $txt : $qty);
+      $sc   .= $qty === FALSE && $active === TRUE ? '' : (($qty < 1 || $active !== TRUE) ? $txt : $qty);
       $sc   .= '</span></center>';
-			$sc 	.= '</td>';
+      $sc   .= '</td>';
 
-			$i++;
+      $i++;
 
-			$sc 	.= $i%2 == 0 ? '</tr>' : '';
-
+      $sc   .= $i % 2 == 0 ? '</tr>' : '';
     }
 
 
-		//$sc	.= "</table>";
+    //$sc	.= "</table>";
 
-		return $sc;
-	}
+    return $sc;
+  }
 
 
   public function orderGridTwoAttribute($model, $isVisual, $view, $warehouse = NULL, $zone = NULL)
   {
     $auz = getConfig('ALLOW_UNDER_ZERO');
-    if($auz == 1)
+    if ($auz == 1)
     {
       $isVisual = $view === TRUE ? $isVisual : TRUE;
     }
 
-    $colors	= $this->getAllColors($model->code);
-    $sizes 	= $this->getAllSizes($model->code);
-    $sc 		= '';
+    $colors  = $this->getAllColors($model->code);
+    $sizes   = $this->getAllSizes($model->code);
+    $sc     = '';
     //$sc 		.= '<table class="table table-bordered">';
-    $sc 		.= $this->gridHeader($colors);
+    $sc     .= $this->gridHeader($colors);
 
-    foreach( $sizes as $size_code => $size )
+    foreach ($sizes as $size_code => $size)
     {
       $bg_color = '';
-      $sc 	.= '<tr style="font-size:12px; '.$bg_color.'">';
-      $sc 	.= '<td class="text-center middle fix-size" scope="row"><strong>'.$size_code.'</strong></td>';
+      $sc   .= '<tr style="font-size:12px; ' . $bg_color . '">';
+      $sc   .= '<td class="text-center middle fix-size" scope="row"><strong>' . $size_code . '</strong></td>';
 
-      foreach( $colors as $color_code => $color )
+      foreach ($colors as $color_code => $color)
       {
         $item = $this->products_model->get_item_by_color_and_size($model->code, $color_code, $size_code);
 
-        if( !empty($item) )
+        if (!empty($item))
         {
-          $active	= $item->active == 0 ? 'Disactive' : TRUE;
+          $active  = $item->active == 0 ? 'Disactive' : TRUE;
 
-          $stock	= $isVisual === FALSE ? ( $active == TRUE ? $this->showStock( $this->stock_model->get_stock($item->code) )  : 0 ) : 0; //---- สต็อกทั้งหมดทุกคลัง
-          $qty = $isVisual === FALSE ? ( $active == TRUE ? $this->showStock( $this->get_sell_stock($item->code, $warehouse, $zone) ) : 0 ) : FALSE; //--- สต็อกที่สั่งซื้อได้
-          $disabled  = $isVisual === TRUE  && $active == TRUE ? '' : ( ($active !== TRUE OR $qty < 1 ) ? 'disabled' : '');
+          $stock  = $isVisual === FALSE ? ($active == TRUE ? $this->showStock($this->stock_model->get_stock($item->code))  : 0) : 0; //---- สต็อกทั้งหมดทุกคลัง
+          $qty = $isVisual === FALSE ? ($active == TRUE ? $this->showStock($this->get_sell_stock($item->code, $warehouse, $zone)) : 0) : FALSE; //--- สต็อกที่สั่งซื้อได้
+          $disabled  = $isVisual === TRUE  && $active == TRUE ? '' : (($active !== TRUE or $qty < 1) ? 'disabled' : '');
 
-          if( $qty < 1 && $active === TRUE )
+          if ($qty < 1 && $active === TRUE)
           {
             $txt = '<span class="font-size-12 red">Sold out</span>';
           }
           else
           {
-            $txt = $active === TRUE ? '' : '<span class="font-size-12 blue">'.$active.'</span>';
+            $txt = $active === TRUE ? '' : '<span class="font-size-12 blue">' . $active . '</span>';
           }
 
-          $available = $qty === FALSE && $active === TRUE ? '' : ( ($qty < 1 || $active !== TRUE ) ? $txt : number($qty));
-          $limit		= $qty === FALSE ? 1000000 : $qty;
+          $available = $qty === FALSE && $active === TRUE ? '' : (($qty < 1 || $active !== TRUE) ? $txt : number($qty));
+          $limit    = $qty === FALSE ? 1000000 : $qty;
 
 
-          $sc 	.= '<td class="order-grid">';
-          $sc .= $view === TRUE ? '<center><span <span class="font-size-10" style="color:#ccc;">'.$color_code.'-'.$size_code.'</span></center>' : '';
-          $sc 	.= $isVisual === FALSE ? '<center><span class="font-size-10 blue">('.number($stock).')</span></center>' : '';
+          $sc   .= '<td class="order-grid">';
+          $sc .= $view === TRUE ? '<center><span <span class="font-size-10" style="color:#ccc;">' . $color_code . '-' . $size_code . '</span></center>' : '';
+          $sc   .= $isVisual === FALSE ? '<center><span class="font-size-10 blue">(' . number($stock) . ')</span></center>' : '';
 
-          if( $view === FALSE )
+          if ($view === FALSE)
           {
-            $sc .= '<input type="number" min="1" max="'.$limit.'" ';
+            $sc .= '<input type="number" min="1" max="' . $limit . '" ';
             $sc .= 'class="form-control text-center order-grid" ';
-            $sc .= 'name="qty['.$item->color_code.']['.$item->code.']" ';
-            $sc .= 'id="qty_'.$item->code.'" ';
-            $sc .= 'data-sku="'.$item->code.'" data-limit="'.$limit.'" data-countstock="'.$item->count_stock.'" ';
-            $sc .= 'placeholder="'.$color_code.'-'.$size_code.'" '.$limit.'" '.$disabled.' />';
+            $sc .= 'name="qty[' . $item->color_code . '][' . $item->code . ']" ';
+            $sc .= 'id="qty_' . $item->code . '" ';
+            $sc .= 'data-sku="' . $item->code . '" data-limit="' . $limit . '" data-countstock="' . $item->count_stock . '" ';
+            $sc .= 'placeholder="' . $color_code . '-' . $size_code . '" ' . $limit . '" ' . $disabled . ' />';
           }
 
-          $sc 	.= $isVisual === FALSE ? '<center>'.$available.'</center>' : '';
-          $sc 	.= '</td>';
+          $sc   .= $isVisual === FALSE ? '<center>' . $available . '</center>' : '';
+          $sc   .= '</td>';
         }
         else
         {
@@ -560,12 +558,12 @@ class Orders extends PS_Controller
     $sc = array();
     $color = $this->products_model->count_color($model_code);
     $size  = $this->products_model->count_size($model_code);
-    if( $color > 0 )
+    if ($color > 0)
     {
       $sc[] = "color";
     }
 
-    if( $size > 0 )
+    if ($size > 0)
     {
       $sc[] = "size";
     }
@@ -579,9 +577,9 @@ class Orders extends PS_Controller
     $sc .= '<tr class="font-size-12">';
     $sc .= '<th class="fix-width-80 fix-size fix-header" style="z-index:100">&nbsp;</th>';
 
-    foreach( $colors as $code => $name )
+    foreach ($colors as $code => $name)
     {
-      $sc .= '<th class="text-center middle fix-header" style="width:80px; white-space:normal;">'.$code . '<br/>'. $name.'</th>';
+      $sc .= '<th class="text-center middle fix-header" style="width:80px; white-space:normal;">' . $code . '<br/>' . $name . '</th>';
     }
 
     $sc .= '</tr>';
@@ -592,34 +590,34 @@ class Orders extends PS_Controller
 
 
   public function getAllColors($model_code)
-	{
-		$sc = array();
+  {
+    $sc = array();
     $colors = $this->products_model->get_all_colors($model_code);
-    if($colors !== FALSE)
+    if ($colors !== FALSE)
     {
-      foreach($colors as $color)
+      foreach ($colors as $color)
       {
         $sc[$color->code] = $color->name;
       }
     }
 
     return $sc;
-	}
+  }
 
 
   public function getAllSizes($model_code)
-	{
-		$sc = array();
-		$sizes = $this->products_model->get_all_sizes($model_code);
-		if( $sizes !== FALSE )
-		{
-      foreach($sizes as $size)
+  {
+    $sc = array();
+    $sizes = $this->products_model->get_all_sizes($model_code);
+    if ($sizes !== FALSE)
+    {
+      foreach ($sizes as $size)
       {
         $sc[$size->code] = $size->name;
       }
-		}
-		return $sc;
-	}
+    }
+    return $sc;
+  }
 
 
   public function getSizeColor($size_code)
@@ -636,7 +634,7 @@ class Orders extends PS_Controller
       '7L' => '#ABA9DF'
     );
 
-    if(isset($colors[$size_code]))
+    if (isset($colors[$size_code]))
     {
       return $colors[$size_code];
     }
@@ -651,7 +649,7 @@ class Orders extends PS_Controller
     $tdWidth = 80;  //----- แต่ละช่อง
     $padding = 80; //----- สำหรับช่องแสดงไซส์
     $color = $this->products_model->count_color($model_code);
-    if($color > 0)
+    if ($color > 0)
     {
       $sc = $color * $tdWidth + $padding;
     }
@@ -667,16 +665,16 @@ class Orders extends PS_Controller
     $M = date('m', strtotime($date));
     $prefix = getConfig('PREFIX_ORDER');
     $run_digit = getConfig('RUN_DIGIT_ORDER');
-    $pre = $prefix .'-'.$Y.$M;
+    $pre = $prefix . '-' . $Y . $M;
     $code = $this->orders_model->get_max_code($pre);
-    if(! is_null($code))
+    if (! is_null($code))
     {
-      $run_no = mb_substr($code, ($run_digit*-1), NULL, 'UTF-8') + 1;
-      $new_code = $prefix . '-' . $Y . $M . sprintf('%0'.$run_digit.'d', $run_no);
+      $run_no = mb_substr($code, ($run_digit * -1), NULL, 'UTF-8') + 1;
+      $new_code = $prefix . '-' . $Y . $M . sprintf('%0' . $run_digit . 'd', $run_no);
     }
     else
     {
-      $new_code = $prefix . '-' . $Y . $M . sprintf('%0'.$run_digit.'d', '001');
+      $new_code = $prefix . '-' . $Y . $M . sprintf('%0' . $run_digit . 'd', '001');
     }
 
     return $new_code;
@@ -691,9 +689,9 @@ class Orders extends PS_Controller
     $order = $this->orders_model->get($code);
     $order->customer_name = $this->customers_model->get_name($order->customer_code);
     $details = $this->orders_model->get_order_details($code);
-    if( ! empty($details))
+    if (! empty($details))
     {
-      foreach($details as $rs)
+      foreach ($details as $rs)
       {
         $rs->barcode = $this->products_model->get_barcode($rs->product_code);
       }
@@ -713,7 +711,7 @@ class Orders extends PS_Controller
     $ordered = $this->orders_model->get_reserv_stock($item_code, $warehouse, $zone);
     $reserv_stock = $this->reserv_stock_model->get_reserv_stock($item_code, $warehouse);
     $availableStock = $sell_stock - $ordered - $reserv_stock;
-		return $availableStock < 0 ? 0 : $availableStock;
+    return $availableStock < 0 ? 0 : $availableStock;
   }
 
 
@@ -722,7 +720,7 @@ class Orders extends PS_Controller
     $sc = "no data found";
     $order = $this->orders_model->get($order_code);
     $details = $this->orders_model->get_order_details($order_code);
-    if($details != FALSE )
+    if ($details != FALSE)
     {
       $no = 1;
       $total_qty = 0;
@@ -730,20 +728,20 @@ class Orders extends PS_Controller
       $total_amount = 0;
       $total_order = 0;
       $ds = array();
-      foreach($details as $rs)
+      foreach ($details as $rs)
       {
         $arr = array(
-          "id"		=> $rs->id,
-          "no"	=> $no,
-          "imageLink"	=> get_product_image($rs->product_code, 'mini'),
-          "productCode"	=> $rs->product_code,
-          "productName"	=> $rs->product_name,
+          "id"    => $rs->id,
+          "no"  => $no,
+          "imageLink"  => get_product_image($rs->product_code, 'mini'),
+          "productCode"  => $rs->product_code,
+          "productName"  => $rs->product_name,
           "cost" => number($rs->cost, 2),
-          "price"	=> number($rs->price, 2),
+          "price"  => number($rs->price, 2),
           "priceLabel" => number($rs->price, 2),
-          "qty"	=> floatval($rs->qty),
-          "discount"	=> discountLabel($rs->discount1, $rs->discount2, $rs->discount3),
-          "amount"	=> number_format($rs->total_amount, 2),
+          "qty"  => floatval($rs->qty),
+          "discount"  => discountLabel($rs->discount1, $rs->discount2, $rs->discount3),
+          "amount"  => number_format($rs->total_amount, 2),
           "is_count" => intval($rs->is_count)
         );
 
@@ -755,22 +753,21 @@ class Orders extends PS_Controller
         $no++;
       }
 
-      $netAmount = ( $total_amount - $order->bDiscAmount ) + $order->shipping_fee + $order->service_fee;
+      $netAmount = ($total_amount - $order->bDiscAmount) + $order->shipping_fee + $order->service_fee;
 
       $arr = array(
-            "total_qty" => number($total_qty),
-            "order_amount" => number($total_order, 2),
-            "total_discount" => number($total_discount, 2),
-            "shipping_fee"	=> number($order->shipping_fee,2),
-            "service_fee"	=> number($order->service_fee, 2),
-            "total_amount" => number($total_amount, 2),
-            "net_amount"	=> number($netAmount,2)
-          );
+        "total_qty" => number($total_qty),
+        "order_amount" => number($total_order, 2),
+        "total_discount" => number($total_discount, 2),
+        "shipping_fee"  => number($order->shipping_fee, 2),
+        "service_fee"  => number($order->service_fee, 2),
+        "total_amount" => number($total_amount, 2),
+        "net_amount"  => number($netAmount, 2)
+      );
       array_push($ds, $arr);
       $sc = json_encode($ds);
     }
     echo $sc;
-
   }
 
 
@@ -779,7 +776,7 @@ class Orders extends PS_Controller
   {
     $order_code = $this->input->post('order_code');
     $ship_code  = $this->input->post('shipping_code');
-    if($order_code && $ship_code)
+    if ($order_code && $ship_code)
     {
       $rs = $this->orders_model->update_shipping_code($order_code, $ship_code);
       echo $rs === TRUE ? 'success' : 'fail';
@@ -794,11 +791,11 @@ class Orders extends PS_Controller
 
     $ds = json_decode($this->input->post('data'));
 
-    if( ! empty($ds) && ! empty($ds->order_code) && ! empty($ds->name) && ! empty($ds->address))
+    if (! empty($ds) && ! empty($ds->order_code) && ! empty($ds->name) && ! empty($ds->address))
     {
       $adr = $this->address_model->get_ship_to_address($ds->order_code);
 
-      if(empty($adr))
+      if (empty($adr))
       {
         $arr = array(
           'order_code' => $ds->order_code,
@@ -811,7 +808,7 @@ class Orders extends PS_Controller
           'phone' => get_null($ds->phone)
         );
 
-        if( ! $this->address_model->add_shipping_address($arr))
+        if (! $this->address_model->add_shipping_address($arr))
         {
           $sc = FALSE;
           set_error('insert');
@@ -829,7 +826,7 @@ class Orders extends PS_Controller
           'phone' => get_null($ds->phone)
         );
 
-        if( ! $this->address_model->update_shipping_address($adr->id, $arr))
+        if (! $this->address_model->update_shipping_address($adr->id, $arr))
         {
           $sc = FALSE;
           set_error('update');
@@ -850,189 +847,144 @@ class Orders extends PS_Controller
   {
     $sc = TRUE;
 
-		$customer_code = trim($this->input->post('customer_code'));
-		$customer_ref = trim($this->input->post('customer_ref'));
+    $customer_code = trim($this->input->post('customer_code'));
+    $customer_ref = trim($this->input->post('customer_ref'));
 
-    if( ! empty($customer_code) OR !empty($customer_ref))
+    if (! empty($customer_code) or !empty($customer_ref))
     {
-			$ds = array();
-			$this->load->model('address/address_model');
-			$adrs = empty($customer_ref) ? $this->address_model->get_ship_to_address($customer_code) : $this->address_model->get_shipping_address($customer_ref);
-			if( ! empty($adrs))
-			{
-				foreach($adrs as $rs)
-				{
-					$arr = array(
-						'id' => $rs->id,
-						'name' => $rs->name,
-						'address' => $rs->address.' '.$rs->sub_district.' '.$rs->district.' '.$rs->province.' '.$rs->postcode.' '.$rs->country,
-						'phone' => $rs->phone,
-						'email' => $rs->email,
-						'alias' => $rs->alias,
-						'default' => $rs->is_default == 1 ? 1 : ''
-					);
-					array_push($ds, $arr);
-				}
-			}
-			else
-			{
-				$sc = FALSE;
-			}
+      $ds = array();
+      $this->load->model('address/address_model');
+      $adrs = empty($customer_ref) ? $this->address_model->get_ship_to_address($customer_code) : $this->address_model->get_shipping_address($customer_ref);
+      if (! empty($adrs))
+      {
+        foreach ($adrs as $rs)
+        {
+          $arr = array(
+            'id' => $rs->id,
+            'name' => $rs->name,
+            'address' => $rs->address . ' ' . $rs->sub_district . ' ' . $rs->district . ' ' . $rs->province . ' ' . $rs->postcode . ' ' . $rs->country,
+            'phone' => $rs->phone,
+            'email' => $rs->email,
+            'alias' => $rs->alias,
+            'default' => $rs->is_default == 1 ? 1 : ''
+          );
+          array_push($ds, $arr);
+        }
+      }
+      else
+      {
+        $sc = FALSE;
+      }
     }
 
     echo $sc === TRUE ? json_encode($ds) : 'noaddress';
   }
 
 
-	public function set_sender()
-	{
-		$sc = TRUE;
-		$order_code = trim($this->input->post('order_code'));
-		$id_sender = trim($this->input->post('id_sender'));
+  public function set_sender()
+  {
+    $sc = TRUE;
+    $order_code = trim($this->input->post('order_code'));
+    $id_sender = trim($this->input->post('id_sender'));
 
-		$arr = array(
-			'id_sender' => $id_sender
-		);
+    $arr = array(
+      'id_sender' => $id_sender
+    );
 
-		if(! $this->orders_model->update($order_code, $arr))
-		{
-			$sc = FALSE;
-			$this->error = "Update failed";
-		}
+    if (! $this->orders_model->update($order_code, $arr))
+    {
+      $sc = FALSE;
+      $this->error = "Update failed";
+    }
 
-		echo $sc === TRUE ? 'success' : $this->error;
-	}
+    echo $sc === TRUE ? 'success' : $this->error;
+  }
 
 
   public function order_state_change()
   {
     $sc = TRUE;
 
-    if($this->input->post('order_code'))
+    if ($this->input->post('order_code'))
     {
       $code = $this->input->post('order_code');
       $state = $this->input->post('state');
       $order = $this->orders_model->get($code);
       $reason_id = $this->input->post('reason_id');
-			$reason = $this->input->post('cancle_reason');
+      $reason = $this->input->post('cancle_reason');
       $force_cancel = $this->input->post('force_cancel') == 1 ? 1 : 0;
-      $uat = is_true(getConfig('IS_UAT'));
-
-      if(! empty($order))
+      
+      if (! empty($order))
       {
-        //--- ถ้าเป็นเบิกแปรสภาพ จะมีการผูกสินค้าไว้
-        if($order->role == 'T')
+        $this->db->trans_begin();
+        //--- ถ้าเปิดบิลแล้ว
+        if ($order->state == 8)
         {
-          $this->load->model('inventory/transform_model');
-          //--- หากมีการรับสินค้าที่ผูกไว้แล้วจะไม่อนุญาติให้เปลี่ยนสถานะใดๆ
-          $is_received = $this->transform_model->is_received($code);
-
-          if($is_received === TRUE)
+          if ($state < 8)
           {
-            echo 'ใบเบิกมีการรับสินค้าแล้วไม่อนุญาติให้ย้อนสถานะ';
-						exit;
-          }
-        }
-
-        //--- ถ้าเป็นยืมสินค้า
-        if($order->role == 'L')
-        {
-          $this->load->model('inventory/lend_model');
-          //--- หากมีการรับสินค้าที่ผูกไว้แล้วจะไม่อนุญาติให้เปลี่ยนสถานะใดๆ
-          $is_received = $this->lend_model->is_received($code);
-          if($is_received === TRUE)
-          {
-            echo 'ใบเบิกมีการรับคืนสินค้าแล้วไม่อนุญาติให้ย้อนสถานะ';
-						exit;
-          }
-        }
-
-        if($order->role == 'P')
-        {
-          $this->load->model('masters/sponsor_budget_model');
-          $this->load->model('inventory/invoice_model');
-          $sold_amount = $this->invoice_model->get_billed_amount($order->code);
-        }
-
-
-        if($sc === TRUE)
-        {
-          $this->db->trans_begin();
-          //--- ถ้าเปิดบิลแล้ว
-          if($sc === TRUE && $order->state == 8)
-          {
-            if($state < 8)
-            {
-              if( ! $this->roll_back_action($code, $order->role) )
-              {
-                $sc = FALSE;
-              }
-              else
-              {
-                if($order->role == 'P')
-                {
-                  $this->sponsor_budget_model->rollback_used($order->budget_id, $sold_amount);
-                }
-              }
-            }
-            else if($state == 9)
-            {
-              if(! $this->cancle_order($code, $order->role, $order->state, $reason, $reason_id, $force_cancel) )
-              {
-                $sc = FALSE;
-              }
-            }
-          }
-          else if($sc === TRUE && $order->state != 8)
-          {
-            if($state == 9)
-            {
-              if(! $this->cancle_order($code, $order->role, $order->state, $reason, $reason_id, $force_cancel) )
-              {
-                $sc = FALSE;
-              }
-            }
-          }
-
-          if($sc === TRUE)
-          {
-            $rs = $this->orders_model->change_state($code, $state);
-
-            if($rs)
-            {
-              $arr = array(
-                'order_code' => $code,
-                'state' => $state,
-                'update_user' => $this->_user->uname
-              );
-
-              if(! $this->order_state_model->add_state($arr) )
-              {
-                $sc = FALSE;
-                $this->error = "Add state failed";
-              }
-            }
-            else
+            if (! $this->roll_back_action($code))
             {
               $sc = FALSE;
-              $this->error = "เปลี่ยนสถานะไม่สำเร็จ";
             }
           }
-
-          if($sc === TRUE)
+          else if ($state == 9)
           {
-            $this->db->trans_commit();
-
-            if(is_true(getConfig('NS_OB_INTERFACE')))
+            if (! $this->cancle_order($code, $order->state, $reason, $reason_id))
             {
-              $this->load->library('ns_ob_api');
-              $this->ns_ob_api->update_status($code);
+              $sc = FALSE;
+            }
+          }
+        }
+
+        if ($order->state != 8)
+        {
+          if ($state == 9)
+          {
+            if (! $this->cancle_order($code, $order->state, $reason, $reason_id))
+            {
+              $sc = FALSE;
+            }
+          }
+        }
+
+        if ($sc === TRUE)
+        {
+          $rs = $this->orders_model->change_state($code, $state);
+
+          if ($rs)
+          {
+            $arr = array(
+              'order_code' => $code,
+              'state' => $state,
+              'update_user' => $this->_user->uname
+            );
+
+            if (! $this->order_state_model->add_state($arr))
+            {
+              $sc = FALSE;
+              $this->error = "Add state failed";
             }
           }
           else
           {
-            $this->db->trans_rollback();
+            $sc = FALSE;
+            $this->error = "เปลี่ยนสถานะไม่สำเร็จ";
           }
+        }
+
+        if ($sc === TRUE)
+        {
+          $this->db->trans_commit();
+
+          if (is_true(getConfig('NS_API')) && is_true(getConfig('NS_OB_INTERFACE')))
+          {
+            $this->load->library('ns_ob_api');
+            $this->ns_ob_api->update_status($code);
+          }
+        }
+        else
+        {
+          $this->db->trans_rollback();
         }
       }
       else
@@ -1051,34 +1003,30 @@ class Orders extends PS_Controller
   } //--- order_state_change
 
 
-  public function roll_back_action($code, $role)
+  public function roll_back_action($code)
   {
     $this->load->model('inventory/movement_model');
     $this->load->model('inventory/buffer_model');
     $this->load->model('inventory/cancle_model');
-    $this->load->model('inventory/invoice_model');
-    $this->load->model('inventory/transform_model');
-    $this->load->model('inventory/transfer_model');
-    $this->load->model('inventory/lend_model');
+    $this->load->model('inventory/invoice_model');    
     $this->load->model('inventory/delivery_order_model');
 
     $sc = TRUE;
-    $order = $this->orders_model->get($code);
-
+    
     //---- set is_complete = 0
-    if( ! $this->orders_model->un_complete($code) )
+    if (! $this->orders_model->un_complete($code))
     {
       $sc = FALSE;
       $this->error = "Uncomplete details failed";
     }
 
-    if($sc === TRUE)
+    if ($sc === TRUE)
     {
       $arr = array(
         'is_exported' => 0
       );
 
-      if(! $this->orders_model->update($code, $arr))
+      if (! $this->orders_model->update($code, $arr))
       {
         $sc = FALSE;
         $this->error = "Clear Inv code failed";
@@ -1086,9 +1034,9 @@ class Orders extends PS_Controller
     }
 
     //---- move cancle product back to  buffer
-    if($sc === TRUE)
+    if ($sc === TRUE)
     {
-      if(! $this->cancle_model->restore_buffer($code) )
+      if (! $this->cancle_model->restore_buffer($code))
       {
         $sc = FALSE;
         $this->error = "Restore cancle failed";
@@ -1096,119 +1044,66 @@ class Orders extends PS_Controller
     }
 
     //--- remove movement
-    if($sc === TRUE)
+    if ($sc === TRUE)
     {
-      if(! $this->movement_model->drop_movement($code) )
+      if (! $this->movement_model->drop_movement($code))
       {
         $sc = FALSE;
         $this->error = "Drop movement failed";
       }
     }
 
-
-    if($sc === TRUE)
+    if ($sc === TRUE)
     {
       //--- restore sold product back to buffer
       $sold = $this->invoice_model->get_details($code);
 
-      if( ! empty($sold))
+      if (! empty($sold))
       {
-        if($role == 'T' OR $role == 'Q' OR $role == 'C' OR $role == 'N' OR $role == 'L')
+        foreach ($sold as $rs)
         {
-          foreach($sold as $rs)
-          {
-            if($rs->is_count == 1)
-            {
-              $stock = $this->stock_model->get_stock_zone($order->zone_code, $rs->product_code);
+          if ($sc === FALSE) break;
 
-              if($stock < $rs->qty)
+          if ($rs->is_count == 1)
+          {
+            //---- restore_buffer
+            if ($this->buffer_model->is_exists($rs->reference, $rs->product_code, $rs->zone_code, $rs->order_detail_id))
+            {
+              if (! $this->buffer_model->update($rs->reference, $rs->product_code, $rs->zone_code, $rs->qty, $rs->order_detail_id))
               {
                 $sc = FALSE;
-                $this->error = "สต็อกคงเหลือในโซนไม่พอให้ย้อนสถานะ <br/>Zone : {$order->zone_code} <br/>SKU : {$rs->product_code} <br/>Qty : ".round($rs->qty, 2)."/{$stock}";
+                $this->error = "Restore buffer (update) failed";
+              }
+            }
+            else
+            {
+              $ds = array(
+                'order_code' => $rs->reference,
+                'product_code' => $rs->product_code,
+                'warehouse_code' => $rs->warehouse_code,
+                'zone_code' => $rs->zone_code,
+                'qty' => $rs->qty,
+                'user' => $rs->user,
+                'order_detail_id' => $rs->order_detail_id
+              );
+
+              if (! $this->buffer_model->add($ds))
+              {
+                $sc = FALSE;
+                $this->error = "Restore buffer (add) failed";
               }
             }
           }
-        }
 
-        if($sc === TRUE)
-        {
-          foreach($sold as $rs)
+          if ($sc === TRUE)
           {
-            if($sc === FALSE) { break; }
-
-            if($rs->is_count == 1)
+            if (!$this->invoice_model->drop_sold($rs->id))
             {
-              //---- restore_buffer
-              if($this->buffer_model->is_exists($rs->reference, $rs->product_code, $rs->zone_code, $rs->order_detail_id) === TRUE)
-              {
-                if(! $this->buffer_model->update($rs->reference, $rs->product_code, $rs->zone_code, $rs->qty, $rs->order_detail_id))
-                {
-                  $sc = FALSE;
-                  $this->error = "Restore buffer (update) failed";
-                }
-              }
-              else
-              {
-                $ds = array(
-                  'order_code' => $rs->reference,
-                  'product_code' => $rs->product_code,
-                  'warehouse_code' => $rs->warehouse_code,
-                  'zone_code' => $rs->zone_code,
-                  'qty' => $rs->qty,
-                  'user' => $rs->user,
-                  'order_detail_id' => $rs->order_detail_id
-                );
-
-                if(! $this->buffer_model->add($ds) )
-                {
-                  $sc = FALSE;
-                  $this->error = "Restore buffer (add) failed";
-                }
-              }
-
-              if($sc === TRUE)
-              {
-                if($role == 'T' OR $role == 'Q' OR $role == 'C' OR $role == 'N' OR $role == 'L')
-                {
-                  if( ! $this->stock_model->update_stock_zone($order->zone_code, $rs->product_code, ($rs->qty * -1)))
-                  {
-                    $sc = FALSE;
-                    $this->error = "Failed remove stock from Zone : {$order->zone_code} <br/>SKU : {$rs->product_code} <br/> Qty : ".round($rs->qty, 2);
-                  }
-                }
-              }
-            }
-
-            if($sc === TRUE)
-            {
-              if( !$this->invoice_model->drop_sold($rs->id) )
-              {
-                $sc = FALSE;
-                $this->error = "Drop sold data failed";
-              }
-
-              //------ หากเป็นออเดอร์เบิกแปรสภาพ
-              if($role == 'T')
-              {
-                if( ! $this->transform_model->reset_sold_qty($code) )
-                {
-                  $sc = FALSE;
-                  $this->error = "Reset Transform sold qty failed";
-                }
-              }
-
-              //-- หากเป็นออเดอร์ยืม
-              if($role == 'L')
-              {
-                if(! $this->lend_model->drop_backlogs_list($code) )
-                {
-                  $sc = FALSE;
-                  $this->error = "Drop lend backlogs failed";
-                }
-              }
-            }
-          } //--- end foreach
-        }
+              $sc = FALSE;
+              $this->error = "Drop sold data failed";
+            }            
+          }
+        } //--- end foreach
       } //---- end sold
     }
 
@@ -1216,44 +1111,41 @@ class Orders extends PS_Controller
   }
 
 
-  public function cancle_order($code, $role, $state, $cancle_reason = NULL, $reason_id = NULL, $force_cancel = 0)
+  public function cancle_order($code, $state, $cancle_reason = NULL, $reason_id = NULL)
   {
     $this->load->model('inventory/prepare_model');
-    $this->load->model('inventory/qc_model');
-    $this->load->model('inventory/transform_model');
-    $this->load->model('inventory/transfer_model');
-    $this->load->model('inventory/delivery_order_model');
+    $this->load->model('inventory/qc_model');        
     $this->load->model('inventory/invoice_model');
     $this->load->model('inventory/buffer_model');
     $this->load->model('inventory/cancle_model');
-		$this->load->model('inventory/movement_model');
+    $this->load->model('inventory/movement_model');
     $this->load->model('masters/zone_model');
 
     $sc = TRUE;
 
-		if( ! empty($cancle_reason))
-		{
-			//----- add reason to table order_cancle_reason
-			$reason = array(
-				'code' => $code,
+    if (! empty($cancle_reason))
+    {
+      //----- add reason to table order_cancle_reason
+      $reason = array(
+        'code' => $code,
         'reason_id' => $reason_id,
-				'reason' => $cancle_reason,
-				'user' => $this->_user->uname
-			);
+        'reason' => $cancle_reason,
+        'user' => $this->_user->uname
+      );
 
-			$this->orders_model->add_cancel_reason($reason);
-		}
+      $this->orders_model->add_cancel_reason($reason);
+    }
 
-    if($state > 3 && $sc === TRUE)
+    if ($state > 3 && $sc === TRUE)
     {
       //--- put prepared product to cancle zone
       $prepared = $this->prepare_model->get_details($code);
 
-      if( ! empty($prepared))
+      if (! empty($prepared))
       {
-        foreach($prepared AS $rs)
+        foreach ($prepared as $rs)
         {
-          if($sc === FALSE)
+          if ($sc === FALSE)
           {
             break;
           }
@@ -1270,7 +1162,7 @@ class Orders extends PS_Controller
             'order_detail_id' => $rs->order_detail_id
           );
 
-          if( ! $this->cancle_model->add($arr) )
+          if (! $this->cancle_model->add($arr))
           {
             $sc = FALSE;
             $this->error = "Move Items to Cancle failed";
@@ -1279,110 +1171,80 @@ class Orders extends PS_Controller
       }
 
       //--- drop sold data
-      if($sc === TRUE)
+      if ($sc === TRUE)
       {
-        if(! $this->invoice_model->drop_all_sold($code) )
+        if (! $this->invoice_model->drop_all_sold($code))
         {
           $sc = FALSE;
           $this->error = "Drop sold data failed";
         }
       }
-
     }
 
-    if($sc === TRUE)
+    if ($sc === TRUE)
     {
       //---- เมื่อมีการยกเลิกออเดอร์
       //--- 1. เคลียร์ buffer
-      if(! $this->buffer_model->delete_all($code) )
+      if (! $this->buffer_model->delete_all($code))
       {
         $sc = FALSE;
         $this->error = "Delete buffer failed";
       }
 
       //--- 2. ลบประวัติการจัดสินค้า
-      if($sc === TRUE)
+      if ($sc === TRUE)
       {
-        if(! $this->prepare_model->clear_prepare($code) )
+        if (! $this->prepare_model->clear_prepare($code))
         {
           $sc = FALSE;
           $this->error = "Delete prepared data failed";
         }
       }
 
-
       //--- 3. ลบประวัติการตรวจสินค้า
-      if($sc === TRUE)
+      if ($sc === TRUE)
       {
-        if(! $this->qc_model->clear_qc($code) )
+        if (! $this->qc_model->clear_qc($code))
         {
           $sc = FALSE;
           $this->error = "Delete QC failed";
         }
       }
 
-			//--- remove movement
-	    if($sc === TRUE)
-	    {
-	      if(! $this->movement_model->drop_movement($code) )
-	      {
-	        $sc = FALSE;
-	        $this->error = "Drop movement failed";
-	      }
-	    }
-
+      //--- remove movement
+      if ($sc === TRUE)
+      {
+        if (! $this->movement_model->drop_movement($code))
+        {
+          $sc = FALSE;
+          $this->error = "Drop movement failed";
+        }
+      }
 
       //--- 4. set รายการสั่งซื้อ ให้เป็น ยกเลิก
-      if($sc === TRUE)
+      if ($sc === TRUE)
       {
-        if(! $this->orders_model->cancle_order_detail($code) )
+        if (! $this->orders_model->cancle_order_detail($code))
         {
           $sc = FALSE;
           $this->error = "Cancle Order details failed";
         }
       }
 
-
       //--- 5. ยกเลิกออเดอร์
-      if($sc === TRUE)
+      if ($sc === TRUE)
       {
         $arr = array(
           'status' => 2,
           'is_exported' => 0
         );
 
-        if(! $this->orders_model->update($code, $arr) )
+        if (! $this->orders_model->update($code, $arr))
         {
           $sc = FALSE;
           $this->error = "Change order status failed";
         }
-      }
-
-
-      if($sc === TRUE)
-      {
-        //--- 6. ลบรายการที่ผู้ไว้ใน order_transform_detail (กรณีเบิกแปรสภาพ)
-        if($role == 'T' OR $role == 'Q')
-        {
-          if( ! $this->transform_model->clear_transform_detail($code) )
-          {
-            $sc = FALSE;
-            $this->error = "Clear Transform backlogs failed";
-          }
-
-          $this->transform_model->close_transform($code);
-        }
-
-        //-- หากเป็นออเดอร์ยืม
-        if($role == 'L')
-        {
-          if(! $this->lend_model->drop_backlogs_list($code) )
-          {
-            $sc = FALSE;
-            $this->error = "Drop Lend backlogs failed";
-          }
-        }
-      }
+      }      
     }
 
     return $sc;
@@ -1393,53 +1255,50 @@ class Orders extends PS_Controller
   {
     $sc = TRUE;
 
-    if($this->pm->can_delete)
+    if ($this->pm->can_delete)
     {
-      $ds = json_decode($this->input->post('data'));
+      $ds = json_decode($this->input->post('data') ?? '{}');
 
-      if( ! empty($ds))
+      if (! empty($ds))
       {
         $code = $ds->code;
         $order = $this->orders_model->get($code);
 
-        if( ! empty($order))
+        if (! empty($order))
         {
           $this->load->model('inventory/prepare_model');
           $this->load->model('inventory/qc_model');
           $this->load->model('inventory/invoice_model');
           $this->load->model('inventory/buffer_model');
           $this->load->model('inventory/cancle_model');
-      		$this->load->model('inventory/movement_model');
+          $this->load->model('inventory/movement_model');
           $this->load->model('masters/zone_model');
 
           $this->db->trans_begin();
 
-          if( ! empty($ds->reason_id))
-      		{
-      			//----- add reason to table order_cancle_reason
-      			$reason = array(
-      				'code' => $code,
+          if (! empty($ds->reason_id))
+          {
+            //----- add reason to table order_cancle_reason
+            $reason = array(
+              'code' => $code,
               'reason_id' => $ds->reason_id,
-      				'reason' => get_null($ds->reason),
-      				'user' => $this->_user->uname
-      			);
+              'reason' => get_null($ds->reason),
+              'user' => $this->_user->uname
+            );
 
-      			$this->orders_model->add_cancel_reason($reason);
-      		}
+            $this->orders_model->add_cancel_reason($reason);
+          }
 
-          if($order->state > 3)
+          if ($order->state > 3)
           {
             //--- put prepared product to cancle zone
             $prepared = $this->prepare_model->get_details($code);
 
-            if( ! empty($prepared))
+            if (! empty($prepared))
             {
-              foreach($prepared AS $rs)
+              foreach ($prepared as $rs)
               {
-                if($sc === FALSE)
-                {
-                  break;
-                }
+                if ($sc === FALSE) break;                
 
                 $zone = $this->zone_model->get($rs->zone_code);
 
@@ -1453,7 +1312,7 @@ class Orders extends PS_Controller
                   'order_detail_id' => $rs->order_detail_id
                 );
 
-                if( ! $this->cancle_model->add($arr) )
+                if (! $this->cancle_model->add($arr))
                 {
                   $sc = FALSE;
                   $this->error = "Move Items to Cancle failed";
@@ -1462,9 +1321,9 @@ class Orders extends PS_Controller
             }
 
             //--- drop sold data
-            if($sc === TRUE)
+            if ($sc === TRUE)
             {
-              if(! $this->invoice_model->drop_all_sold($code) )
+              if (! $this->invoice_model->drop_all_sold($code))
               {
                 $sc = FALSE;
                 $this->error = "Drop sold data failed";
@@ -1472,52 +1331,52 @@ class Orders extends PS_Controller
             }
           }
 
-          if($sc === TRUE)
+          if ($sc === TRUE)
           {
             //--- 1. เคลียร์ buffer
-            if(! $this->buffer_model->delete_all($code) )
+            if (! $this->buffer_model->delete_all($code))
             {
               $sc = FALSE;
               $this->error = "Delete buffer failed";
             }
 
-            if($sc === TRUE)
+            if ($sc === TRUE)
             {
-              if(! $this->prepare_model->clear_prepare($code) )
+              if (! $this->prepare_model->clear_prepare($code))
               {
                 $sc = FALSE;
                 $this->error = "Delete prepared data failed";
               }
             }
 
-            if($sc === TRUE)
+            if ($sc === TRUE)
             {
-              if(! $this->qc_model->clear_qc($code) )
+              if (! $this->qc_model->clear_qc($code))
               {
                 $sc = FALSE;
                 $this->error = "Delete QC failed";
               }
             }
 
-      	    if($sc === TRUE)
-      	    {
-      	      if(! $this->movement_model->drop_movement($code) )
-      	      {
-      	        $sc = FALSE;
-      	        $this->error = "Drop movement failed";
-      	      }
-      	    }
-
-            if($sc === TRUE)
+            if ($sc === TRUE)
             {
-              if(! $this->orders_model->cancle_order_detail($code) )
+              if (! $this->movement_model->drop_movement($code))
+              {
+                $sc = FALSE;
+                $this->error = "Drop movement failed";
+              }
+            }
+
+            if ($sc === TRUE)
+            {
+              if (! $this->orders_model->cancle_order_detail($code))
               {
                 $sc = FALSE;
                 $this->error = "Cancle Order details failed";
               }
             }
 
-            if($sc === TRUE)
+            if ($sc === TRUE)
             {
               $arr = array(
                 'status' => 2,
@@ -1526,14 +1385,14 @@ class Orders extends PS_Controller
                 'update_user' => $this->_user->uname
               );
 
-              if(! $this->orders_model->update($code, $arr) )
+              if (! $this->orders_model->update($code, $arr))
               {
                 $sc = FALSE;
                 $this->error = "Change order status failed";
               }
             }
 
-            if($sc === TRUE)
+            if ($sc === TRUE)
             {
               $arr = array(
                 'order_code' => $code,
@@ -1541,7 +1400,7 @@ class Orders extends PS_Controller
                 'update_user' => $this->_user->uname
               );
 
-              if( ! $this->order_state_model->add_state($arr) )
+              if (! $this->order_state_model->add_state($arr))
               {
                 $sc = FALSE;
                 $this->error = "Add state failed";
@@ -1549,11 +1408,11 @@ class Orders extends PS_Controller
             }
           }
 
-          if($sc === TRUE)
+          if ($sc === TRUE)
           {
             $this->db->trans_commit();
 
-            if(is_true(getConfig('NS_OB_INTERFACE')))
+            if (is_true('NS_API') && is_true(getConfig('NS_OB_INTERFACE')))
             {
               $this->load->library('ns_ob_api');
               $this->ns_ob_api->update_status($code);
@@ -1594,11 +1453,11 @@ class Orders extends PS_Controller
 
     $buffer = $this->buffer_model->get_all_details($code);
     //--- ถ้ายังมีรายการที่ค้างอยู่ใน buffer เคลียร์เข้า cancle
-    if( ! empty($buffer))
+    if (! empty($buffer))
     {
-      foreach($buffer as $rs)
+      foreach ($buffer as $rs)
       {
-        if($rs->qty != 0)
+        if ($rs->qty != 0)
         {
           $arr = array(
             'order_code' => $rs->order_code,
@@ -1631,7 +1490,7 @@ class Orders extends PS_Controller
       'remark' => $remark
     );
 
-    if( ! $this->orders_model->update($code, $arr))
+    if (! $this->orders_model->update($code, $arr))
     {
       $sc = FALSE;
       $this->error = "Failed to update remark";
@@ -1645,21 +1504,21 @@ class Orders extends PS_Controller
   {
     $sell_stock = $this->stock_model->get_sell_stock($item);
     $ordered = $this->orders_model->get_reserv_stock($item);
-    $reserv_stock = $this->reserv_stock_model->get_reserv_stock($item);
+    $reserv_stock = 0; //$this->reserv_stock_model->get_reserv_stock($item);
     $availableStock = $sell_stock - $ordered - $reserv_stock;
     return $availableStock < 0 ? 0 : $availableStock;
   }
 
 
-	 //---- send calcurated stock to marketplace
+  //---- send calcurated stock to marketplace
   public function update_api_stock(array $ds = array())
   {
-    if($this->sync_api_stock && ! empty($ds))
+    if ($this->sync_api_stock && ! empty($ds))
     {
       $this->load->library('wrx_stock_api');
       $warehouse_code = getConfig('IX_WAREHOUSE');
 
-      foreach($ds as $item)
+      foreach ($ds as $item)
       {
         $rate = $item->rate > 0 ? ($item->rate < 100 ? $item->rate * 0.01 : 1) : 1;
         $available = $this->get_sell_stock($item->code, $warehouse_code);
@@ -1677,12 +1536,13 @@ class Orders extends PS_Controller
     $filter = array(
       'order_role',
       'order_code',
-			'so_no',
+      'so_no',
       'fulfillment_code',
       'order_customer',
       'order_reference',
       'order_shipCode',
       'order_channels',
+      'order_shop_id',
       'order_payment',
       'order_fromDate',
       'order_toDate',
@@ -1712,15 +1572,15 @@ class Orders extends PS_Controller
     $amount = $amount >= 0 ? $amount : 0;
     $order = $this->orders_model->get($code);
 
-    if( ! empty($order))
+    if (! empty($order))
     {
-      if( $order->state < 3)
+      if ($order->state < 3)
       {
         $arr = array(
           'cod_amount' => $amount
         );
 
-        if( ! $this->orders_model->update($code, $arr))
+        if (! $this->orders_model->update($code, $arr))
         {
           $sc = FALSE;
           $this->error = "Failed to update data";
@@ -1740,6 +1600,4 @@ class Orders extends PS_Controller
 
     echo $sc === TRUE ? 'success' : $this->error;
   }
-
 }
-?>

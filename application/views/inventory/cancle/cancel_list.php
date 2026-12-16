@@ -2,7 +2,7 @@
 <?php $this->load->view('inventory/cancle/style'); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 padding-top-5">
-    <h4 class="title"><?php echo $this->title; ?></h4>
+    <h3 class="title"><?php echo $this->title; ?></h3>
   </div>
 </div><!-- End Row -->
 <hr class=""/>
@@ -25,7 +25,7 @@
 
 		<div class="col-lg-3-harf col-md-4-harf col-sm-4-harf col-xs-6 padding-5">
 			<label>คลัง</label>
-			<select class="width-100 filter" name="warehouse" id="warehouse">
+			<select class="form-control input-sm filter" name="warehouse" id="warehouse">
 				<option value="all">ทั้งหมด</option>
 				<?php echo select_warehouse($warehouse); ?>
 			</select>
@@ -53,43 +53,39 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped border-1 no-border-xs" style="margin-bottom:100px;">
+		<table class="table table-striped table-hover table-medium border-1" style="margin-bottom:100px;">
 			<tr class="font-size-11">
-				<th class="fix-width-50 text-center hidden-xs">#</th>
-				<th class="fix-width-100 text-center hidden-xs">วันที่</th>
-				<th class="fix-width-100 hidden-xs">เลขที่เอกสาร</th>
-				<th class="min-width-150 hidden-xs">สินค้า</th>
-				<th class="fix-width-80 text-center hidden-xs">จำนวน</th>
-				<th class="fix-width-100 text-center hidden-xs">สถานะ</th>
-				<th class="fix-width-150 hidden-xs">โซน</th>
-				<th class="fix-width-40 hidden-xs"></th>
-				<th class="width-100 hide"></th>
+				<th class="fix-width-50 text-center">#</th>
+				<th class="fix-width-100 text-center">วันที่</th>
+				<th class="fix-width-120">เลขที่เอกสาร</th>
+				<th class="min-width-150">สินค้า</th>
+				<th class="fix-width-80 text-center">จำนวน</th>
+				<th class="fix-width-100 text-center">สถานะ</th>
+				<th class="fix-width-150">โซน</th>
+				<th class="fix-width-20"></th>				
 			</tr>
 			<tbody>
 				<?php if( !empty($data)) : ?>
 					<?php $no = $this->uri->segment(4) + 1; ?>
 					<?php foreach($data as $rs) : ?>
 						<tr class="font-size-11" id="row-<?php echo $rs->id; ?>">
-							<td class="text-center no hidden-xs"><?php echo $no; ?></td>
-							<td class="text-center hidden-xs"><?php echo thai_date($rs->date_upd); ?></td>
-							<td class="hidden-xs"><?php echo $rs->order_code; ?></td>
-							<td class="hidden-xs"><?php echo $rs->product_code; ?></td>
-							<td class="text-center hidden-xs"><?php echo number($rs->qty); ?></td>
-							<td class="text-center hidden-xs"><?php echo $rs->state_name; ?></td>
-							<td class=" hidden-xs"> <?php echo $rs->zone_code; ?></td>
-							<td class=" hidden-xs">
+							<td class="text-center no"><?php echo $no; ?></td>
+							<td class="text-center"><?php echo thai_date($rs->date_upd); ?></td>
+							<td><?php echo $rs->order_code; ?></td>
+							<td><?php echo $rs->product_code; ?></td>
+							<td class="text-center"><?php echo number($rs->qty); ?></td>
+							<td class="text-center"><?php echo $rs->state_name; ?></td>
+							<td class=""> <?php echo $rs->zone_code; ?></td>
+							<td class="">
 								<?php if($this->pm->can_edit) : ?>
 									<div class="btn-group">
 										<button data-toggle="dropdown" class="btn btn-link btn-options" style="padding: 0 !important;" aria-expanded="false">
-											<i class="ace-icon fa fa-bars icon-on-left fa-lg"></i>
+											<i class="ace-icon fa fa-bars icon-on-left"></i>
 										</button>
 										<ul class="dropdown-menu dropdown-menu-right">
 											<li class="success">
 												<a href="#" onclick="moveBack(<?php echo $rs->id; ?>, '<?php echo $rs->product_code; ?>', '<?php echo $rs->zone_name; ?>')"><i class="fa fa-refresh"></i> &nbsp; ย้ายกลับที่เดิม</a>
-											</li>
-											<li class="primary hide">
-												<a href="#" onclick="moveTo(<?php echo $rs->id; ?>, '<?php echo $rs->product_code; ?>', '<?php echo $rs->zone_name; ?>')"><i class="fa fa-external-link"></i> &nbsp; ย้ายไปที่อื่น</a>
-											</li>
+											</li>											
 											<?php if($this->_SuperAdmin) : ?>
 												<li class="danger">
 													<a href="#" onclick="removeCancel(<?php echo $rs->id; ?>, '<?php echo $rs->product_code; ?>', '<?php echo $rs->zone_name; ?>')"><i class="fa fa-trash"></i> &nbsp; ลบรายการ</a>
@@ -98,42 +94,7 @@
 										</ul>
 									</div>
 								<?php endif; ?>
-							</td>
-							<td class="visible-xs" style="border:0px; padding:3px; font-size:14px;">
-								<div class="col-xs-12" style="border:solid 1px #ccc; border-radius:5px; box-shadow:0px 1px 2px #f3ecec; padding:5px;">
-									<div class="width-100" style="padding: 3px 3px 3px 10px;">
-										<div class="listing width-60 margin-bottom-3 font-size-11 pre-wrap"><b>เลขที่ : </b><?php echo $rs->order_code; ?></div>
-										<div class="listing width-30 margin-bottom-3 font-size-11 pre-wrap"><b>วันที่ : </b><?php echo thai_date($rs->date_upd,); ?></div>
-										<div class="listing width-10 text-right">
-											<?php if($this->pm->can_edit) : ?>
-												<div class="btn-group">
-													<button data-toggle="dropdown" class="btn btn-link btn-options" style="padding: 0 !important;" aria-expanded="false">
-														<i class="ace-icon fa fa-bars icon-on-left"></i>
-													</button>
-													<ul class="dropdown-menu dropdown-menu-right">
-														<li class="success">
-															<a href="#" onclick="moveBack(<?php echo $rs->id; ?>, '<?php echo $rs->product_code; ?>', '<?php echo $rs->zone_name; ?>')"><i class="fa fa-refresh"></i> &nbsp; ย้ายกลับที่เดิม</a>
-														</li>
-														<li class="primary hide">
-															<a href="#" disabled onclick="moveTo(<?php echo $rs->id; ?>, '<?php echo $rs->product_code; ?>', '<?php echo $rs->zone_name; ?>')"><i class="fa fa-external-link"></i> &nbsp; ย้ายไปที่อื่น</a>
-														</li>
-														<?php if($this->_SuperAdmin) : ?>
-															<li class="danger">
-																<a href="#" onclick="removeCancel(<?php echo $rs->id; ?>, '<?php echo $rs->product_code; ?>', '<?php echo $rs->zone_name; ?>')"><i class="fa fa-trash"></i> &nbsp; ลบรายการ</a>
-															</li>
-														<?php endif; ?>
-													</ul>
-												</div>
-											<?php endif; ?>
-										</div>
-										<div class="listing width-60 margin-bottom-3 font-size-11 pre-wrap"><b>สินค้า : </b><?php echo $rs->product_code; ?></div>
-										<div class="listing width-40 margin-bottom-3 font-size-11 pre-wrap"><b>จำนวน : </b> <?php echo number($rs->qty); ?></div>
-										<div class="listing width-60 margin-bottom-3 font-size-11 pre-wrap"><b>โซน : </b> <?php echo $rs->zone_code; ?></div>
-										<div class="listing width-40 margin-bottom-3 font-size-11 pre-wrap"><b>สถานะ : </b><?php echo $rs->state_name; ?></div>
-									</div>
-								</div>
-
-							</td>
+							</td>							
 						</tr>
 						<?php  $no++; ?>
 					<?php endforeach; ?>

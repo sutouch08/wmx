@@ -1,5 +1,5 @@
 //--- ปิดออเดอร์ (ตรวจเสร็จแล้วจ้า) เปลี่ยนสถานะ
-function closeOrder(){
+function closeOrder() {
   var order_code = $("#order_code").val();
 
   //--- รายการที่ต้องแก้ไข
@@ -8,44 +8,45 @@ function closeOrder(){
   var notsave = 0;
 
   //-- ตรวจสอบว่ามีรายการที่ต้องแก้ไขให้ถูกต้องหรือเปล่า
-  if(must_edit > 0){
+  if (must_edit > 0) {
     swal({
-      title:'ข้อผิดพลาด',
-      text:'พบรายการที่ต้องแก้ไข กรุณาแก้ไขให้ถูกต้อง',
-      type:'error'
+      title: 'ข้อผิดพลาด',
+      text: 'พบรายการที่ต้องแก้ไข กรุณาแก้ไขให้ถูกต้อง',
+      type: 'error'
     });
 
     return false;
   }
 
   //--- ตรวจสอบก่อนว่ามีรายการที่ยังไม่บันทึกค้างอยู่หรือไม่
-  $(".hidden-qc").each(function(index, element){
-    if( $(this).val() > 0){
+  $(".hidden-qc").each(function (index, element) {
+    if ($(this).val() > 0) {
       notsave++;
     }
   });
 
   //--- ถ้ายังมีรายการที่ยังไม่บันทึก ให้บันทึกก่อน
-  if(notsave > 0) {
+  if (notsave > 0) {
     saveQc(2);
   }
   else {
     //--- close order
     $.ajax({
-      url: HOME +'close_order',
-      type:'POST',
-      cache:'false',
-      data:{
+      url: `${HOME}close_order`,
+      type: 'POST',
+      cache: false,
+      data: {
         "order_code": order_code
       },
-      success:function(rs) {
-        if(rs.trim() == 'success') {
+      success: function (rs) {
+        if (rs.trim() == 'success') {
           swal({
-            title:'Success',
-            type:'success',
-            timer:1000
+            title: 'Success',
+            type: 'success',
+            timer: 1000
           });
 
+          $('#state').val(7);
           $('#close-bar').addClass('hide');
           $('#bill-bar').removeClass('hide');
           $(".item").attr('disabled', 'disabled');
@@ -56,7 +57,7 @@ function closeOrder(){
           showError(rs);
         }
       },
-      error:function(rs) {
+      error: function (rs) {
         beep();
         showError(rs);
       }
@@ -65,7 +66,7 @@ function closeOrder(){
 }
 
 
-function forceClose(){
+function forceClose() {
   swal({
     title: "คุณแน่ใจ ?",
     text: "ต้องการบังคับจบออเดอร์นี้หรือไม่ ?",
@@ -75,88 +76,88 @@ function forceClose(){
     confirmButtonText: 'บังคับจบ',
     cancelButtonText: 'ยกเลิก',
     closeOnConfirm: false
-    }, function(){
-      closeOrder();
+  }, function () {
+    closeOrder();
   });
 }
 
 
 //--- บันทึกยอดตรวจนับที่ยังไม่ได้บันทึก
-function saveQc(option){
+function saveQc(option) {
   //--- Option 0 = just save, 1 = change box after saved, 2 = close order after Saved
   let order_code = $("#order_code").val();
   let id_box = $("#id_box").val();
 
-  if(id_box == '' || order_code == ''){
+  if (id_box == '' || order_code == '') {
     return false;
   }
 
   let ds = {
-    'order_code' : order_code,
-    'id_box' : id_box,
-    'rows' : []
+    'order_code': order_code,
+    'id_box': id_box,
+    'rows': []
   };
 
   let rows = [];
 
-  $(".hidden-qc").each(function(index, element){
+  $(".hidden-qc").each(function (index, element) {
     let qty = parseDefault(parseFloat($(this).val()), 0);
 
-    if(qty > 0) {
+    if (qty > 0) {
       ds.rows.push({
-        'product_code' : $(this).data('code'),
-        'qty' : qty
+        'product_code': $(this).data('code'),
+        'qty': qty
       });
     }
   });
 
   // if(Object.keys(ds).length > 2) {
-  if(ds.rows.length) {
+  if (ds.rows.length) {
     load_in();
     $.ajax({
-      url: HOME + 'save_qc',
-      type:"POST",
-      cache:"false",
+      url: `${HOME}save_qc`,
+      type: "POST",
+      cache: false,
       data: {
-        "data" : JSON.stringify(ds)
+        "data": JSON.stringify(ds)
       },
-      success:function(rs){
+      success: function (rs) {
         load_out();
-        var rs = $.trim(rs);
-        if( rs == 'success'){
+
+        if (rs.trim() == 'success') {
 
           //--- เอาสีน้ำเงินออกเพื่อให้รู้ว่าบันทึกแล้ว
           $(".blue").removeClass('blue');
 
           //---
-          if(option == 0){
+          if (option == 0) {
             swal({
-              title:'Saved',
-              type:'success',
-              timer:1000
+              title: 'Saved',
+              type: 'success',
+              timer: 1000
             });
 
-            setTimeout(function(){ $("#barcode-item").focus();}, 2000);
+            setTimeout(function () { $("#barcode-item").focus(); }, 2000);
           }
 
           //--- รีเซ็ตจำนวนที่ยังไม่ได้บันทึก
-          $('.hidden-qc').each(function(index, element){
+          $('.hidden-qc').each(function (index, element) {
             $(this).val(0);
           });
 
 
           //--- ถ้ามาจากการเปลี่ยนกล่อง
-          if( option == 1) {
+          if (option == 1) {
 
             swal({
-              title:'Saved',
-              type:'success',
-              timer:1000
-            } );
+              title: 'Saved',
+              type: 'success',
+              timer: 1000
+            });
           }
 
           //--- ถ้ามาจากการกดปุ่ม ตรวจเสร็จแล้ว หรือ ปุ่มบังคับจบ
-          if( option == 2){
+          if (option == 2) {
             closeOrder();
           }
         }
@@ -171,18 +172,23 @@ function saveQc(option){
 }
 
 
+$('#qc-qty').focus(function () {
+  $(this).select();
+});
+
 //--- เมื่อยิงบาร์โค้ด
-$("#barcode-item").keyup(function(e){
-  if( e.keyCode == 13 && $(this).val() != "" ){
+$("#barcode-item").keyup(function (e) {
+  if (e.keyCode == 13 && $(this).val() != "") {
     qcProduct();
   }
 });
 
 
 function qcProduct() {
+  const order_code = $('#order_code').val();
   let id_box = $('#id_box').val();
 
-  if(id_box == "") {
+  if (id_box == "") {
     beep();
     swal("กรุณาระบุกล่อง");
     return false;
@@ -193,72 +199,82 @@ function qcProduct() {
 
   $('#barcode-item').val('');
 
-  if(input_barcode.length) {
+  if (input_barcode.length && input_barcode == order_code) {
+    if (mediaRecorder && (mediaRecorder.state === 'recording' || mediaRecorder.state === 'paused')) {
+      stopRecord();
+    }
+    else {
+      startRecord();
+    }
+
+    $('#qc-qty').val(1);
+    $('#barcode-item').focus();
+
+    return;
+  }
+
+  if (input_barcode.length) {
     let barcode = md5(input_barcode); //--- id กับ barcode คือตัวเดียวกัน
     let id = barcode;
 
-    if($('#bc-'+barcode).length == 1) {
-      let pdCode = $('#bc-'+barcode).data('code');
-      let pqty = parseDefault(parseInt($("#bc-"+barcode).val()), 1);
+    if ($('#bc-' + barcode).length == 1) {
+      let pdCode = $('#bc-' + barcode).data('code');
+      let pqty = parseDefault(parseInt($("#bc-" + barcode).val()), 1);
       let qty = iqty * pqty;
 
       //--- จำนวนที่จัดมา
-      let prepared = parseInt( removeCommas( $("#prepared-"+id).text() ) );
+      let prepared = parseInt(removeCommas($("#prepared-" + id).text()));
 
       //--- จำนวนที่ตรวจไปแล้วยังไม่บันทึก
-      let notsave = parseInt( removeCommas( $("#"+id).val() ) ) + qty;
+      let notsave = parseInt(removeCommas($("#" + id).val())) + qty;
 
       //--- จำนวนที่ตรวจแล้วทั้งหมด (รวมที่ยังไม่บันทึก) ของสินค้านี้
-      let qc_qty = parseInt( removeCommas( $("#qc-"+id).text() ) ) + qty;
+      let qc_qty = parseInt(removeCommas($("#qc-" + id).text())) + qty;
 
       //--- จำนวนสินค้าที่ตรวจแล้วทั้งออเดอร์ (รวมที่ยังไม่บันทึกด้วย)
-      let all_qty = parseInt( removeCommas( $("#all_qty").text() ) ) + qty;
+      let all_qty = parseInt(removeCommas($("#all_qty").text())) + qty;
 
       //--- ถ้าจำนวนที่ตรวจแล้ว
-      if(qc_qty <= prepared) {
+      if (qc_qty <= prepared) {
 
-        $("#"+id).val(notsave);
+        $("#" + id).val(notsave);
 
-        $("#qc-"+id).text(addCommas(qc_qty));
+        $("#qc-" + id).text(addCommas(qc_qty));
 
         //--- อัพเดตจำนวนในกล่อง
-        updateBox(qc_qty);
+        updateBox(qty);
 
         //--- อัพเดตยอดตรวจรวมทั้งออเดอร์
-        $("#all_qty").text( addCommas(all_qty));
+        $("#all_qty").text(addCommas(all_qty));
 
         //--- เปลียนสีแถวที่ถูกตรวจแล้ว
-        $("#row-"+id).addClass('blue');
+        $("#row-" + id).addClass('highlight');
 
 
         //--- ย้ายรายการที่กำลังตรวจขึ้นมาบรรทัดบนสุด
-        $("#incomplete-table").prepend($("#row-"+id));
+        $("#incomplete-table").prepend($("#row-" + id));
 
 
         //--- ถ้ายอดตรวจครบตามยอดจัดมา
-        if( qc_qty == prepared )
-        {
+        if (qc_qty == prepared) {
           //--- ย้ายบรรทัดนี้ลงข้างล่าง(รายการที่ครบแล้ว)
-          $("#complete-table").append($("#row-"+id));
-          $("#row-"+id).removeClass('incomplete');
+          $("#complete-table").append($("#row-" + id));
+          $("#row-" + id).removeClass('incomplete');
         }
 
 
-        if($(".incomplete").length == 0 )
-        {
+        if ($(".incomplete").length == 0) {
           showCloseButton();
         }
 
         $('#qc-qty').val(1);
       }
-      else
-      {
+      else {
         beep();
         swal("สินค้าเกิน!");
       }
     }
-    else
-    {
+    else {
       beep();
       swal("สินค้าไม่ถูกต้อง");
     }
@@ -266,31 +282,41 @@ function qcProduct() {
 }
 
 
-function updateBox(){
-  var id_box = $("#id_box").val();
-  var qty = parseInt( removeCommas( $("#"+id_box).text() ) ) +1 ;
-  $("#"+id_box).text(addCommas(qty));
+function updateBox(qty) {
+  qty = parseDefault(parseInt(qty), 1);
+  let id_box = $("#id_box").val();
+  let box_qty = parseDefault(parseInt(removeCommas($("#" + id_box).text())), 0) + qty;
+  $("#" + id_box).text(addCommas(box_qty));
 }
 
 
-function updateBoxList(box_id){
-  let id_box = box_id != undefined ? box_id : $("#id_box").val();
-  let order_code = $("#order_code").val();
+function updateBoxList(box_id) {
+  const id_box = box_id != undefined ? box_id : $("#id_box").val();
+  const order_code = $("#order_code").val();
 
   $.ajax({
-    url: HOME + 'get_box_list',
-    type:"GET",
-    cache: "false",
-    data:{
-      "order_code" : order_code,
-      "id_box" : id_box
+    url: `${HOME}get_box_list`,
+    type: "GET",
+    cache: false,
+    data: {
+      "order_code": order_code,
+      "id_box": id_box
     },
-    success:function(rs) {
-      if(isJson(rs)) {
+    success: function (rs) {
+      load_out();
+      if (isJson(rs)) {
         let ds = JSON.parse(rs);
 
-        if(ds.status == 'success') {
-          if(ds.box_list != 'no box') {
+        if (ds.status == 'success') {
+          if (ds.box_list != 'no box') {
+            const weight_on_pack = $('#weight-on-pack').val() == 1 ? true : false;
+            const activeDevice = localStorage.getItem('WrxActiveDevice') ? true : false;
+            const showWeight = weight_on_pack && activeDevice ? true : false;
+
+            ds.box_list.forEach(box => {
+              box.show_weight = showWeight;
+            });
+
             var source = $("#box-template").html();
             var data = ds.box_list;
             var output = $("#box-row");
@@ -311,17 +337,16 @@ function updateBoxList(box_id){
         showError(rs);
       }
     },
-    error:function(rs) {
+    error: function (rs) {
       showError(rs);
     }
   });
 }
 
 
-//---
-$("#barcode-box").keyup(function(e){
-  if(e.keyCode == 13){
-    if( $(this).val() != ""){
+$("#barcode-box").keyup(function (e) {
+  if (e.keyCode == 13) {
+    if ($(this).val() != "") {
       getBox();
     }
   }
@@ -331,26 +356,26 @@ $("#barcode-box").keyup(function(e){
 function confirmSaveBeforeAddBox() {
   let current_box_id = $('#id_box').val();
   var count = 0;
-  $(".hidden-qc").each(function(index, element){
-    if( $(this).val() > 0){
+  $(".hidden-qc").each(function () {
+    if ($(this).val() > 0) {
       count++;
     }
   });
 
-  if( count > 0 ){
+  if (count > 0) {
     swal({
-  		title: "บันทึกรายการก่อน ?",
-  		text: "คุณจำเป็นต้องบันทึกรายการก่อนที่จะเปลี่ยนกล่องใหม่",
-  		type: "warning",
-  		showCancelButton: true,
-  		confirmButtonColor: "#5FB404",
-  		confirmButtonText: 'บันทึก',
-  		cancelButtonText: 'ยกเลิก',
-  		closeOnConfirm: true
+      title: "บันทึกรายการก่อน ?",
+      text: "คุณจำเป็นต้องบันทึกรายการก่อนที่จะเปลี่ยนกล่องใหม่",
+      type: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#5FB404",
+      confirmButtonText: 'บันทึก',
+      cancelButtonText: 'ยกเลิก',
+      closeOnConfirm: true
     },
-    function(){
+      function () {
         saveQc(1);
-  	});
+      });
   }
   else {
     addBox();
@@ -359,45 +384,49 @@ function confirmSaveBeforeAddBox() {
 
 
 function updatePackageId(box_id) {
-  let package_id = $('#package-'+box_id).val();
+  let package_id = $('#package-' + box_id).val();
 
   $.ajax({
-    url:HOME + 'update_package_id',
-    type:'POST',
-    cache:false,
-    data:{
-      'box_id' : box_id,
-      'package_id' : package_id
+    url: `${HOME}update_package_id`,
+    type: 'POST',
+    cache: false,
+    data: {
+      'box_id': box_id,
+      'package_id': package_id
     },
-    success:function(rs) {
-      if(rs.trim() !== 'success') {
+    success: function (rs) {
+      if (rs.trim() !== 'success') {
         beep();
         showError(rs);
       }
     },
-    error:function(rs) {
+    error: function (rs) {
       beep();
       showError(rs);
     }
-  })
+  });
 }
+
+
 
 
 function addBox() {
   let order_code = $('#order_code').val();
 
+  load_in();
+
   $.ajax({
-    url:HOME + 'add_new_box',
-    type:'POST',
-    cache:false,
-    data:{
-      'order_code' : order_code
+    url: `${HOME}add_new_box`,
+    type: 'POST',
+    cache: false,
+    data: {
+      'order_code': order_code
     },
-    success:function(rs) {
-      if(isJson(rs)) {
+    success: function (rs) {
+      if (isJson(rs)) {
         let ds = JSON.parse(rs);
 
-        if(ds.status == 'success') {
+        if (ds.status == 'success') {
           $("#id_box").val(ds.box_id);
           $(".item").removeAttr('disabled');
           $("#barcode-item").focus();
@@ -411,10 +440,10 @@ function addBox() {
         showError(rs);
       }
     },
-    error:function(rs) {
+    error: function (rs) {
       showError(rs);
     }
-  })
+  });
 }
 
 
@@ -425,23 +454,23 @@ function selectBox(box_id) {
 
 
 //--- ดึงไอดีกล่อง
-function getBox(){
+function getBox() {
   var barcode = $("#barcode-box").val();
   var order_code = $("#order_code").val();
-  if( barcode.length > 0){
+  if (barcode.length > 0) {
     $.ajax({
-      url: HOME + 'get_box',
-      type:"GET",
-      cache:"false",
-      data:{
-        "barcode":barcode,
-        "order_code" : order_code
+      url: `${HOME}get_box`,
+      type: 'GET',
+      cache: false,
+      data: {
+        "barcode": barcode,
+        "order_code": order_code
       },
-      success:function(rs) {
-        if(isJson(rs)) {
+      success: function (rs) {
+        if (isJson(rs)) {
           let ds = JSON.parse(rs);
 
-          if(ds.status == 'success') {
+          if (ds.status == 'success') {
             $("#id_box").val(ds.box_id);
             $("#barcode-box").attr('disabled', 'disabled');
             $(".item").removeAttr('disabled');
@@ -456,7 +485,7 @@ function getBox(){
           showError(rs);
         }
       },
-      error:function(rs) {
+      error: function (rs) {
         showError(rs);
       }
     });
@@ -464,94 +493,91 @@ function getBox(){
 }
 
 
-function confirmSaveBeforeChangeBox(box_id){
+function confirmSaveBeforeChangeBox(box_id) {
   let current_box_id = $('#id_box').val();
   var count = 0;
-  $(".hidden-qc").each(function(index, element){
-    if( $(this).val() > 0){
+  $(".hidden-qc").each(function (index, element) {
+    if ($(this).val() > 0) {
       count++;
     }
   });
 
-  if( count > 0 ){
+  if (count > 0) {
     swal({
-  		title: "บันทึกรายการก่อน ?",
-  		text: "คุณจำเป็นต้องบันทึกรายการก่อนที่จะเปลี่ยนกล่องใหม่",
-  		type: "warning",
-  		showCancelButton: true,
-  		confirmButtonColor: "#5FB404",
-  		confirmButtonText: 'บันทึก',
-  		cancelButtonText: 'ยกเลิก',
-  		closeOnConfirm: false
-    }, function(isConfirm){
-  			if(isConfirm) {
-          saveQc(1);
-          $('#box-'+box_id).prop('checked', false);
-        }
-        else {
-          $('#box-'+current_box_id).prop('checked', true);
-        }
-  	});
+      title: "บันทึกรายการก่อน ?",
+      text: "คุณจำเป็นต้องบันทึกรายการก่อนที่จะเปลี่ยนกล่องใหม่",
+      type: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#5FB404",
+      confirmButtonText: 'บันทึก',
+      cancelButtonText: 'ยกเลิก',
+      closeOnConfirm: false
+    }, function (isConfirm) {
+      if (isConfirm) {
+        saveQc(1);
+        $('#box-' + box_id).prop('checked', false);
+      }
+      else {
+        $('#box-' + current_box_id).prop('checked', true);
+      }
+    });
   }
   else {
     selectBox(box_id);
   }
 }
 
-/*
-function changeBox(){
 
-  $("#id_box").val('');
-  $("#barcode-item").val('');
-  $(".item").attr('disabled', 'disabled');
-  $("#barcode-box").removeAttr('disabled');
-  $("#barcode-box").val('');
-  $("#barcode-box").focus();
-}
-*/
-
-
-function showCloseButton(){
+function showCloseButton() {
   $("#force-bar").addClass('hide');
   $("#close-bar").removeClass('hide');
 }
 
 
-function showForceCloseBar(){
+function showForceCloseBar() {
   $("#close-bar").addClass('hide');
   $("#force-bar").removeClass('hide');
 }
 
 
-function updateQty(id_qc){
-  remove_qty = Math.ceil($('#input-'+id_qc).val());
-  limit = parseInt($('#label-'+id_qc).text());
-  limit = isNaN(limit) ? 0 : limit;
+function updateQty(id_qc) {
+  let el = $('#input-' + id_qc);
+  let lb = $('#label-' + id_qc);
+  let qty = parseDefaultFloat(el.val(), 0);
+  let limit = parseDefaultFloat(el.data('limit'), 0);
 
-  if(remove_qty > limit){
-    swal('ยอดที่เอาออกต้องไม่มากกว่ายอดตรวจนับ');
-    return false;
-  }
+  if (qty > 0) {
+    if (qty > limit) {
+      showError('ยอดที่เอาออกต้องไม่มากกว่ายอดตรวจนับ');
+      return false;
+    }
 
-  if(limit >= remove_qty){
     load_in();
+
     $.ajax({
-      url:HOME + 'remove_check_qty',
-      //url:'controller/qcController.php?decreaseCheckedQty',
-      type:'POST',
-      cache:'false',
-      data:{
-        'id' : id_qc,
-        'qty' : remove_qty
+      url: `${HOME}remove_checked_qty`,
+      type: 'POST',
+      cache: false,
+      data: {
+        'id': id_qc,
+        'qty': qty
       },
-      success:function(rs){
+      success: function (rs) {
         load_out();
-        var rs = $.trim(rs);
-        if(rs == 'success'){
-          qty = limit - remove_qty;
-          $('#label-'+id_qc).text(qty);
-          $('#input-'+id_qc).val('');
+
+        if (rs.trim() === 'success') {
+          limit = limit - qty;
+
+          el.data('limit', limit);
+          lb.text(addCommas(limit));
+          el.val('').focus();
         }
+        else {
+          showError(rs);
+        }
+      },
+      error: function (rs) {
+        showError(rs);
       }
     });
   }
@@ -563,23 +589,24 @@ function editBox(id_box, box_label) {
   load_in();
 
   $.ajax({
-    url:HOME + 'get_checked_box_details',
-    type:'GET',
-    cache:false,
-    data:{
-      'order_code' : order_code,
-      'id_box' : id_box
+    url: `${HOME}get_checked_box_details`,
+    type: 'GET',
+    cache: false,
+    data: {
+      'order_code': order_code,
+      'id_box': id_box
     },
-    success:function(rs) {
+    success: function (rs) {
       load_out();
 
-      if(isJson(rs)) {
+      if (isJson(rs)) {
         let ds = JSON.parse(rs);
 
-        if(ds.status == 'success') {
+        if (ds.status == 'success') {
           let source = $('#edit-box-template').html();
           let output = $('#edit-box-table');
           render(source, ds.data, output);
+          focus_init();
 
           $('#edit-box-title').text(box_label);
           $('#edit-box-modal').modal('show');
@@ -592,22 +619,22 @@ function editBox(id_box, box_label) {
         showError(rs);
       }
     },
-    error:function(rs) {
+    error: function (rs) {
       load_out();
       showError(rs);
     }
-  })
+  });
 }
 
 
 function checkEditQty(id_qc) {
-  let input = $('#edit-input-'+id_qc);
+  let input = $('#edit-input-' + id_qc);
   input.clearError();
   let preQty = parseDefault(parseFloat(input.val()), 0);
   let qty = parseDefault(parseInt(input.val()), 0);
   let limit = parseDefault(parseInt(input.data('qty')), 0);
 
-  if(qty > limit || qty < 0 || preQty != qty) {
+  if (qty > limit || qty < 0 || preQty != qty) {
     input.hasError();
   }
 }
@@ -618,7 +645,7 @@ function updateEditQty() {
   let err = 0;
   let h = [];
 
-  $('.edit-input-qty').each(function() {
+  $('.edit-input-qty').each(function () {
     let input = $(this);
     let id = input.data('id');
     let preQty = parseDefault(parseFloat(input.val()), 0);
@@ -626,22 +653,22 @@ function updateEditQty() {
     let limit = parseDefault(parseInt(input.data('qty')), 0);
     let product_code = input.data('item');
 
-    if(qty > limit || qty < 0 || preQty != qty) {
+    if (qty > limit || qty < 0 || preQty != qty) {
       input.hasError();
       err++;
     }
     else {
-      if(qty > 0) {
-        h.push({'id' : id, 'remove_qty' : qty, 'product_code' : product_code});
+      if (qty > 0) {
+        h.push({ 'id': id, 'remove_qty': qty, 'product_code': product_code });
       }
     }
   });
 
-  if(err > 0) {
+  if (err > 0) {
     return false;
   }
 
-  if(h.length == 0) {
+  if (h.length == 0) {
     swal("กรุณาระบุจำนวน");
     return false;
   }
@@ -649,20 +676,20 @@ function updateEditQty() {
   load_in();
 
   $.ajax({
-    url:HOME + 'update_check_qty',
-    type:'POST',
-    cache:false,
-    data:{
-      "data" : JSON.stringify(h)
+    url: `${HOME}update_check_qty`,
+    type: 'POST',
+    cache: false,
+    data: {
+      "data": JSON.stringify(h)
     },
-    success:function(rs) {
+    success: function (rs) {
       load_out();
 
-      if(rs.trim() == 'success') {
+      if (rs.trim() == 'success') {
         swal({
-          title:'Success',
-          type:'success',
-          timer:1000
+          title: 'Success',
+          type: 'success',
+          timer: 1000
         });
 
         setTimeout(() => {
@@ -673,10 +700,10 @@ function updateEditQty() {
         showError(rs);
       }
     },
-    error:function(rs) {
+    error: function (rs) {
       showError(rs);
     }
-  })
+  });
 }
 
 
@@ -684,31 +711,31 @@ function removeBox(id_box, box_label) {
   let order_code = $('#order_code').val();
 
   swal({
-    title:'Are you sure ?',
-    text:'คุณแน่ใจว่าต้องการลบ '+box_label+' ? <br/>รายการตรวจนับสำหรับกล่องนี้จะถูกลบไปด้วย และไม่สามารถกู้คืนได้<br/>ต้องการดำเนินการหรือไม่ ?',
-    type:'warning',
-    html:true,
-    showCancelButton:true,
-    confirmButtonText:'ดำเนินการ',
-    confirmButtonColor:'red',
-    cancelButtonText:'ยกเลิก',
-    closeOnConfirm:true
-  }, function() {
+    title: 'Are you sure ?',
+    text: 'คุณแน่ใจว่าต้องการลบ ' + box_label + ' ? <br/>รายการตรวจนับสำหรับกล่องนี้จะถูกลบไปด้วย และไม่สามารถกู้คืนได้<br/>ต้องการดำเนินการหรือไม่ ?',
+    type: 'warning',
+    html: true,
+    showCancelButton: true,
+    confirmButtonText: 'ดำเนินการ',
+    confirmButtonColor: 'red',
+    cancelButtonText: 'ยกเลิก',
+    closeOnConfirm: true
+  }, function () {
     load_in();
     setTimeout(() => {
       $.ajax({
-        url:HOME + 'remove_checked_box',
-        type:'POST',
-        cache:false,
-        data:{
-          "order_code" : order_code,
-          "box_id" : id_box
+        url: `${HOME}remove_checked_box`,
+        type: 'POST',
+        cache: false,
+        data: {
+          "order_code": order_code,
+          "box_id": id_box
         },
-        success:function(rs) {
+        success: function (rs) {
           load_out();
-          if(isJson(rs)) {
+          if (isJson(rs)) {
             let ds = JSON.parse(rs);
-            if(ds.status == 'success') {
+            if (ds.status == 'success') {
               window.location.reload();
             }
             else {
@@ -719,7 +746,7 @@ function removeBox(id_box, box_label) {
             showError(rs);
           }
         },
-        error:function(rs) {
+        error: function (rs) {
           load_out();
           showError(rs);
         }
@@ -728,37 +755,37 @@ function removeBox(id_box, box_label) {
   });
 }
 
-function showEditOption(order_code, product_code){
+
+function showEditOption(order_code, product_code) {
   $('#edit-title').text(product_code);
   load_in();
   $.ajax({
-    url:HOME + 'get_checked_table',
-    type:'GET',
-    cache:'false',
-    data:{
-      'order_code' : order_code,
-      'product_code' : product_code
+    url: `${HOME}get_checked_table`,
+    type: 'GET',
+    cache: false,
+    data: {
+      'order_code': order_code,
+      'product_code': product_code
     },
-    success:function(rs){
+    success: function (rs) {
       load_out();
       var rs = $.trim(rs);
-      if(isJson(rs)){
+      if (isJson(rs)) {
         var source = $('#edit-template').html();
         var data = $.parseJSON(rs);
         var output = $('#edit-body');
         render(source, data, output);
         $('#edit-modal').modal('show');
-      }else{
-        swal('Error!',rs, 'error');
+      } else {
+        swal('Error!', rs, 'error');
       }
     }
   });
 }
 
 
-$('.bc').click(function(){
-  if(!$('#barcode-item').prop('disabled'))
-  {
+$('.bc').click(function () {
+  if (!$('#barcode-item').prop('disabled')) {
     var bc = $.trim($(this).text());
     $('#barcode-item').val(bc);
     $('#barcode-item').focus();
@@ -766,24 +793,38 @@ $('.bc').click(function(){
 });
 
 
-function confirmOrder(){
+async function confirmOrder() {
+  canGoBack = false;
+  let videoOnPack = $('#video-on-pack').val() == 1 ? true : false;
+
+  if (videoOnPack) {
+    // --- Upload video to server
+    if (mediaRecorder && (mediaRecorder.state === 'recording' || mediaRecorder.state === 'paused')) {
+      await stopRecord();
+    }
+  }
+
+  await openBill();
+}
+
+async function openBill() {
   let code = $('#order_code').val();
   load_in();
-
   $.ajax({
-    url:BASE_URL + 'inventory/delivery_order/confirm_order',
-    type:'POST',
-    cache:false,
-    data:{
-      'order_code' : code
+    url: `${BASE_URL}inventory/delivery_order/confirm_order`,
+    type: 'POST',
+    cache: false,
+    data: {
+      'order_code': code
     },
-    success:function(rs) {
+    success: function (rs) {
+      canGoBack = true;
       load_out();
-      if( rs.trim() == 'success') {
+      if (rs.trim() == 'success') {
         swal({
-          title:'Success',
-          type:'success',
-          timer:1000
+          title: 'Success',
+          type: 'success',
+          timer: 1000
         });
 
         $('#btn-bill').addClass('hide');
@@ -793,9 +834,39 @@ function confirmOrder(){
         showError(rs);
       }
     },
-    error:function(rs) {
+    error: function (rs) {
+      canGoBack = true;
       beep();
       showError(rs);
     }
   });
+}
+
+async function addWeight(box_id, weight, unit) {
+  const deviceCode = document.getElementById('device-code').value;
+
+  if (!box_id) {
+    beep();
+    swal("กรุณาระบุกล่อง");
+    return false;
+  }
+
+  weight = parseDefaultFloat(weight, 0);
+
+  if (unit === 'g') {
+    weight = weight / 1000; // convert grams to kilograms
+  }
+
+  const url = `${HOME}update_weight`;
+  const data = { box_id: box_id, weight: weight, device_code: deviceCode };
+  const response = await postData(url, data);
+  const res = await response.text();
+
+  if (res.trim() === 'success') {
+    document.getElementById(`weight-${box_id}`).textContent = addCommas(weight.toFixed(2));
+  }
+  else {
+    beep();
+    showError(res);
+  }
 }

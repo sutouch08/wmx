@@ -860,6 +860,11 @@ class Orders_model extends CI_Model
     {
       $this->db->where('channels_code', $ds['channels']);
     }
+        
+    if(isset($ds['shop_id']) && $ds['shop_id'] != 'all')
+    {
+      $this->db->where('shop_id', $ds['shop_id']);
+    }
 
     if(isset($ds['payment']) && $ds['payment'] != 'all')
     {
@@ -909,7 +914,7 @@ class Orders_model extends CI_Model
     $this->db
     ->select('id, code, role, so_no, fulfillment_code, reference, customer_code, customer_name, customer_ref')
     ->select('channels_code, payment_code, state, status, warehouse_code, zone_code, date_add, is_expired, doc_total')
-    ->select('is_backorder, is_cancled, budget_id, budget_code');
+    ->select('is_backorder, shop_id, is_cancled, budget_id, budget_code');
 
     if( isset($ds['role']) && $ds['role'] != 'all')
     {
@@ -973,6 +978,11 @@ class Orders_model extends CI_Model
     if(isset($ds['payment']) && $ds['payment'] != 'all')
     {
       $this->db->where('payment_code', $ds['payment']);
+    }
+
+    if(isset($ds['shop_id']) && $ds['shop_id'] != 'all')
+    {
+      $this->db->where('shop_id', $ds['shop_id']);
     }
 
     if( ! empty($ds['zone_code']))

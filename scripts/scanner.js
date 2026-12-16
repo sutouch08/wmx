@@ -43,7 +43,7 @@ function readerInit() {
     experimentalFeatures: {
       useBarCodeDetectorIfSupported: true
     }
-  };
+  }; 
 }
 
 function saveCameraId() {
@@ -82,7 +82,7 @@ function changeCameraId() {
 
 
 function startScan(actionCallback) {
-  let camId = localStorage.getItem('cameraId');
+  let camId = localStorage.getItem('cameraId');  
 
   if(camId == "" || camId == undefined) {
     changeCameraId();
@@ -90,18 +90,24 @@ function startScan(actionCallback) {
   else {
     $('#reader-backdrop').removeClass('hide');
 
-    scanner.start({deviceId: {exact: camId}}, config, (decodedText, decodedResult) => {
-      stopScan();
-      $('#scan-result').val(decodedText);
-      console.log(decodedText);
+    try {
+      scanner.start({ deviceId: { exact: camId } }, config, (decodedText) => {
+        stopScan();
+        $('#scan-result').val(decodedText);
+        console.log(decodedText);
 
-      if(actionCallback != null && actionCallback != undefined) {
-        actionCallback();
-      }
-      else {
-        console.log(actionCallback);
-      }
-    });
+        if (actionCallback != null && actionCallback != undefined) {
+          actionCallback();
+        }
+        else {
+          console.log(actionCallback);
+        }
+      });
+    }
+    catch (error) {
+      $('#reader-backdrop').addClass('hide');
+      changeCameraId();
+    }
   }
 }
 

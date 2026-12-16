@@ -71,7 +71,9 @@ class Ns_consignment_api
             'status' => 'test',
             'message' => 'test',
             'request_json' => json_encode($playload),
-            'response_json' => NULL
+            'response_json' => NULL,
+            'req_start' => now(TRUE),
+            'req_end' => now(TRUE)
           );
 
           $this->ci->api_logs_model->add_logs($logs);
@@ -79,10 +81,9 @@ class Ns_consignment_api
       }
       else
       {
-        $req_start = date('Y-m-d H:i:s');
+        $req_start = now(TRUE);
         [$status, $res, $json] = $this->ci->netsuite_client->callRestlet($scriptId, $playload, $method);        
-        $req_end = date('Y-m-d H:i:s');
-
+        
         if ($status !== 200 || ! ($res->success ?? false) || ($res->status ?? '') === 'Fail' || ($res->Status ?? '') === 'Fail' || ($res->Response ?? '') === 'Fail')
         {
           $sc = FALSE;
@@ -129,7 +130,7 @@ class Ns_consignment_api
             'request_json' => json_encode($playload),
             'response_json' => $json,
             'req_start' => $req_start,
-            'req_end' => $req_end
+            'req_end' => now(TRUE)
           );
 
           $this->ci->api_logs_model->add_logs($logs);
@@ -206,7 +207,9 @@ class Ns_consignment_api
                 'status' => 'test',
                 'message' => 'test',
                 'request_json' => json_encode($playload),
-                'response_json' => NULL
+                'response_json' => NULL,
+                'req_start' => now(TRUE),
+                'req_end' => now(TRUE)
               );
 
               $this->ci->api_logs_model->add_logs($logs);
@@ -214,9 +217,8 @@ class Ns_consignment_api
           }
           else
           {
-            $req_start = date('Y-m-d H:i:s');
-            [$status, $res, $json] = $this->ci->netsuite_client->callRestlet($scriptId, $playload, $method);
-            $req_end = date('Y-m-d H:i:s');           
+            $req_start = now(TRUE);
+            [$status, $res, $json] = $this->ci->netsuite_client->callRestlet($scriptId, $playload, $method);                     
 
             if($status !== 200 || ! ($res->success ?? false) || ($res->status ?? '') === 'Fail' || ($res->Status ?? '') === 'Fail' || ($res->Response ?? '') === 'Fail')
             {
@@ -260,7 +262,7 @@ class Ns_consignment_api
                 'request_json' => json_encode($playload),
                 'response_json' => $json,
                 'req_start' => $req_start,
-                'req_end' => $req_end
+                'req_end' => now(TRUE)
               );
 
               $this->ci->api_logs_model->add_logs($logs);
