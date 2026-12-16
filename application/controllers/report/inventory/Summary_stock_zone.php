@@ -98,7 +98,7 @@ class Summary_stock_zone extends PS_Controller
                   ];
                 }
 
-                if($option == 'S' && $Qty < 1000)
+                if($option == 'S' && $Qty > 0 && $Qty < 1000)
                 {
                   $data[] = [
                     'name' => $rs->BinName,
