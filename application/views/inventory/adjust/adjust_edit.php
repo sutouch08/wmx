@@ -91,10 +91,10 @@
   </div>
 	<div class="divider-hidden"></div>
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped border-1" style="min-width:1040px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1000px;">
       <thead>
-        <tr class="font-size-11">
-					<th class="fix-width-60 text-center">
+        <tr>
+					<th class="fix-width-40 text-center">
 						<?php if($doc->status == 'P' OR $doc->status == 'A') : ?>
 							<label>
 								<input type="checkbox" class="ace chk-all" id="chk-all" onchange="checkAll()"/>
@@ -102,12 +102,12 @@
 							</label>
 						<?php endif; ?>
 					</th>
-          <th class="fix-width-40 text-center">ลำดับ</th>
-          <th class="fix-width-200">รหัสสินค้า</th>
+          <th class="fix-width-40 text-center">#</th>
+          <th class="fix-width-150">รหัสสินค้า</th>
           <th class="min-width-250">สินค้า</th>
-          <th class="fix-width-200">โซน</th>
-          <th class="fix-width-100 text-center">เพิ่ม</th>
-          <th class="fix-width-100 text-center">ลด</th>
+          <th class="fix-width-100">โซน</th>
+          <th class="fix-width-80 text-center">เพิ่ม</th>
+          <th class="fix-width-80 text-center">ลด</th>
           <th class="fix-width-50 text-center">สถานะ</th>
         </tr>
       </thead>
@@ -115,7 +115,7 @@
 <?php if(!empty($details)) : ?>
 <?php   $no = 1;    ?>
 <?php   foreach($details as $rs) : ?>
-      <tr class="font-size-11 rox" id="row-<?php echo $rs->id; ?>">
+      <tr class="rox" id="row-<?php echo $rs->id; ?>">
 				<td class="middle text-center">
 					<?php if($doc->status == 'P' OR $doc->status == 'A') : ?>
 						<?php if(($this->pm->can_add OR $this->pm->can_edit)) : ?>
@@ -130,14 +130,14 @@
         <td class="middle"><?php echo $rs->product_code; ?></td>
         <td class="middle"><?php echo $rs->product_name; ?></td>
         <td class="middle"><?php echo $rs->zone_code; ?></td>
-        <td class="middle text-center">
-					<input type="number" class="width-100 text-label text-center qty-up"
+        <td class="middle" style="padding:0px !important;">
+					<input type="number" class="form-control input-xs text-label text-center qty-up"
 					id="qty-up-<?php echo $rs->id; ?>"
 					data-id="<?php echo $rs->id; ?>"
 					value="<?php echo $rs->qty > 0 ? intval($rs->qty) : 0 ; ?>" readonly />
 				</td>
-        <td class="middle text-center">
-					<input type="number" class="width-100 text-label text-center qty-down"
+        <td class="middle" style="padding:0px !important;">
+					<input type="number" class="form-control input-xs text-label text-center qty-down"
 					id="qty-down-<?php echo $rs->id; ?>"
 					data-id="<?php echo $rs->id; ?>"
 					value="<?php echo $rs->qty < 0 ? ($rs->qty * -1) : 0 ; ?>" readonly />
@@ -159,7 +159,7 @@
 </form>
 
 <script id="detail-template" type="text/x-handlebars-template">
-	<tr class="font-size-11 rox" id="row-{{id}}">
+	<tr class="rox" id="row-{{id}}">
 		<td class="middle text-center">
 			<label>
 				<input type="checkbox" class="ace chk-row" value="{{id}}" />
@@ -171,12 +171,12 @@
 		<td class="middle">{{pdName}}</td>
 		<td class="middle">{{zoneCode}}</td>
 
-		<td class="middle text-center">
-			<input type="number" class="width-100 text-label text-center qty-up"
+		<td class="middle" style="padding:0px !important;">
+			<input type="number" class="form-control input-xs text-label text-center qty-up"
 			id="qty-up-{{id}}" data-id="{{id}}" value="{{up}}" readonly />
 		</td>
-		<td class="middle text-center">
-			<input type="number" class="width-100 text-label text-center qty-down"
+		<td class="middle" style="padding:0px !important;">
+			<input type="number" class="form-control input-xs text-label text-center qty-down"
 			id="qty-down-{{id}}" data-id="{{id}}" value="{{down}}" readonly />
 		</td>
 		<td class="middle text-center">{{line_status}}</td>

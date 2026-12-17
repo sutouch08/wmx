@@ -14,22 +14,22 @@
 	<div class="row">
 		<div class="col-lg-1-harf col-md-2-harf col-sm-3 col-xs-6 padding-5">
 			<label>Doc No.</label>
-			<input type="text" class="width-100 search" name="code"  value="<?php echo $code; ?>" />
+			<input type="text" class="form-control input-sm search" name="code"  value="<?php echo $code; ?>" />
 		</div>
 
 		<div class="col-lg-1-harf col-md-2-harf col-sm-3 col-xs-6 padding-5">
 			<label>ERP No.</label>
-			<input type="text" class="width-100 search" name="DocNum"  value="<?php echo $DocNum; ?>" />
+			<input type="text" class="form-control input-sm search" name="DocNum"  value="<?php echo $DocNum; ?>" />
 		</div>
 
 		<div class="col-lg-1-harf col-md-2-harf col-sm-3 col-xs-6 padding-5">
 			<label>Ref No.</label>
-			<input type="text" class="width-100 search" name="reference" value="<?php echo $reference; ?>" />
+			<input type="text" class="form-control input-sm search" name="reference" value="<?php echo $reference; ?>" />
 		</div>
 
 		<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 padding-5">
 			<label>Warehouse</label>
-			<select class="width-100 filter" name="warehouse_code" id="warehouse">
+			<select class="form-control input-sm filter" name="warehouse_code" id="warehouse">
 				<option value="all">All</option>
 				<?php echo select_warehouse($warehouse_code); ?>
 			</select>
@@ -37,7 +37,7 @@
 
 		<div class="col-lg-2-harf col-md-4-harf col-sm-4 col-xs-6 padding-5">
 	    <label>Owner</label>
-			<select class="width-100 filter" name="user" id="user">
+			<select class="form-control input-sm filter" name="user" id="user">
 				<option value="all">ทั้งหมด</option>
 				<?php echo select_user($user); ?>
 			</select>
@@ -45,7 +45,7 @@
 
 		<div class="col-lg-1 col-md-2 col-sm-2 col-xs-6 padding-5">
 			<label>สถานะ</label>
-			<select class="width-100 filter" name="status" id="status">
+			<select class="form-control input-sm filter" name="status" id="status">
 				<option value="all" <?php echo is_selected($status, 'all'); ?>>ทั้งหมด</option>
 				<option value="P" <?php echo is_selected($status, 'P'); ?>>Draft</option>
 				<option value="A" <?php echo is_selected($status, 'A'); ?>>Approval</option>
@@ -76,15 +76,15 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-bordered border-1" style="min-width:1020px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1000px;">
       <thead>
-        <tr class="font-size-11">
-					<th class="fix-width-100"></th>
-          <th class="fix-width-50 text-center">#</th>
-          <th class="fix-width-100 text-center">Date</th>
-          <th class="fix-width-120 text-center">Doc No.</th>
-					<th class="fix-width-100 text-center">ERP No.</th>
-					<th class="fix-width-50 text-center">Status</th>
+        <tr>
+					<th class="fix-width-90"></th>
+          <th class="fix-width-40 text-center">#</th>
+          <th class="fix-width-80">Date</th>
+          <th class="fix-width-120">Doc No.</th>
+					<th class="fix-width-100">ERP No.</th>
+					<th class="fix-width-60 text-center">Status</th>
           <th class="fix-width-150">Reference</th>
           <th class="fix-width-150">Owner</th>
 					<th class="min-width-200">Remark</th>
@@ -94,7 +94,7 @@
 <?php if(!empty($list))  : ?>
 <?php $no = $this->uri->segment(4) + 1; ?>
 <?php   foreach($list as $rs)  : ?>
-        <tr class="font-size-11">
+        <tr>
 					<td class="middle">
 						<button type="button" class="btn btn-minier btn-info" onclick="goDetail('<?php echo $rs->code; ?>')">
 							<i class="fa fa-eye"></i>
@@ -148,8 +148,7 @@
 <?php $this->load->view('cancle_modal'); ?>
 <script>
 	$('#warehouse').select2();
-	$('#user').select2();
-	$('#status').select2();
+	$('#user').select2();	
 </script>
 <script src="<?php echo base_url(); ?>scripts/inventory/adjust/adjust.js?v=<?php echo date('Ymd'); ?>"></script>
 <script src="<?php echo base_url(); ?>scripts/inventory/adjust/adjust_list.js?v=<?php echo date('Ymd'); ?>"></script>

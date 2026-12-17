@@ -70,15 +70,15 @@
 ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-bordered border-1" style="min-width:750px;">
+		<table class="table table-bordered table-medium border-1" style="min-width:750px;">
 			<thead>
-				<tr class="font-size-11">
-					<th class="fix-width-50 text-center">#</th>
+				<tr>
+					<th class="fix-width-40 text-center">#</th>
 					<th class="fix-width-200">SKU</th>
 					<th class="min-width-200">Description</th>
-					<th class="fix-width-100 text-right">Return Qty</th>
-					<th class="fix-width-100 text-right">Received Qty</th>
-					<th class="fix-width-100 text-center">Status</th>
+					<th class="fix-width-80 text-right">Return</th>
+					<th class="fix-width-80 text-right">Received</th>
+					<th class="fix-width-80 text-center">Status</th>
 				</tr>
 			</thead>
 			<tbody id="detail-table">
@@ -89,7 +89,7 @@
 				<?php if(!empty($details)) : ?>
 					<?php  foreach($details as $rs) : ?>
 						<?php $hilight = $rs->qty > $rs->receive_qty ? "color:red;" : ""; ?>
-						<tr class="font-size-11" style="<?php echo $hilight; ?>">
+						<tr style="<?php echo $hilight; ?>">
 							<td class="middle text-center no"><?php echo $no; ?></td>
 							<td class="middle"><?php echo $rs->product_code; ?></td>
 							<td class="middle"><?php echo $rs->product_name; ?></td>

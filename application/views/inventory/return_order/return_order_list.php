@@ -65,35 +65,35 @@
 
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped border-1" style="min-width:1200px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1220px;">
       <thead>
-        <tr class="font-size-11">
-          <th class="fix-width-100"></th>
+        <tr>
+          <th class="fix-width-80"></th>
           <th class="fix-width-40 text-center">#</th>
-          <th class="fix-width-100 text-center">Date</th>
+          <th class="fix-width-80 text-center">Date</th>
           <th class="fix-width-100">Doc No.</th>
           <th class="fix-width-80 text-center">สถานะ</th>
-          <th class="fix-width-100">Ref No.</th>
-          <th class="fix-width-100">Order No.</th>
+          <th class="fix-width-120">Ref No.</th>
+          <th class="fix-width-120">Order No.</th>
           <th class="min-width-200">Customer</th>
-          <th class="fix-width-100">Warehouse</th>
-					<th class="fix-width-150">Location</th>
+          <th class="fix-width-80">Warehouse</th>
+					<th class="fix-width-100">Location</th>
           <th class="fix-width-80 text-right">Qty</th>
-          <th class="fix-width-150">User</th>
+          <th class="fix-width-120">User</th>
         </tr>
       </thead>
       <tbody>
 <?php if(!empty($docs)) : ?>
 <?php   $no = $this->uri->segment($this->segment) + 1; ?>
 <?php   foreach($docs as $rs) : ?>
-          <tr class="font-size-11" id="row-<?php echo $rs->id; ?>">
+          <tr id="row-<?php echo $rs->id; ?>">
             <td class="middle">
               <button type="button" class="btn btn-minier btn-info" onclick="viewDetail('<?php echo $rs->code; ?>')"><i class="fa fa-eye"></i></button>
           <?php if(($this->pm->can_delete && $rs->status != 'D') OR ($rs->status != 'D' && $this->_SuperAdmin)) : ?>
               <button type="button" class="btn btn-minier btn-danger" onclick="goDelete('<?php echo $rs->code; ?>')"><i class="fa fa-trash"></i></button>
           <?php endif; ?>
           <?php if($this->pm->can_edit && ($rs->status == 'P' OR $rs->status == 'O')) : ?>
-              <button type="button" class="btn btn-minier btn-purple top-btn" onclick="goProcess('<?php echo $rs->code; ?>')">รับสินค้า</button>
+              <button type="button" class="btn btn-minier btn-purple top-btn" onclick="goProcess('<?php echo $rs->code; ?>')"><i class="fa fa-check"></i></button>
           <?php endif; ?>
             </td>
             <td class="middle text-center no"><?php echo $no; ?></td>
@@ -112,11 +112,13 @@
             </td>
             <td class="middle"><?php echo $rs->reference; ?></td>
             <td class="middle"><?php echo $rs->order_code; ?></td>
-            <td class="middle"><input type="text" class="form-control input-sm text-label" style="font-size:11px !important;" value="<?php echo $rs->customer_code.' : '. $rs->customer_name; ?>" readonly /></td>
+            <td class="middle" style="padding:0px !important;">
+              <input type="text" class="form-control input-xs text-label" value="<?php echo $rs->customer_code.' : '. $rs->customer_name; ?>" readonly />
+            </td>
             <td class="middle"><?php echo $rs->warehouse_code; ?></td>
 						<td class="middle"><?php echo $rs->zone_name; ?></td>
             <td class="middle text-right"><?php echo number($rs->total_qty); ?></td>
-            <td class="middle"><?php echo $rs->user; ?></td>
+            <td class="middle"><?php echo $rs->update_user; ?></td>
           </tr>
 <?php     $no++; ?>
 <?php   endforeach; ?>

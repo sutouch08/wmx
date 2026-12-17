@@ -5,7 +5,7 @@
   </div>
 	<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 padding-5 text-right">
 		<button type="button" class="btn btn-white btn-default top-btn" onclick="goBack()"><i class="fa fa-arrow-left"></i> Back</button>
-		<?php if($po->status != 'D') : ?>
+		<?php if($po->status != 'D' && $po->status != 'C') : ?>
 			<div class="btn-group">
 				<button data-toggle="dropdown" class="btn btn-primary btn-white dropdown-toggle margin-top-5" aria-expanded="false">
 					<i class="ace-icon fa fa-save icon-on-left"></i>

@@ -17,7 +17,7 @@
     </div>
     <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 padding-5">
       <label>From Warehouse</label>
-      <select class="width-100 filter" name="from_warehouse" id="from-warehouse">
+      <select class="form-control input-sm filter" name="from_warehouse" id="from-warehouse">
         <option value="all">ทั้งหมด</option>
         <?php echo select_warehouse($from_warehouse); ?>
       </select>
@@ -63,19 +63,19 @@
 
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped border-1" style="min-width:1200px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1060px;">
       <thead>
-        <tr class="font-size-11">
+        <tr>
           <th class="fix-width-100"></th>
           <th class="fix-width-40 text-center">#</th>
-          <th class="fix-width-100 text-center">Date</th>
-          <th class="fix-width-100">Doc No.</th>
+          <th class="fix-width-80 text-center">Date</th>
+          <th class="fix-width-80">Doc No.</th>
           <th class="fix-width-80 text-center">สถานะ</th>
-          <th class="fix-width-100">Ref No.</th>
-          <th class="fix-width-100">Fultillment No.</th>
-          <th class="fix-width-100">From Whs</th>
-          <th class="fix-width-100">To Whs</th>
-					<th class="min-width-150">To Zone</th>
+          <th class="fix-width-120">Ref No.</th>
+          <th class="fix-width-120">Fultillment No.</th>
+          <th class="fix-width-80">From Whs</th>
+          <th class="fix-width-80">To Whs</th>
+					<th class="min-width-100">To Zone</th>
           <th class="fix-width-80 text-right">Qty</th>
           <th class="fix-width-100">User</th>
         </tr>
@@ -114,7 +114,7 @@
             <td class="middle"><?php echo $rs->warehouse_code; ?></td>
 						<td class="middle"><?php echo $rs->zone_name; ?></td>
             <td class="middle text-right"><?php echo number($rs->total_qty); ?></td>
-            <td class="middle"><?php echo $rs->user; ?></td>
+            <td class="middle"><?php echo $rs->update_user; ?></td>
           </tr>
 <?php     $no++; ?>
 <?php   endforeach; ?>

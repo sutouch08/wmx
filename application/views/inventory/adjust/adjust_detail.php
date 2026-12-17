@@ -75,7 +75,7 @@
 
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped border-1" style="min-width:990px;">
+		<table class="table table-striped table-medium border-1" style="min-width:990px;">
 			<thead>
 				<tr class="font-size-11">
 					<th class="fix-width-40 text-center">#</th>
@@ -95,15 +95,15 @@
 							<td class="middle"><?php echo $rs->product_code; ?></td>
 							<td class="middle"><?php echo $rs->product_name; ?></td>
 							<td class="middle"><?php echo $rs->zone_code; ?></td>
-							<td class="middle text-center" style="padding-top:3px; padding-bottom:3px;">
-								<input type="number" class="width-100 text-label text-center qty-up"
+							<td class="middle" style="padding:0px !important;">
+								<input type="number" class="form-control input-xs text-label text-center qty-up"
 								id="qty-up-<?php echo $rs->id; ?>"
 								data-id="<?php echo $rs->id; ?>"
 								data-zone="<?php echo $rs->zone_code; ?>"
 								value="<?php echo $rs->qty > 0 ? intval($rs->qty) : 0 ; ?>" readonly />
 							</td>
-			        <td class="middle text-center" style="padding-top:3px; padding-bottom:3px;">
-								<input type="number" class="width-100 text-label text-center qty-down"
+			        <td class="middle" style="padding:0px !important;">
+								<input type="number" class="form-control input-xs text-label text-center qty-down"
 								id="qty-down-<?php echo $rs->id; ?>"
 								data-id="<?php echo $rs->id; ?>"
 								data-zone="<?php echo $rs->zone_code; ?>"
@@ -148,7 +148,7 @@
   </td>
   <td class="middle text-right">
   <?php if(($this->pm->can_add OR $this->pm->can_edit) && $doc->status == 0) : ?>
-    <button type="button" class="btn btn-xs btn-danger" onclick="deleteDetail({{ id }}, '{{ pdCode }}')">
+    <button type="button" class="btn btn-xs btn-danger" onclick="deleteDetail('{{ id }}', '{{ pdCode }}')">
       <i class="fa fa-trash"></i>
     </button>
   <?php endif; ?>

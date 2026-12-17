@@ -64,11 +64,11 @@
 <?php $this->load->view('inventory/return_order/return_order_control'); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped border-1 table-padding-3" style="margin-bottom:0px; min-width:700px;">
+		<table class="table table-striped table-medium border-1" style="margin-bottom:0px; min-width:700px;">
 			<thead>
-				<tr class="font-size-11">
+				<tr>
 					<th class="fix-width-40 text-center">#</th>
-					<th class="fix-width-150">barcode</th>
+					<th class="fix-width-100">barcode</th>
 					<th class="fix-width-150">รหัส</th>
 					<th class="min-width-200">สินค้า</th>
 					<th class="fix-width-80 text-center">คืน</th>
@@ -81,20 +81,19 @@
 				<?php if(!empty($details)) : ?>
 					<?php  $no = 1; ?>
 					<?php  foreach($details as $rs) : ?>
-						<tr class="font-size-11" id="row_<?php echo $rs->id; ?>">
+						<tr id="row_<?php echo $rs->id; ?>">
 							<td class="middle text-center no"><?php echo $no; ?></td>
 							<td class="middle <?php echo $rs->id; ?>"><?php echo $rs->bc; ?></td>
 							<td class="middle <?php echo $rs->id; ?>"><?php echo $rs->product_code; ?></td>
-							<td class="middle"><input type="text" class="form-control input-sm text-label" style="font-size:11px !important;" value="<?php echo $rs->product_name; ?>" readonly/></td>
-							<td class="middle text-right">
-								<input type="text"
-								class="form-control input-sm text-center text-label return-qty"
-								id="return-qty-<?php echo $rs->id; ?>"
-								value="<?php echo number($rs->qty, 2); ?>" readonly/>
+							<td class="middle" style="padding:0px !important;">
+								<input type="text" class="form-control input-xs text-label" value="<?php echo $rs->product_name; ?>" readonly/>
 							</td>
-							<td class="middle">
+							<td class="middle" style="padding:0px !important;">
+								<input type="text" class="form-control input-xs text-center text-label return-qty" id="return-qty-<?php echo $rs->id; ?>" value="<?php echo number($rs->qty, 2); ?>" readonly/>
+							</td>
+							<td class="middle" style="padding: 0px !important;">
 								<input type="number"
-								class="form-control input-sm text-center input-qty text-label <?php echo $rs->barcode; ?> input-<?php echo $no; ?>"
+								class="form-control input-xs text-center input-qty text-label <?php echo $rs->barcode; ?> input-<?php echo $no; ?>"
 								id="qty-<?php echo $rs->id; ?>"
 								data-no="<?php echo $no; ?>"
 								data-id="<?php echo $rs->id; ?>"

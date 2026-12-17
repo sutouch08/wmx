@@ -56,14 +56,14 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-		<table class="table table-striped table-hover table-medium border-1" style="min-width:1080px;">
+		<table class="table table-striped table-hover table-medium border-1" style="min-width:1100px;">
 			<thead>
 				<tr>
 					<th class="fix-width-60 middle"></th>
 					<th class="fix-width-40 middle text-center">#</th>
 					<th class="fix-width-80 middle">วันที่</th>
 					<th class="fix-width-100 middle">เลขที่เอกสาร</th>
-					<th class="fix-width-100 middle">PO No.</th>
+					<th class="fix-width-120 middle">PO No.</th>
 					<th class="fix-width-80 middle text-center">สถานะ</th>
 					<th class="min-width-250 middle">ผู้ขาย</th>
 					<th class="fix-width-80 middle text-right">จำนวน</th>
