@@ -272,9 +272,9 @@ class Receive_po extends PS_Controller
   //---- to finish receive in mobile mode
   public function save_and_close()
   {
-    $sc = TRUE;
-    $ex = 0;
+    $sc = TRUE;    
     $ds = json_decode($this->input->post('data'));
+    $totalQty = 0;
 
     if( ! empty($ds) && ! empty($ds->code))
     {
@@ -290,11 +290,8 @@ class Receive_po extends PS_Controller
 
             foreach($ds->rows as $rs)
             {
-              if($sc === FALSE)
-              {
-                break;
-              }
-
+              if($sc === FALSE) break;
+             
               $detail = $this->receive_po_model->get_detail($rs->id);
 
               if( ! empty($detail))
@@ -309,6 +306,8 @@ class Receive_po extends PS_Controller
 
                 if($sc === TRUE)
                 {
+                  $totalQty += $newQty;
+                  
                   $arr = array(
                     'receive_qty' => $newQty,
                     'valid' => $detail->qty <= $newQty ? 1 : 0
@@ -350,19 +349,12 @@ class Receive_po extends PS_Controller
 
               foreach($details as $rs)
               {
-                if($sc === FALSE)
-                {
-                  break;
-                }
+                if($sc === FALSE) break;
 
-                //--- update stock
-                if($sc === TRUE)
+                if ($sc === TRUE && ! $this->stock_model->update_stock_zone($doc->zone_code, $rs->product_code, $rs->receive_qty))
                 {
-                  if( ! $this->stock_model->update_stock_zone($doc->zone_code, $rs->product_code, $rs->receive_qty))
-                  {
-                    $sc = FALSE;
-                    $this->error = "Update stock failed";
-                  }
+                  $sc = FALSE;
+                  $this->error = "Update stock failed";
                 }
 
                 //---- update po open_qty
@@ -467,14 +459,13 @@ class Receive_po extends PS_Controller
 
             if($sc === TRUE)
             {
-              if(is_true(getConfig('NS_GRPO_INTERFACE')))
+              if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_GRPO_INTERFACE')))
               {
                 $this->load->library('ns_ib_api');
 
                 if( ! $this->ns_ib_api->export_receive_po($doc->code))
                 {
-                  $sc = FALSE;
-                  $ex = 1;
+                  $sc = FALSE;                 
                   $this->error = "บันทึกเอกสารสำเร็จ แต่ส่งข้อมูลไป ERP ไม่สำเร็จ : {$this->ns_ib_api->error}";
                 }
               }
@@ -510,7 +501,7 @@ class Receive_po extends PS_Controller
 
     if( ! empty($code))
     {
-      if(is_true(getConfig('NS_GRPO_INTERFACE')))
+      if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_GRPO_INTERFACE')))
       {
         $doc = $this->receive_po_model->get($code);
 
@@ -632,231 +623,6 @@ class Receive_po extends PS_Controller
     );
 
     $this->load->view('print/print_received', $ds);
-  }
-
-
-  public function save()
-  {
-    $sc = TRUE;
-    $ds = json_decode($this->input->post('data'));
-
-    if( ! empty($ds))
-    {
-      $doc = $this->receive_po_model->get($ds->code);
-
-      if( ! empty($doc))
-      {
-        if($doc->status == 'P')
-        {
-          $movement_date = getConfig('ORDER_SOLD_DATE') == 'D' ? db_date($ds->doc_date, TRUE) : now();
-
-          if( ! empty($ds->rows))
-          {
-            $zone = $this->zone_model->get($ds->zone_code);
-
-            if(empty($zone))
-            {
-              $sc = FALSE;
-              $this->error = "รหัสโซนไม่ถูกต้อง";
-            }
-
-            $date_add = db_date($ds->doc_date, TRUE);
-            $remark = get_null(trim($ds->remark));
-
-            if($sc === TRUE)
-            {
-              $approver = get_null($ds->approver);
-
-              $arr = array(
-                'date_add' => $date_add,
-                'shipped_date' => $movement_date,
-                'vender_code' => $ds->vender_code,
-                'vender_name' => $ds->vender_name,
-                'po_code' => $ds->po_code,
-                'po_ref' => $ds->po_ref,
-                'invoice_code' => $ds->invoice,
-                'zone_code' => $zone->code,
-                'warehouse_code' => $zone->warehouse_code,
-                'update_user' => $this->_user->uname,
-                'approver' => $ds->approver,
-                'status' => $ds->save_type == '0' ? 'P' : ($ds->save_type == '3' ? 'O' : 'C')
-              );
-
-              $this->db->trans_begin();
-
-              if( ! $this->receive_po_model->update($doc->code, $arr))
-              {
-                $sc = FALSE;
-                $this->error = 'Update Document Fail';
-              }
-
-              if($sc === TRUE)
-              {
-                //--- ลบรายการเก่าก่อนเพิ่มรายการใหม่
-                if( ! $this->receive_po_model->drop_details($doc->code))
-                {
-                  $sc = FALSE;
-                  $this->error = "Failed to delete prevoius item rows";
-                }
-
-                if($sc === TRUE)
-                {
-                  foreach($ds->rows as $rs)
-                  {
-                    if($sc === FALSE) { break; }
-
-                    if($rs->qty != 0)
-                    {
-                      $po_detail = $this->po_model->get_detail($rs->po_detail_id);
-
-                      if( ! empty($po_detail))
-                      {
-                        $de = array(
-                          'receive_code' => $ds->code,
-                          'po_code' => $rs->po_code,
-                          'po_ref' => $ds->po_ref,
-                          'po_detail_id' => $rs->po_detail_id,
-                          'po_line_num' => $rs->po_line_num,
-                          'zone_code' => $zone->code,
-                          'product_code' => $rs->product_code,
-                          'product_name' => $rs->product_name,
-                          'unit' => $rs->unit,
-                          'qty' => $rs->qty,
-                          'receive_qty' => $ds->save_type == '1' ? $rs->qty : 0,
-                          'valid' => $ds->save_type == '1' ? 1 : 0,
-                          'line_status' => $ds->save_type == '1' ? 'C' : 'O',
-                          'update_user' => $this->_user->uname
-                        );
-
-                        if( ! $this->receive_po_model->add_detail($de))
-                        {
-                          $sc = FALSE;
-                          $this->error = 'Add Receive Row Fail';
-                          break;
-                        }
-
-                        if($sc === TRUE)
-                        {
-                          if($ds->save_type == '1')
-                          {
-                            //--- update stock
-                            if( ! $this->stock_model->update_stock_zone($zone->code, $rs->product_code, $rs->qty))
-                            {
-                              $sc = FALSE;
-                              $this->error = "Update stock failed";
-                            }
-
-                            //---- update po open_qty
-                            if($sc === TRUE)
-                            {
-                              $open_qty = $po_detail->open_qty - $rs->qty;
-                              $open_qty = $open_qty < 0 ? 0 : $open_qty;
-                              $arr = array(
-                                'open_qty' => $open_qty,
-                                'line_status' => $open_qty == 0 ? 'C' : 'P',
-                                'update_user' => $this->_user->uname
-                              );
-
-                              if( ! $this->po_model->update_detail($rs->po_detail_id, $arr))
-                              {
-                                $sc = FALSE;
-                                $this->error = "Failed to update po open qty";
-                              }
-                            }
-
-                            //--- insert Movement in
-                            if($sc === TRUE)
-                            {
-                              $arr = array(
-                                'reference' => $ds->code,
-                                'warehouse_code' => $zone->warehouse_code,
-                                'zone_code' => $zone->code,
-                                'product_code' => $rs->product_code,
-                                'move_in' => $rs->qty,
-                                'move_out' => 0,
-                                'date_add' => $movement_date
-                              );
-
-                              if( ! $this->movement_model->add($arr))
-                              {
-                                $sc = FALSE;
-                                $this->error = "Insert Movement Failed";
-                              }
-                            }
-                          }
-                        }
-                      }
-                      else
-                      {
-                        $sc = FALSE;
-                        $this->error = "รายการสินค้าไม่ตรงกับใบสั่งซื้อ {$rs->product_code}";
-                      }
-                    } //--- end if qty != 0
-                  } //-- end foreach
-
-                  //--- if all po details was received close the po
-                  if($sc === TRUE)
-                  {
-                    if($this->po_model->is_all_done($ds->po_code))
-                    {
-                      $this->po_model->update($ds->po_code, ['status' => 'C']);
-                    }
-                  }
-                }//--- end if $sc === TRUE
-              } //--- $sc == TRUE
-
-              if($sc === TRUE)
-              {
-                $this->db->trans_commit();
-              }
-              else
-              {
-                $this->db->trans_rollback();
-              }
-
-              if($sc === TRUE)
-              {
-                if($ds->save_type == '1')
-                {
-                  if(is_true(getConfig('NS_GRPO_INTERFACE')))
-                  {
-                    $this->load->library('ns_ib_api');
-
-                    if( ! $this->ns_ib_api->export_receive_po($ds->code))
-                    {
-                      $sc = FALSE;
-                      $this->error = $this->ns_ib_api->error;
-                    }
-                  }
-                }
-              }
-            } //-- $sc == TRUE
-          }
-          else
-          {
-            $sc = FALSE;
-            $this->error = "Items rows not found!";
-          }
-        }
-        else
-        {
-          $sc = FALSE;
-          set_error('status');
-        }
-      }
-      else
-      {
-        $sc = FALSE;
-        set_error('notfound');
-      }
-    }
-    else
-    {
-      $sc = FALSE;
-      set_error('required');
-    }
-
-    $this->_response($sc);
   }
 
 

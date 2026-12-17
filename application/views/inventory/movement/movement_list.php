@@ -12,22 +12,22 @@
   <div class="row">
     <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
       <label>เลขที่เอกสาร</label>
-      <input type="text" class="form-control input-sm text-center search-box" name="reference" value="<?php echo $reference; ?>" />
+      <input type="text" class="form-control input-sm text-center search-box" name="reference" id="reference" value="<?php echo $reference; ?>" />
     </div>
     <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
       <label>รหัสสินค้า</label>
-      <input type="text" class="form-control input-sm text-center search-box" name="product_code" value="<?php echo $product_code; ?>" />
+      <input type="text" class="form-control input-sm text-center search-box" name="product_code" id="product-code" value="<?php echo $product_code; ?>" />
     </div>
     <div class="col-lg-3-harf col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
       <label>รหัสคลัง</label>
-      <select class="form-control input-sm filter" name="warehouse_code" id="warehouse">
+      <select class="form-control input-sm filter" name="warehouse_code" id="warehouse-code">
         <option value="all">ทั้งหมด</option>
         <?php echo select_warehouse($warehouse_code); ?>
       </select>
     </div>
     <div class="col-lg-1-harf col-md-1-harf col-sm-1-harf col-xs-6 padding-5">
       <label>รหัสโซน</label>
-      <input type="text" class="form-control input-sm text-center search-box" name="zone_code" value="<?php echo $zone_code; ?>" />
+      <input type="text" class="form-control input-sm text-center search-box" name="zone_code" id="zone-code" value="<?php echo $zone_code; ?>" />
     </div>
     <div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 padding-5">
       <label>วันที่</label>
@@ -91,8 +91,13 @@
   </div>
 </div>
 
+<form id="export-form" method="post" action="<?php echo $this->home; ?>/export_filter">
+  <input type="hidden" name="token" id="token" value="" />
+  <input type="hidden" name="filter" id="filter" value="" />
+</form>
+
 <script>
-  $('#warehouse').select2();
+  $('#warehouse-code').select2();
 </script>
 <script src="<?php echo base_url(); ?>scripts/inventory/movement/movement.js?v=<?php echo date('Ymd'); ?>"></script>
 

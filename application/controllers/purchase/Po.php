@@ -5,9 +5,7 @@ class Po extends PS_Controller
 {
   public $menu_code = 'PUPUOD';
 	public $menu_group_code = 'IC';
-  public $menu_sub_group_code = 'RECEIVE';
-	public $title;
-  public $error;
+  public $menu_sub_group_code = 'RECEIVE';	
   public $segment = 4;
 
   public function __construct()
@@ -24,7 +22,6 @@ class Po extends PS_Controller
 
   public function index()
   {
-
     $filter = array(
       'code' => get_filter('code', 'po_code', ''),
       'reference' => get_filter('reference', 'po_reference', ''),
@@ -39,15 +36,13 @@ class Po extends PS_Controller
       redirect($this->home);
       exit();
     }
-    else
-    {
-      $perpage = get_rows();
-      $rows = $this->po_model->count_rows($filter);
-      $filter['po'] = $this->po_model->get_list($filter, $perpage, $this->uri->segment($this->segment));
-      $init = pagination_config($this->home.'/index/', $rows, $perpage, $this->segment);
-      $this->pagination->initialize($init);
-      $this->load->view('purchase/po/po_list', $filter);
-    }
+
+    $perpage = get_rows();
+    $rows = $this->po_model->count_rows($filter);
+    $filter['po'] = $this->po_model->get_list($filter, $perpage, $this->uri->segment($this->segment));
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $this->segment);
+    $this->pagination->initialize($init);
+    $this->load->view('purchase/po/po_list', $filter);
   }
 
 

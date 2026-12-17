@@ -6,10 +6,9 @@ class Receive_po extends PS_Controller
   public $menu_code = 'ICPURC';
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'RECEIVE';
-	public $title = 'รับสินค้าจากการซื้อ';
-  public $filter;
-  public $error;
+	public $title = 'รับสินค้าจากการซื้อ';  
   public $required_remark = 0;
+  public $segment = 4;
   public $is_mobile = FALSE;
 
   public function __construct()
@@ -45,116 +44,24 @@ class Receive_po extends PS_Controller
 
     if($this->is_mobile)
     {
-      redirect($this->home ."/pending_list");
+      redirect(base_url().'mobile/receive_po');
+      exit;
     }
+
     else if($this->input->post('search'))
     {
       redirect($this->home);
+      exit;
     }
-    else
-    {
-      //--- แสดงผลกี่รายการต่อหน้า
-      $perpage = get_rows();
-
-      $segment  = 4; //-- url segment
-      $rows     = $this->receive_po_model->count_rows($filter);
-      //--- ส่งตัวแปรเข้าไป 4 ตัว base_url ,  total_row , perpage = 20, segment = 3
-      $init	    = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-      $document = $this->receive_po_model->get_list($filter, $perpage, $this->uri->segment($segment));
-
-      if(!empty($document))
-      {
-        foreach($document as $rs)
-        {
-          $rs->qty = $this->receive_po_model->get_sum_qty($rs->code);
-        }
-      }
-
-      $filter['document'] = $document;
-      $this->pagination->initialize($init);
-      $this->load->view('inventory/receive_po/receive_po_list', $filter);
-    }
-  }
-
-
-  public function all_list()
-  {
-    $filter = array(
-      'code' => get_filter('code', 'receive_code', ''),
-      'invoice' => get_filter('invoice', 'receive_invoice', ''),
-      'po' => get_filter('po', 'receive_po', ''),
-      'vender' => get_filter('vender', 'receive_vender', ''),
-      'user' => 'all',
-      'from_date' => get_filter('from_date', 'receive_from_date', ''),
-      'to_date' => get_filter('to_date', 'receive_to_date', ''),
-      'warehouse' => get_filter('warehouse', 'receive_warehouse', 'all'),
-      'status' => get_filter('status', 'receive_status', 'all')
-    );
-
-    //--- แสดงผลกี่รายการต่อหน้า
-    $perpage = get_rows();
-
-    $segment  = 4; //-- url segment
-    $rows = $this->receive_po_model->count_rows($filter);
-    $init = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-    $document = $this->receive_po_model->get_list($filter, $perpage, $this->uri->segment($segment));
-
-    if(!empty($document))
-    {
-      foreach($document as $rs)
-      {
-        $rs->qty = $this->receive_po_model->get_sum_qty($rs->code);
-      }
-    }
-
-    $filter['document'] = $document;
-
+    
+    $perpage = get_rows();    
+    $rows = $this->receive_po_model->count_rows($filter);          
+    $filter['document'] = $this->receive_po_model->get_list($filter, $perpage, $this->uri->segment($this->segment));
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $this->segment);
     $this->pagination->initialize($init);
-
-    $filter['tab'] = 'all';
-    $this->load->view('inventory/receive_po/mobile/receive_po_list_mobile', $filter);
+    $this->load->view('inventory/receive_po/receive_po_list', $filter);
   }
-
-
-  public function pending_list()
-  {
-    $filter = array(
-      'code' => get_filter('code', 'receive_code', ''),
-      'invoice' => get_filter('invoice', 'receive_invoice', ''),
-      'po' => get_filter('po', 'receive_po', ''),
-      'vender' => get_filter('vender', 'receive_vender', ''),
-      'user' => 'all',
-      'from_date' => get_filter('from_date', 'receive_from_date', ''),
-      'to_date' => get_filter('to_date', 'receive_to_date', ''),
-      'warehouse' => get_filter('warehouse', 'receive_warehouse', 'all'),
-      'status' => 'O'
-    );
-
-    //--- แสดงผลกี่รายการต่อหน้า
-    $perpage = get_rows();
-
-    $segment  = 4; //-- url segment
-    $rows = $this->receive_po_model->count_rows($filter);
-    $init = pagination_config($this->home.'/index/', $rows, $perpage, $segment);
-    $document = $this->receive_po_model->get_list($filter, $perpage, $this->uri->segment($segment));
-
-    if(!empty($document))
-    {
-      foreach($document as $rs)
-      {
-        $rs->qty = $this->receive_po_model->get_sum_qty($rs->code);
-      }
-    }
-
-    $filter['document'] = $document;
-
-    $this->pagination->initialize($init);
-
-    $filter['tab'] = 'pending';
-    $this->load->view('inventory/receive_po/mobile/receive_po_list_mobile', $filter);
-  }
-
-
+  
   public function process_list()
   {
     $filter = array(
@@ -244,77 +151,6 @@ class Receive_po extends PS_Controller
     }
   }
 
-
-  public function process_mobile($code)
-  {
-    $this->load->model('masters/products_model');
-    $this->load->helper('warehouse');
-
-    $doc = $this->receive_po_model->get($code);
-
-    if( ! empty($doc))
-    {
-      if($doc->status == 'O' OR $doc->status == 'R')
-      {
-        if($doc->status == 'O')
-        {
-          $this->receive_po_model->update($doc->code, ['status' => 'R', 'update_user' => $this->_user->uname]);
-        }
-
-        $totalQty = 0;
-        $totalReceive = 0;
-
-        $uncomplete = $this->receive_po_model->get_in_complete_list($code);
-
-        if(!empty($uncomplete))
-        {
-          foreach($uncomplete as $rs)
-          {
-            $rs->barcode = $this->products_model->get_barcode($rs->product_code);
-            $totalQty += $rs->qty;
-            $totalReceive += $rs->receive_qty;
-          }
-        }
-
-        $complete = $this->receive_po_model->get_complete_list($code);
-
-        if( ! empty($complete))
-        {
-          foreach($complete as $rs)
-          {
-            $rs->barcode = $this->products_model->get_barcode($rs->product_code);
-            $totalQty += $rs->qty;
-            $totalReceive += $rs->receive_qty;
-          }
-        }
-
-        $ds = array(
-          'tab' => 'process',
-          'title' => $doc->code . "  [{$doc->po_code}]"  . "<br/>".$doc->vender_name,
-          'doc' => $doc,
-          'uncomplete' => $uncomplete,
-          'complete' => $complete,
-          'allQty' => $totalQty,
-          'totalReceive' => $totalReceive,
-          'finished' => empty($uncomplete) ? TRUE : FALSE,
-          'allow_over_po' => getConfig('ALLOW_RECEIVE_OVER_PO'),
-          'zone' => empty($doc->zone_code) ? NULL : $this->zone_model->get($doc->zone_code)
-        );
-
-        $this->load->view('inventory/receive_po/mobile/receive_po_process_mobile', $ds);
-      }
-      else
-      {
-        redirect($this->home . '/view_detail/' . $code);
-      }
-    }
-    else
-    {
-      $this->page_error();
-    }
-  }
-
-
   //---- save receive transection while doing receive
   public function save_receive_rows()
   {
@@ -403,229 +239,12 @@ class Receive_po extends PS_Controller
   }
 
 
-  //---- to finish receive in mobile mode
-  public function save_and_close()
-  {
-    $sc = TRUE;
-    $ds = json_decode($this->input->post('data'));
-
-    if( ! empty($ds) && ! empty($ds->code))
-    {
-      $doc = $this->receive_po_model->get($ds->code);
-
-      if( ! empty($doc))
-      {
-        if($doc->status == 'O' OR $doc->status == 'R')
-        {
-          if( ! empty($ds->rows))
-          {
-            $this->db->trans_begin();
-
-            foreach($ds->rows as $rs)
-            {
-              if($sc === FALSE)
-              {
-                break;
-              }
-
-              $detail = $this->receive_po_model->get_detail($rs->id);
-
-              if( ! empty($detail))
-              {
-                $newQty = $rs->qty + $detail->receive_qty;
-
-                if($detail->qty < $newQty)
-                {
-                  $sc = FALSE;
-                  $this->error = "{$detail->product_code} : จำนวนที่รับ เกินจำนวนที่ส่ง กรุณาตรวจสอบ <br/> จำนวนส่ง : {$detail->qty}<br/>รับแล้ว : {$detail->receive_qty}<br/>บันทึกเพิ่ม : {$rs->qty}";
-                }
-
-                if($sc === TRUE)
-                {
-                  $arr = array(
-                    'receive_qty' => $newQty,
-                    'valid' => $detail->qty <= $newQty ? 1 : 0
-                  );
-
-                  if( ! $this->receive_po_model->update_detail($rs->id, $arr))
-                  {
-                    $sc = FALSE;
-                    $this->error = "Failed to update receive qty at {$detail->product_code}";
-                  }
-                }
-              }
-              else
-              {
-                $sc = FALSE;
-                $this->error = "No item row id {$rs->id} for {$rs->product_code}";
-              }
-            }
-
-            if($sc === TRUE)
-            {
-              $this->db->trans_commit();
-            }
-            else
-            {
-              $this->db->trans_rollback();
-            }
-          }
-
-          if($sc === TRUE)
-          {
-            $this->db->trans_begin();
-
-            $details = $this->receive_po_model->get_details($doc->code);
-
-            if( ! empty($details))
-            {
-              $movement_date = getConfig('ORDER_SOLD_DATE') == 'D' ? db_date($doc->date_add, TRUE) : now();
-
-              foreach($details as $rs)
-              {
-                if($sc === FALSE)
-                {
-                  break;
-                }
-
-                //--- update stock
-                if($sc === TRUE)
-                {
-                  if( ! $this->stock_model->update_stock_zone($doc->zone_code, $rs->product_code, $rs->receive_qty))
-                  {
-                    $sc = FALSE;
-                    $this->error = "Update stock failed";
-                  }
-                }
-
-                //---- update po open_qty
-                if($sc === TRUE)
-                {
-                  $po_detail = $this->po_model->get_detail($rs->po_detail_id);
-
-                  if( ! empty($po_detail))
-                  {
-                    $open_qty = $po_detail->open_qty - $rs->receive_qty;
-                    $open_qty = $open_qty < 0 ? 0 : $open_qty;
-
-                    $arr = ['open_qty' => $open_qty];
-
-                    if($open_qty == 0)
-                    {
-                      $arr['line_status'] = 'C';
-                    }
-
-                    if( ! $this->po_model->update_detail($rs->po_detail_id, $arr))
-                    {
-                      $sc = FALSE;
-                      $this->error = "Failed to update po open qty";
-                    }
-                  }
-                  else
-                  {
-                    $sc = FALSE;
-                    $this->error = "รหัสสินค้าไม่ตรงกับใบสั่งซื้อ : {$rs->product_code}";
-                  }
-                }
-
-                if($sc === TRUE)
-                {
-                  //--- insert Movement in
-                  $arr = array(
-                    'reference' => $doc->code,
-                    'warehouse_code' => $doc->warehouse_code,
-                    'zone_code' => $doc->zone_code,
-                    'product_code' => $rs->product_code,
-                    'move_in' => $rs->receive_qty,
-                    'move_out' => 0,
-                    'date_add' => $movement_date
-                  );
-
-                  if( ! $this->movement_model->add($arr))
-                  {
-                    $sc = FALSE;
-                    $this->error = "Failed to create movemnt";;
-                  }
-                }
-              }
-            }
-
-            if($sc === TRUE)
-            {
-              if( ! $this->receive_po_model->update_details($doc->code, ['line_status' => 'C']))
-              {
-                $sc = FALSE;
-                $this->error = "Failed to update line status";
-              }
-            }
-
-            if($sc === TRUE)
-            {
-              $arr = array(
-                'status' => 'C',
-                'shipped_date' => now(),
-                'update_user' => $this->_user->uname
-              );
-
-              if( ! $this->receive_po_model->update($doc->code, $arr))
-              {
-                $sc = FALSE;
-                $this->error = "Failed to close document";
-              }
-            }
-
-            if($sc === TRUE)
-            {
-              if($this->po_model->recal_total($doc->po_code))
-              {
-                if($this->po_model->is_all_done($doc->po_code))
-                {
-                  $this->po_model->update($doc->po_code, ['status' => 'C']);
-                }
-                else
-                {
-                  $this->po_model->update($doc->po_code, ['status' => 'P']);
-                }
-              }
-            }
-
-            if($sc === TRUE)
-            {
-              $this->db->trans_commit();
-            }
-            else
-            {
-              $this->db->trans_rollback();
-            }
-          }
-        }
-        else
-        {
-          $sc = FALSE;
-          set_error('status');
-        }
-      }
-      else
-      {
-        $sc = FALSE;
-        set_error('notfound');
-      }
-    }
-    else
-    {
-      $sc = FALSE;
-      set_error('required');
-    }
-
-    $this->_response($sc);
-  }
-
-
   //---- to finish receive in desktop mode
   public function finish_receive()
   {
     $sc = TRUE;
     $ex = 0;
+    $totalQty = 0;
     $ds = json_decode($this->input->post('data'));
 
     if( ! empty($ds))
@@ -644,10 +263,7 @@ class Receive_po extends PS_Controller
           {
             foreach($ds->rows as $rs)
             {
-              if($sc === FALSE)
-              {
-                break;
-              }
+              if($sc === FALSE) break;
 
               $row = $this->receive_po_model->get_detail($rs->id);
 
@@ -658,6 +274,8 @@ class Receive_po extends PS_Controller
                   'valid' => $row->qty <= $rs->receive_qty ? 1 : 0,
                   'line_status' => 'C'
                 );
+
+                $totalQty += $rs->receive_qty;
 
                 if( ! $this->receive_po_model->update_detail($row->id, $arr))
                 {
@@ -737,6 +355,7 @@ class Receive_po extends PS_Controller
           {
             $arr = array(
               'status' => 'C',
+              'totalQty' => $totalQty,
               'shipped_date' => $movement_date,
               'update_user' => $this->_user->uname
             );
@@ -768,7 +387,7 @@ class Receive_po extends PS_Controller
 
           if($sc === TRUE)
           {
-            if(is_true(getConfig('NS_GRPO_INTERFACE')))
+            if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_GRPO_INTERFACE')))
             {
               $this->load->library('ns_ib_api');
 
@@ -816,7 +435,7 @@ class Receive_po extends PS_Controller
 
     if( ! empty($code))
     {
-      if(is_true(getConfig('NS_GRPO_INTERFACE')))
+      if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_GRPO_INTERFACE')))
       {
         $doc = $this->receive_po_model->get($code);
 
@@ -959,6 +578,7 @@ class Receive_po extends PS_Controller
   {
     $sc = TRUE;
     $ex = 0;
+    $totalQty = 0;
     $ds = json_decode($this->input->post('data'));
 
     if( ! empty($ds))
@@ -1016,7 +636,7 @@ class Receive_po extends PS_Controller
                 {
                   $sc = FALSE;
                   $this->error = "Failed to delete prevoius item rows";
-                }
+                }                
 
                 if($sc === TRUE)
                 {
@@ -1046,6 +666,8 @@ class Receive_po extends PS_Controller
                           'line_status' => $ds->save_type == 'C' ? 'C' : 'O',
                           'update_user' => $this->_user->uname
                         );
+
+                        $totalQty += $rs->qty;
 
                         if( ! $this->receive_po_model->add_detail($de))
                         {
@@ -1113,6 +735,10 @@ class Receive_po extends PS_Controller
                     } //--- end if qty != 0
                   } //-- end foreach
 
+                  if($sc === TRUE)
+                  {
+                    $this->receive_po_model->update($ds->code, ['totalQty' => $totalQty]);
+                  }
                   //--- if all po details was received close the po
                   if($sc === TRUE)
                   {
@@ -1137,7 +763,7 @@ class Receive_po extends PS_Controller
               {
                 if($ds->save_type == 'C')
                 {
-                  if(is_true(getConfig('NS_GRPO_INTERFACE')))
+                  if(is_true(getConfig('NS_API')) && is_true(getConfig('NS_GRPO_INTERFACE')))
                   {
                     $this->load->library('ns_ib_api');
 
@@ -1668,7 +1294,6 @@ class Receive_po extends PS_Controller
           }
         }
 
-
         $ds = array(
           'doc' => $doc,
           'details' => $details,
@@ -1707,11 +1332,7 @@ class Receive_po extends PS_Controller
     $details = empty($po) ? NULL : $this->po_model->get_open_details($po->code);
 
     if( ! empty($details))
-    {
-      $ro = getConfig('RECEIVE_OVER_PO');
-      $rate = ($ro * 0.01);
-      $no = 1;
-
+    {      
       foreach($details as $rs)
       {
         if($rs->open_qty > 0)
@@ -1753,6 +1374,16 @@ class Receive_po extends PS_Controller
         $this->error = "Invalid Zone";
       }
 
+      $totalQty = 0;
+
+      if(!empty($ds->rows))
+      {
+        foreach($ds->rows as $rs)
+        {
+          $totalQty += $rs->qty;
+        }
+      }
+
       $this->db->trans_begin();
 
       if($sc === TRUE)
@@ -1771,6 +1402,7 @@ class Receive_po extends PS_Controller
           'invoice_code' => $ds->invoice,
           'zone_code' => $zone->code,
           'warehouse_code' => $zone->warehouse_code,
+          'totalQty' => $totalQty,
           'user' => $this->_user->uname,
           'status' => $ds->save_type,
           'remark' => get_null($ds->remark)
@@ -1968,5 +1600,4 @@ class Receive_po extends PS_Controller
 
     return clear_filter($filter);
   }
-
-} //--- end class
+}

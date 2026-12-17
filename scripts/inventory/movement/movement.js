@@ -1,5 +1,3 @@
-var HOME = BASE_URL + 'inventory/movement/';
-
 $('#fromDate').datepicker({
   dateFormat:'dd-mm-yy',
   onClose: (sd) => {
@@ -15,28 +13,19 @@ $('#toDate').datepicker({
 });
 
 
-function getSearch() {
-  load_in();
-  $('#searchForm').submit();
-}
+function doExport() {
+  let token = genUid();
+  let filter = {
+    'reference' : $('#reference').val().trim(),
+    'product_code' : $('#product-code').val().trim(),
+    'warehouse_code' : $('#warehouse-code').val(),
+    'zone_code' : $('#zone-code').val().trim(),
+    'from_date' : $('#fromDate').val().trim(),
+    'to_date' : $('#toDate').val().trim()
+  };
 
-
-$('.search-box').keyup((e) => {
-  if(e.keyCode == 13) {
-    getSearch();
-  }
-});
-
-
-function clearFilter() {
-  load_in();
-
-  $.ajax({
-    url : HOME + 'clear_filter',
-    type:'POST',
-    cache:false,
-    success:() => {
-      window.location.href = HOME;
-    }
-  });
+  $('#token').val(token);
+  $('#filter').val(JSON.stringify(filter));
+  get_download(token);
+  $('#export-form').submit();
 }

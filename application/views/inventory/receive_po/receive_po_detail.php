@@ -33,7 +33,7 @@
   </div>
   <div class="col-lg-1-harf col-md-2 col-sm-2 col-xs-4 padding-5">
     <label>รหัสผู้จำหน่าย</label>
-    <input type="text" class="form-control input-sm text-center e" value="<?php echo $doc->vender_code; ?>" disabled />
+    <input type="text" class="form-control input-sm text-center e" id="vender_code" value="<?php echo $doc->vender_code; ?>" disabled />
   </div>
   <div class="col-lg-4-harf col-md-6 col-sm-5-harf col-xs-12 padding-5">
   	<label>ผู้จำหน่าย</label>
@@ -96,11 +96,11 @@
 <hr class="margin-top-15 padding-5"/>
 <div class="row">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped table-bordered" style="min-width:700px;">
+    <table class="table table-striped table-medium table-bordered" style="min-width:700px;">
       <thead>
-      	<tr class="font-size-12">
-        	<th class="fix-width-40 text-center">ลำดับ</th>
-          <th class="fix-width-200 text-center">รหัสสินค้า</th>
+      	<tr>
+        	<th class="fix-width-40 text-center">#</th>
+          <th class="fix-width-150 text-center">รหัสสินค้า</th>
           <th class="min-width-250">ชื่อสินค้า</th>
           <th class="fix-width-100 text-right">จำนวน</th>
 					<th class="fix-width-100 text-right">จำนวนรับ</th>
@@ -114,7 +114,7 @@
 					<?php $total_amount = 0; ?>
           <?php foreach($details as $rs) : ?>
 						<?php $red = ($rs->qty == $rs->receive_qty) ? '' : 'red'; ?>
-            <tr class="font-size-12 <?php echo $red; ?>">
+            <tr class="<?php echo $red; ?>">
               <td class="middle text-center"><?php echo $no; ?></td>
               <td class="middle"><?php echo $rs->product_code; ?></td>
               <td class="middle"><?php echo $rs->product_name; ?></td>

@@ -44,6 +44,71 @@ class Movement extends PS_Controller
     $this->load->view('inventory/movement/movement_list', $filter);
   }
 
+  public function export_filter()
+  {    
+    ini_set('memory_limit', '2048M');
+
+    $token = $this->input->post('token');
+    $ds = array(
+      'reference' => $this->input->post('reference'),
+      'product_code' => $this->input->post('product_code'),
+      'warehouse_code' => $this->input->post('warehouse_code'),
+      'zone_code' => $this->input->post('zone_code'),
+      'from_date' => $this->input->post('from_date'),
+      'to_date' => $this->input->post('to_date')
+    );
+
+    $header = array(
+      'Reference',
+      'Item',
+      'Warehouse',
+      'Zone',
+      'Move In',
+      'Move Out',
+      'Move Date'
+    );
+
+    $list = $this->movement_model->get_export_data($ds);
+
+    // Create a file pointer
+    $f = fopen('php://memory', 'w');
+    $delimiter = ",";
+    fputs($f, (chr(0xEF) . chr(0xBB) . chr(0xBF)));
+    fputcsv($f, $header, $delimiter);
+
+    if (! empty($list))
+    {
+      foreach ($list as $rs)
+      {
+        $arr = array(
+          $rs->reference,
+          $rs->product_code,
+          $rs->warehouse_code,
+          $rs->zone_code,
+          $rs->move_in,
+          $rs->move_out,
+          thai_date($rs->date_upd, TRUE)
+        );
+
+        fputcsv($f, $arr, $delimiter);
+      }      
+    }
+
+    //--- Move to begin of file
+    fseek($f, 0);
+
+    setToken($token);
+
+    $file_name = "Stock_movement.csv";
+    header('Content-Type: text/csv');
+    header('Content-Disposition: attachment;filename="' . $file_name . '"');
+
+    //output all remaining data on a file pointer
+    fpassthru($f);;
+
+    exit();
+  }
+
 
   public function clear_filter()
   {

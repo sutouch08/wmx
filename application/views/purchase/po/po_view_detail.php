@@ -84,10 +84,10 @@
 <hr class="margin-top-15">
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-bordered" style="min-width:930px;">
+    <table class="table table-bordered table-medium" style="min-width:930px;">
       <thead>
-        <tr class="font-size-11">
-          <th class="fix-width-50 text-center">#</th>
+        <tr>
+          <th class="fix-width-40 text-center">#</th>
           <th class="fix-width-150 text-center">รหัสสินค้า</th>
           <th class="min-width-250 text-center">ชื่อสินค้า</th>
           <th class="fix-width-80 text-center">หน่วยนับ</th>

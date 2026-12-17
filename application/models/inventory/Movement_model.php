@@ -116,4 +116,40 @@ class Movement_model extends CI_Model
 
     return $this->db->count_all_results($this->tb);
   }
+
+  public function get_export_data(array $ds = array())
+  {    
+    if (! empty($ds['from_date']))
+    {
+      $this->db->where('date_upd >=', from_date($ds['from_date']));
+    }
+
+    if (! empty($ds['to_date']))
+    {
+      $this->db->where('date_upd <=', to_date($ds['to_date']));
+    }
+
+    if (isset($ds['warehouse_code']) && $ds['warehouse_code'] != 'all')
+    {
+      $this->db->where('warehouse_code', $ds['warehouse_code']);
+    }
+
+    if (! empty($ds['reference']))
+    {
+      $this->db->like('reference', $ds['reference'], 'after');
+    }
+
+    if (! empty($ds['product_code']))
+    {
+      $this->db->like('product_code', $ds['product_code'], 'after');
+    }
+
+    if (! empty($ds['zone_code']))
+    {
+      $this->db->like('zone_code', $ds['zone_code']);
+    }
+
+    $rs = $this->db->order_by('date_upd', 'DESC')->get('stock_movement');
+    return $rs->num_rows() > 0 ? $rs->result() : NULL;
+  }
 }

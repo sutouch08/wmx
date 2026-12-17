@@ -81,7 +81,7 @@
 	</div>
 	<div class="col-lg-3 col-md-3-harf col-sm-3-harf col-xs-12 padding-5">
 		<label>คลัง</label>
-		<select class="width-100 h" id="warehouse" onchange="warehouse_init()">
+		<select class="form-control input-sm h" id="warehouse" onchange="warehouse_init()">
 			<option value="">เลือก</option>
 			<?php echo select_warehouse($doc->warehouse_code); ?>
 		</select>
@@ -111,9 +111,9 @@
 <hr class=""/>
 <div class="row" style="margin-left:-8px;">
 	<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive border-1 padding-0" style="min-height:200px; max-height:500px; overflow:auto;">
-		<table class="table table-bordered" style="margin-bottom:0px; min-width:940px;">
+		<table class="table table-bordered table-medium" style="margin-bottom:0px; min-width:940px;">
 			<thead>
-				<tr class="font-size-12">
+				<tr>
 					<th class="fix-width-50 text-center">
 						<label>
 							<input type="checkbox" class="ace" id="check-all" onchange="toggleCheckAll($(this))">
@@ -134,7 +134,7 @@
 	<?php if( ! empty($details)) : ?>
 		<?php foreach($details as $rs) : ?>
 			<?php $uid = $rs->po_id."-".$rs->po_detail_id; ?>
-			<tr class="font-size-11" id="row-<?php echo $uid; ?>">
+			<tr id="row-<?php echo $uid; ?>">
 				<td class="middle text-center">
 					<label>
 						<input type="checkbox" class="ace chk" value="<?php echo $uid; ?>" />
@@ -146,14 +146,14 @@
 				<td class="middle"><?php echo $rs->product_name; ?></td>
 				<td class="middle text-center">
 					<input type="text"
-						class="form-control input-sm text-center text-label"
+						class="form-control input-xs text-center text-label"
 						id="backlogs-<?php echo $uid; ?>"
 						data-backlogs="<?php echo $rs->backlogs; ?>"
 						value="<?php echo number($rs->backlogs); ?>" readonly />
 				</td>
 				<td class="middle text-center">
 					<input type="number"
-						class="form-control input-sm text-center receive-qty"
+						class="form-control input-xs text-center receive-qty"
 						id="receive-qty-<?php echo $uid; ?>"
 						data-uid="<?php echo $uid; ?>"
 						data-limit="<?php echo $rs->limit; ?>"
@@ -226,12 +226,12 @@
 			<td class="middle">{{pdCode}}</td>
 			<td class="middle">{{pdName}}</td>
 			<td class="middle text-center">
-				<input type="text" class="form-control input-sm text-right text-label"
+				<input type="text" class="form-control input-xs text-right text-label"
 					id="backlogs-{{uid}}" data-backlogs="{{backlogs}}" value="{{backLogsLabel}}" readonly />
 			</td>
 			<td class="middle">
 				<input type="text"
-					class="form-control input-sm text-center receive-qty"
+					class="form-control input-xs text-center receive-qty"
 					id="receive-qty-{{uid}}"
 					data-uid="{{uid}}"
 					data-limit="{{limit}}"
@@ -260,7 +260,7 @@
 		<td class="middle text-center">{{qty_label}}</td>
 		<td class="middle">
 			<input type="text"
-				class="form-control input-sm text-center po-qty"
+				class="form-control input-xs text-center po-qty"
 				id="po-qty-{{uid}}"
 				data-uid="{{uid}}"
 				data-code="{{product_code}}"
