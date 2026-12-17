@@ -65,10 +65,10 @@
 
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped table-medium border-1" style="min-width:1220px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1250px;">
       <thead>
         <tr>
-          <th class="fix-width-80"></th>
+          <th class="fix-width-90"></th>
           <th class="fix-width-40 text-center">#</th>
           <th class="fix-width-80 text-center">Date</th>
           <th class="fix-width-100">Doc No.</th>
@@ -77,7 +77,7 @@
           <th class="fix-width-120">Order No.</th>
           <th class="min-width-200">Customer</th>
           <th class="fix-width-80">Warehouse</th>
-					<th class="fix-width-100">Location</th>
+					<th class="fix-width-120">Location</th>
           <th class="fix-width-80 text-right">Qty</th>
           <th class="fix-width-120">User</th>
         </tr>
