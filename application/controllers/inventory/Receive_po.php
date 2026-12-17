@@ -367,12 +367,19 @@ class Receive_po extends PS_Controller
             }
           }
 
-          //--- if all po details was received close the po
-          if($sc === TRUE)
+          //--- if all po details was received close the po          
+          if ($sc === TRUE)
           {
-            if($this->po_model->is_all_done($doc->po_code))
+            if ($this->po_model->recal_total($doc->po_code))
             {
-              $this->po_model->update($doc->po_code, ['status' => 'C']);
+              if ($this->po_model->is_all_done($doc->po_code))
+              {
+                $this->po_model->update($doc->po_code, ['status' => 'C']);
+              }
+              else
+              {
+                $this->po_model->update($doc->po_code, ['status' => 'P']);
+              }
             }
           }
 
@@ -739,12 +746,19 @@ class Receive_po extends PS_Controller
                   {
                     $this->receive_po_model->update($ds->code, ['totalQty' => $totalQty]);
                   }
-                  //--- if all po details was received close the po
-                  if($sc === TRUE)
+                  //--- if all po details was received close the po                 
+                  if ($sc === TRUE)
                   {
-                    if($this->po_model->is_all_done($ds->po_code))
+                    if ($this->po_model->recal_total($ds->po_code))
                     {
-                      $this->po_model->update($ds->po_code, ['status' => 'C']);
+                      if ($this->po_model->is_all_done($ds->po_code))
+                      {
+                        $this->po_model->update($ds->po_code, ['status' => 'C']);
+                      }
+                      else
+                      {
+                        $this->po_model->update($ds->po_code, ['status' => 'P']);
+                      }
                     }
                   }
                 }//--- end if $sc === TRUE
