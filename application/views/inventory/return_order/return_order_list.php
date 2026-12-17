@@ -78,7 +78,7 @@
           <th class="min-width-200">Customer</th>
           <th class="fix-width-80">Warehouse</th>
 					<th class="fix-width-120">Location</th>
-          <th class="fix-width-80 text-right">Qty</th>
+          <th class="fix-width-60 text-center">Qty</th>
           <th class="fix-width-120">User</th>
         </tr>
       </thead>
@@ -93,7 +93,7 @@
               <button type="button" class="btn btn-minier btn-danger" onclick="goDelete('<?php echo $rs->code; ?>')"><i class="fa fa-trash"></i></button>
           <?php endif; ?>
           <?php if($this->pm->can_edit && ($rs->status == 'P' OR $rs->status == 'O')) : ?>
-              <button type="button" class="btn btn-minier btn-purple top-btn" onclick="goProcess('<?php echo $rs->code; ?>')"><i class="fa fa-check"></i></button>
+              <button type="button" class="btn btn-minier btn-purple" onclick="goProcess('<?php echo $rs->code; ?>')"><i class="fa fa-check"></i></button>
           <?php endif; ?>
             </td>
             <td class="middle text-center no"><?php echo $no; ?></td>
@@ -117,7 +117,7 @@
             </td>
             <td class="middle"><?php echo $rs->warehouse_code; ?></td>
 						<td class="middle"><?php echo $rs->zone_name; ?></td>
-            <td class="middle text-right"><?php echo number($rs->total_qty); ?></td>
+            <td class="middle text-center"><?php echo number($rs->total_qty); ?></td>
             <td class="middle"><?php echo $rs->update_user; ?></td>
           </tr>
 <?php     $no++; ?>
