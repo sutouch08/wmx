@@ -113,7 +113,7 @@
             <td class="middle"><?php echo $rs->reference; ?></td>
             <td class="middle"><?php echo $rs->order_code; ?></td>
             <td class="middle" style="padding:0px !important;">
-              <input type="text" class="form-control input-xs text-label" value="<?php echo $rs->customer_code.' : '. $rs->customer_name; ?>" readonly />
+              <input type="text" class="form-control input-xs text-label" style="font-size:11px !important;" value="<?php echo $rs->customer_code.' : '. $rs->customer_name; ?>" readonly />
             </td>
             <td class="middle"><?php echo $rs->warehouse_code; ?></td>
 						<td class="middle"><?php echo $rs->zone_name; ?></td>
