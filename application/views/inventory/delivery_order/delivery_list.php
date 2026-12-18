@@ -133,7 +133,7 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped table-medium border-1" style="min-width:1000px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1150px;">
       <thead>
         <tr>
           <th class="fix-width-60"></th>
@@ -141,9 +141,9 @@
           <th class="fix-width-70">วันที่</th>
           <th class="fix-width-70">วันที่จัดส่ง</th>
           <th class="fix-width-110">Order No.</th>
-          <th class="fix-width-100">MKP No.</th>
-          <th class="fix-width-100">SO No.</th>
-          <th class="fix-width-100">ช่องทางขาย</th>
+          <th class="fix-width-150">MKP No.</th>
+          <th class="fix-width-150">SO No.</th>
+          <th class="fix-width-150">ช่องทางขาย</th>
           <th class="min-width-200">ลูกค้า</th>
           <th class="fix-width-100 text-right">ยอดเงิน</th>
           <th class="fix-width-20"></th>
@@ -155,25 +155,29 @@
           <?php $ch = get_channels_array(); ?>
           <?php foreach ($orders as $rs) : ?>
             <?php $bg = $rs->is_hold ? 'background-color:#fde4e4;' : ''; ?>
-            <?php $code = $rs->is_cancled == 1 ? '<span title="ถูกยกเลิกบน platform">'.$rs->code.'<span class="font-size-10 margin-left-5 red">CN</span></span>' : $rs->code; ?>
-            <tr class="font-size-11" id="row-<?php echo $rs->code; ?>" style="<?php echo $bg; ?>">
-              <td>
+            <?php $code = $rs->is_cancled == 1 ? '<span title="ถูกยกเลิกบน platform">' . $rs->code . '<span class="font-size-10 margin-left-5 red">CN</span></span>' : $rs->code; ?>
+            <tr id="row-<?php echo $rs->code; ?>" style="<?php echo $bg; ?>">
+              <td class="middle">
                 <button type="button" class="btn btn-minier btn-info" title="รายละเอียด" onclick="goDetail('<?php echo $rs->code; ?>')"><i class="fa fa-eye"></i></button>
                 <?php if ($this->pm->can_add or $this->pm->can_edit) : ?>
                   <button type="button" class="btn btn-minier btn-primary" title="เปิดบิล" onclick="confirmBill('<?php echo $rs->code; ?>')"><i class="fa fa-file-text"></i></button>
                 <?php endif; ?>
               </td>
-              <td class="text-center"><?php echo $no; ?></td>
-              <td><?php echo thai_date($rs->date_add); ?></td>
-              <td><?php echo (empty($rs->shipped_date) ? "" : thai_date($rs->shipped_date, FALSE)); ?></td>
-              <td><a href="javascript:viewOrderDetail('<?php echo $rs->code; ?>')"><?php echo $code; ?></a></td>
-              <td><?php echo $rs->reference; ?></td>
-              <td><?php echo $rs->so_no; ?></td>
-              <td class="text-center"><?php echo empty($ch[$rs->channels_code]) ? "" : $ch[$rs->channels_code]; ?></td>
-              <td>
+              <td class="middle text-center"><?php echo $no; ?></td>
+              <td class="middle"><?php echo thai_date($rs->date_add); ?></td>
+              <td class="middle"><?php echo (empty($rs->shipped_date) ? "" : thai_date($rs->shipped_date, FALSE)); ?></td>
+              <td class="middle"><a href="javascript:viewOrderDetail('<?php echo $rs->code; ?>')"><?php echo $code; ?></a></td>
+              <td class="middle"><?php echo $rs->reference; ?></td>
+              <td class="middle"><?php echo $rs->so_no; ?></td>
+              <td class="middle" style="padding:0px !important;">
+                <?php if (!empty($rs->channels_code) && isset($ch[$rs->channels_code ?? ''])) : ?>
+                  <input type="text" class="form-control input-xs text-label" style="font-size:11px !important;" value="<?php echo $ch[$rs->channels_code]; ?>" readonly>
+                <?php endif; ?>               
+              </td>
+              <td class="middle" style="padding:0px !important;">
                 <input type="text" class="form-control input-xs text-label" style="font-size:11px !important;" value="<?php echo $rs->customer_code . " : " . $rs->customer_name; ?>" readonly>
               </td>
-              <td class="text-right"><?php echo ($rs->doc_total <= 0 ? number($this->orders_model->get_order_total_amount($rs->code), 2) : number($rs->doc_total, 2)); ?></td>
+              <td class="middle text-right"><?php echo ($rs->doc_total <= 0 ? number($this->orders_model->get_order_total_amount($rs->code), 2) : number($rs->doc_total, 2)); ?></td>
               <td></td>
             </tr>
             <?php $no++; ?>

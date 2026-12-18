@@ -84,7 +84,7 @@
 				<input type="text" class="form-control input-sm width-50 text-center" name="to_date" id="toDate" value="<?php echo $to_date; ?>" />
 			</div>
 		</div>
-		
+
 		<div class="col-lg-1 col-md-1 col-sm-1-harf col-xs-3 padding-5">
 			<label class="not-show">buton</label>
 			<button type="submit" class="btn btn-xs btn-primary btn-block">Search</button>
@@ -132,8 +132,7 @@
 				<?php if (!empty($orders)) : ?>
 					<?php $channels = get_channels_array(); ?>
 					<?php $no = $this->uri->segment($this->segment) + 1; ?>
-					<?php foreach ($orders as $rs) : ?>
-						<?php $customer_name = (!empty($rs->customer_ref)) ? $rs->customer_ref : (empty($rs->customer_name) ? $rs->empName : $rs->customer_name); ?>
+					<?php foreach ($orders as $rs) : ?>						
 						<?php $channels_name = empty($rs->channels_code) ? "" : (empty($channels[$rs->channels_code]) ? "" : $channels[$rs->channels_code]); ?>
 						<?php $cn_text = $rs->is_cancled == 1 ? '<span class="badge badge-danger font-size-10 margin-left-5">ยกเลิก</span>' : ''; ?>
 						<tr id="row-<?php echo $rs->code; ?>" class="font-size-11">
@@ -147,7 +146,7 @@
 							<td class="middle"><a href="javascript:viewOrderDetail('<?php echo $rs->code; ?>', '<?php echo $rs->role; ?>')"><?php echo $rs->code . $cn_text; ?></a></td>
 							<td class="middle"><?php echo $rs->reference; ?></td>
 							<td class="middle"><?php echo $channels_name; ?></td>
-							<td class="middle"><?php echo $customer_name; ?></td>
+							<td class="middle"><?php echo $rs->customer_ref ? $rs->customer_ref : $rs->customer_name; ?></td>
 						</tr>
 						<?php $no++; ?>
 					<?php endforeach; ?>

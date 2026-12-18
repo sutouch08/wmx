@@ -98,16 +98,16 @@
 <?php echo $this->pagination->create_links(); ?>
 <div class="row">
   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 padding-5 table-responsive">
-    <table class="table table-striped table-medium border-1" style="min-width:1220px;">
+    <table class="table table-striped table-medium border-1" style="min-width:1250px;">
       <thead>
         <tr>
-          <th class="fix-width-60"></th>
+          <th class="fix-width-40"></th>
           <th class="fix-width-40 text-center">#</th>
           <th class="fix-width-70">วันที่</th>
           <th class="fix-width-70">วันที่จัดส่ง</th>
           <th class="fix-width-110">Order No.</th>
           <th class="fix-width-150">MKP No.</th>
-          <th class="fix-width-100">SO No.</th>
+          <th class="fix-width-150">SO No.</th>
           <th class="fix-width-100">Tracking</th>          
           <th class="fix-width-100">ช่องทางขาย</th>
           <th class="min-width-200">ลูกค้า</th>
@@ -121,35 +121,35 @@
           <?php $ch = get_channels_array(); ?>
           <?php foreach ($orders as $rs) : ?>            
             <?php $code = $rs->is_cancled == 1 ? '<span title="ถูกยกเลิกบน platform">' . $rs->code . '<span class="font-size-10 margin-left-5 red">CN</span></span>' : $rs->code; ?>
-            <tr class="font-size-11" id="row-<?php echo $rs->code; ?>">
-              <td>
+            <tr id="row-<?php echo $rs->code; ?>">
+              <td class="middle">
                 <button type="button" class="btn btn-minier btn-info" title="รายละเอียด" onclick="viewDetail('<?php echo $rs->code; ?>')"><i class="fa fa-eye"></i></button>                
               </td>
-              <td class="text-center"><?php echo $no; ?></td>
-              <td><?php echo thai_date($rs->date_add); ?></td>
-              <td><?php echo (empty($rs->shipped_date) ? "" : thai_date($rs->shipped_date, FALSE)); ?></td>
-              <td><a href="javascript:viewOrderDetail('<?php echo $rs->code; ?>')"><?php echo $code; ?></a></td>
-              <td><?php echo $rs->reference; ?></td>
-              <td><?php echo $rs->so_no; ?></td>
-              <td><?php echo $rs->tracking; ?></td>
-              <td class="text-center">
+              <td class="middle text-center"><?php echo $no; ?></td>
+              <td class="middle"><?php echo thai_date($rs->date_add); ?></td>
+              <td class="middle"><?php echo (empty($rs->shipped_date) ? "" : thai_date($rs->shipped_date, FALSE)); ?></td>
+              <td class="middle"><a href="javascript:viewOrderDetail('<?php echo $rs->code; ?>')"><?php echo $code; ?></a></td>
+              <td class="middle"><?php echo $rs->reference; ?></td>
+              <td class="middle"><?php echo $rs->so_no; ?></td>
+              <td class="middle"><?php echo $rs->tracking; ?></td>
+              <td class="middle" style="padding:0px !important;">
                 <?php if(!empty($rs->channels_code) && isset($ch[$rs->channels_code ?? ''])) : ?>
                   <input type="text" class="form-control input-xs text-label" style="font-size:11px !important;" value="<?php echo $ch[$rs->channels_code]; ?>" readonly>
                 <?php endif; ?>
               </td>
-              <td>
+              <td class="middle" style="padding:0px !important;">
                 <?php if( ! empty($rs->customer_code)) : ?>
                   <input type="text" class="form-control input-xs text-label" style="font-size:11px !important;" value="<?php echo $rs->customer_code . " : " . $rs->customer_name; ?>" readonly>
                 <?php endif; ?>
               </td>
-              <td class="text-right"><?php echo number($rs->doc_total, 2); ?></td>
+              <td class="middle text-right"><?php echo number($rs->doc_total, 2); ?></td>
               <td></td>
             </tr>
             <?php $no++; ?>
           <?php endforeach; ?>
         <?php else : ?>
           <tr>
-            <td colspan="12" class="text-center">--- ไม่พบรายการ ---</td>
+            <td colspan="12" class="middle text-center">--- ไม่พบรายการ ---</td>
           </tr>
         <?php endif; ?>
       </tbody>
