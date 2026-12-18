@@ -1,5 +1,5 @@
 var autoFocus = 1;
-const soundSuccess = new Audio(`${BASE_URL}assets/success.mp3`);
+const soundSuccess = new Audio(`${BASE_URL}assets/sound/success.mp3`);
 
 window.addEventListener('load',  () => {
   focus_init();
