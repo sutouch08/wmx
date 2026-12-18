@@ -1,3 +1,5 @@
+const soundSuccess = new Audio(`${BASE_URL}assets/success.mp3`);
+
 function add() {
   clearErrorByClass('e');
 
@@ -34,7 +36,7 @@ function add() {
   }
 
   $.ajax({
-    url:HOME + 'add',
+    url:`${HOME}add`,
     type:'POST',
     cache:false,
     data:{
@@ -99,7 +101,7 @@ function update() {
   }
 
   $.ajax({
-    url:HOME + 'update',
+    url:`${HOME}update`,
     type:'POST',
     cache:false,
     data:{
@@ -133,7 +135,7 @@ function save() {
   load_in();
 
   $.ajax({
-    url:HOME + 'save',
+    url:`${HOME}save`,
     type:'POST',
     cache:false,
     data:{
@@ -180,7 +182,7 @@ function closeDispatch(code) {
 
     setTimeout(() => {
       $.ajax({
-        url:HOME + 'close_dispatch',
+        url:`${HOME}close_dispatch`,
         type:'POST',
         cache:false,
         data:{
@@ -215,7 +217,6 @@ function closeDispatch(code) {
 
 function getEdit() {
   $('.e').removeAttr('disabled');
-
   $('#btn-edit').addClass('hide');
   $('#btn-update').removeClass('hide');
 }
@@ -234,7 +235,7 @@ function addToDispatch() {
     load_in();
 
     $.ajax({
-      url:HOME + 'add_to_dispatch',
+      url:`${HOME}add_to_dispatch`,
       type:'POST',
       cache:false,
       data:{
@@ -250,14 +251,17 @@ function addToDispatch() {
         if(isJson(rs)) {
           let ds = JSON.parse(rs);
           if(ds.status === 'success') {
+            soundSuccess.currentTime = 0;
+            soundSuccess.play();
+
             let data = ds.data;
 
-            if($('#dispatch-'+data.id).length) {
+            if($(`#dispatch-${data.id}`).length) {
               let shipped = parseDefault(parseInt(data.carton_shipped), 1);
-              let cartons = parseDefault(parseInt($('#carton-qty-'+data.id).val()), 1);
+              let cartons = parseDefault(parseInt($(`#carton-qty-${data.id}`).val()), 1);
 
-              $('#carton-shipped-'+data.id).val(shipped);
-              $('#dispatch-'+data.id).prependTo($('#dispatch-table'));
+              $(`#carton-shipped-${data.id}`).val(shipped);
+              $(`#dispatch-${data.id}`).prependTo($('#dispatch-table'));
             }
             else {
               let source = $('#row-template').html();
@@ -301,7 +305,7 @@ function reloadDispatch() {
   load_in();
 
   $.ajax({
-    url:HOME + 'get_dispatch_table',
+    url:`${HOME}get_dispatch_table`,
     type:'POST',
     cache:false,
     data:{
@@ -341,8 +345,8 @@ function recalBox() {
 
   $('.dispatch-row').each(function() {
     let id = $(this).data('id');
-    let qty = parseDefault(parseInt($('#carton-qty-'+id).val()), 1);
-    let shipped = parseDefault(parseInt($('#carton-shipped-'+id).val()), 1);
+    let qty = parseDefault(parseInt($(`#carton-qty-${id}`).val()), 1);
+    let shipped = parseDefault(parseInt($(`#carton-shipped-${id}`).val()), 1);
 
     totalQty += qty;
     totalShipped += shipped;
@@ -375,7 +379,7 @@ function checkDispatchrAll(el) {
 
 function viewPending() {
   let code = $('#code').val();
-  let target = HOME + 'view_pending_order/'+code;
+  let target = `${HOME}view_pending_order/${code}`;
 
   window.open(target);
 }
@@ -407,7 +411,7 @@ function removeChecked() {
 
       setTimeout(() => {
         $.ajax({
-          url:HOME + 'delete_dispatch_details',
+          url:`${HOME}delete_dispatch_details`,
           type:'POST',
           cache:false,
           data:{
@@ -451,7 +455,7 @@ function removeOrder() {
     load_in();
 
     $.ajax({
-      url:HOME + 'remove_detail',
+      url:`${HOME}remove_detail`,
       type:'POST',
       cache:false,
       data:{
@@ -468,12 +472,12 @@ function removeOrder() {
             let id = ds.id;
 
             if(ds.action == 'update') {
-              let qty = parseDefault(parseInt($('#carton-shipped-'+id).val()), 1);
+              let qty = parseDefault(parseInt($(`#carton-shipped-${id}`).val()), 1);
               qty--;
-              $('#carton-shipped-'+id).val(qty);
+              $(`#carton-shipped-${id}`).val(qty);
             }
             else {
-              $('#dispatch-'+id).remove();
+              $(`#dispatch-${id}`).remove();
             }
 
             let orderQty = parseDefault(parseInt(removeCommas($('#order-qty').val())), 0);
@@ -508,7 +512,7 @@ function printDispatch(code) {
   let width = 800;
   let height = 900;
   let center = ($(document).width() - width) / 2;
-  let target = HOME + 'print_dispatch/'+code;
+  let target = `${HOME}print_dispatch/${code}`;
   let prop = "width="+width+", height="+height+", left="+center+", scrollbars=yes";
 
   window.open(target, "_blank", prop);
@@ -530,7 +534,7 @@ $('#del-order-no').keyup(function(e) {
 
 
 $('#plate-no').autocomplete({
-  source:BASE_URL + 'auto_complete/get_carplate/',
+  source:`${BASE_URL}auto_complete/get_carplate/`,
   autoFocus:true,
   close:function() {
     let arr = $(this).val().split(' | ');
@@ -555,7 +559,7 @@ $('#plate-no').autocomplete({
 
 
 $('#driver-name').autocomplete({
-  source:BASE_URL + 'auto_complete/get_driver_name/',
+  source:`${BASE_URL}auto_complete/get_driver_name/`,
   autoFocus:true,
   close:function() {
     let name = $(this).val().trim();
@@ -573,7 +577,7 @@ $('#driver-name').autocomplete({
 
 
 $('#province').autocomplete({
-  source:BASE_URL + 'auto_complete/plate_province',
+  source:`${BASE_URL}auto_complete/plate_province`,
   autoFocus:true,
   close:function() {
     let province = $(this).val().trim();

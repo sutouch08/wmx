@@ -1,4 +1,5 @@
 var autoFocus = 1;
+const soundSuccess = new Audio(`${BASE_URL}assets/success.mp3`);
 
 window.addEventListener('load',  () => {
   focus_init();
@@ -40,7 +41,6 @@ $('#date').datepicker({
 function showRemoveOrder() {
   $('#order-add').addClass('hide')
   $('#order-del').removeClass('hide');
-
   $('#del-order-no').val('').focus();
 }
 
@@ -312,19 +312,18 @@ function addToDispatch() {
         if(isJson(rs)) {
           let ds = JSON.parse(rs);
           if(ds.status === 'success') {
+            soundSuccess.currentTime = 0;
+            soundSuccess.play();
             let data = ds.data;
 
             if($('#dispatch-'+data.id).length) {
               let shipped = parseDefault(parseInt(data.carton_shipped), 1);
-              let cartons = parseDefault(parseInt($('#carton-qty-'+data.id).val()), 1);
-
-              $('#carton-shipped-'+data.id).val(shipped);
+              $(`#carton-shipped-${data.id}`).val(shipped);
               $('#dispatch-'+data.id).prependTo($('#detail-table'));
             }
             else {
               let source = $('#row-template').html();
               let output = $('#detail-table');
-
               render_prepend(source, ds.data, output);
 
               let orderQty = parseDefault(parseInt(removeCommas($('#order-qty').val())), 0);
@@ -341,7 +340,7 @@ function addToDispatch() {
             }
 
             $('.dispatch-row').removeClass('highlight');
-            $('#dispatch-'+data.id).addClass('highlight');
+            $(`#dispatch-${data.id}`).addClass('highlight');
 
             recalBox();
             reIndex();
@@ -409,8 +408,8 @@ function recalBox() {
 
   $('.dispatch-row').each(function() {
     let id = $(this).data('id');
-    let qty = parseDefault(parseInt($('#carton-qty-'+id).val()), 1);
-    let shipped = parseDefault(parseInt($('#carton-shipped-'+id).val()), 1);
+    let qty = parseDefault(parseInt($(`#carton-qty-${id}`).val()), 1);
+    let shipped = parseDefault(parseInt($(`#carton-shipped-${id}`).val()), 1);
 
     totalQty += qty;
     totalShipped += shipped;
@@ -455,12 +454,12 @@ function removeOrder() {
             let id = ds.id;
 
             if(ds.action == 'update') {
-              let qty = parseDefault(parseInt($('#carton-shipped-'+id).val()), 1);
+              let qty = parseDefault(parseInt($(`#carton-shipped-${id}`).val()), 1);
               qty--;
-              $('#carton-shipped-'+id).val(qty);
+              $(`#carton-shipped-${id}`).val(qty);
             }
             else {
-              $('#dispatch-'+id).remove();
+              $(`#dispatch-${id}`).remove();
             }
 
             let orderQty = parseDefault(parseInt(removeCommas($('#order-qty').val())), 0);

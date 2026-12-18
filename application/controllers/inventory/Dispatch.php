@@ -6,9 +6,7 @@ class Dispatch extends PS_Controller
   public $menu_code = 'ICODDP';
 	public $menu_group_code = 'IC';
   public $menu_sub_group_code = 'PICKPACK';
-	public $title = 'Dispatch';
-  public $filter;
-  public $error;
+	public $title = 'Dispatch';  
   public $segment = 4;
 
   public function __construct()
@@ -42,17 +40,15 @@ class Dispatch extends PS_Controller
     if($this->input->post('search'))
     {
       redirect($this->home);
+      exit;
     }
-    else
-    {
-      //--- แสดงผลกี่รายการต่อหน้า
-      $perpage = get_rows();
-      $rows = $this->dispatch_model->count_rows($filter);
-      $init = pagination_config($this->home.'/index/', $rows, $perpage, $this->segment);
-      $this->pagination->initialize($init);
-      $filter['data'] = $this->dispatch_model->get_list($filter, $perpage, $this->uri->segment($this->segment));
-      $this->load->view('inventory/dispatch/dispatch_list', $filter);
-    }
+
+    $perpage = get_rows();
+    $rows = $this->dispatch_model->count_rows($filter);
+    $filter['data'] = $this->dispatch_model->get_list($filter, $perpage, $this->uri->segment($this->segment));
+    $init = pagination_config($this->home . '/index/', $rows, $perpage, $this->segment);
+    $this->pagination->initialize($init);
+    $this->load->view('inventory/dispatch/dispatch_list', $filter);
   }
 
 
@@ -606,36 +602,32 @@ class Dispatch extends PS_Controller
 
   public function edit($code)
   {
-
-    if($this->pm->can_add OR $this->pm->can_edit)
-    {
-      $doc = $this->dispatch_model->get($code);
-
-      if( ! empty($doc))
-      {
-        $details = $this->dispatch_model->get_details($doc->code);
-
-        //---- order state = 8 and dispatch id IS NULL
-        $totalOrder = $this->dispatch_model->count_orders_by_channels($doc->channels_code);
-
-        $ds = array(
-          'doc' => $doc,
-          'details' => $details,
-          'total_orders' => $totalOrder,
-          'total_qty' => empty($details) ? 0 : count($details)
-        );
-        
-        $this->load->view('inventory/dispatch/dispatch_edit', $ds);
-      }
-      else
-      {
-        $this->error_page();
-      }
-    }
-    else
+    if(! $this->pm->can_add && ! $this->pm->can_edit)
     {
       $this->deny_page();
+      return;
     }
+
+    $doc = $this->dispatch_model->get($code);
+
+    if(empty($doc))
+    {
+      $this->error_page();
+      return;
+    }
+
+    $details = $this->dispatch_model->get_details($doc->code);
+    //---- order state = 8 and dispatch id IS NULL
+    $totalOrder = $this->dispatch_model->count_orders_by_channels($doc->channels_code);
+
+    $ds = array(
+      'doc' => $doc,
+      'details' => $details,
+      'total_orders' => $totalOrder,
+      'total_qty' => empty($details) ? 0 : count($details)
+    );
+
+    $this->load->view('inventory/dispatch/dispatch_edit', $ds);    
   }
 
 
